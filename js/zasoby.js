@@ -10,7 +10,6 @@
   async function jeden(n) {
     if (!dane[n]) await skrypt(n); const d = dane[n], o = (obr[n] = {});
     await Promise.all(['diff', 'nor', 'rough', 'arm', 'img'].filter((k) => d[k]).map(async (k) => { o[k] = await obraz(d[k]); d[k] = null; }));
-    if (d.glb) { d.gltf = await new THREE.GLTFLoader().parseAsync(bajty(d.glb), ''); d.glb = null; }
   }
   GRA.zasoby = {
     dane,
@@ -19,7 +18,7 @@
     // tekstura zasobu; modele glTF mają oś V w dół, dlatego bez odwracania
     tex(n, k) {
       const id = n + k; if (tex[id]) return tex[id]; const i = obr[n] && obr[n][k]; if (!i) return null; const model = n.startsWith('m_') || n === 'zielen';
-      const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (k === 'diff' || k === 'img') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
+      const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = k === 'nor' || n === 'ziemia' ? 2 : 4; if (k === 'diff' || k === 'img') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
     },
     geo(n, cz) {
       const id = n + '/' + cz; if (geo[id]) return geo[id]; const d = dane[n].cz[cz], g = new THREE.BufferGeometry();

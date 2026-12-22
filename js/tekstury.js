@@ -42,6 +42,10 @@
       L.forEach((t, i) => { const x = (i % 2) * 512, y = (i >> 1) * h; g.fillStyle = t[1]; g.fillRect(x, y, 512, h); g.strokeStyle = t[2]; g.lineWidth = 5; g.strokeRect(x + 12, y + 12, 488, h - 24); g.fillStyle = t[2]; g.font = `${i % 3 ? 'bold' : 'italic bold'} 62px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t[0], x + 256, y + h / 2 + 2, 440); });
       g.globalAlpha = 0.16; for (let i = 0; i < 700; i++) { g.fillStyle = los() < 0.5 ? '#000' : '#fff'; g.fillRect(los() * 1024, los() * 1024, 1 + los() * 26, 1 + los() * 3); } return c;
     },
+    // krata pomostowa: ażurowa blacha schodów
+    krata: () => { const c = pl(), g = c.getContext('2d'); g.clearRect(0, 0, N, N); for (let i = 0; i < 16; i++) { const y = i * 16; g.fillStyle = '#8a8d90'; g.fillRect(0, y + 2, N, 7); g.fillStyle = '#c4c7c9'; g.fillRect(0, y + 2, N, 2); g.fillStyle = '#4c4f53'; g.fillRect(0, y + 8, N, 2); } for (let i = 0; i < 6; i++) { const x = i * 42.67; g.fillStyle = '#9da0a3'; g.fillRect(x + 4, 0, 8, N); g.fillStyle = '#5a5d61'; g.fillRect(x + 11, 0, 2, N); } return c; },
+    // źdźbła słomy na brzegach stogu
+    slomka: () => { const c = pl(), g = c.getContext('2d'); g.clearRect(0, 0, N, N); for (let i = 0; i < 260; i++) { const x = los() * N, a = (los() - 0.5) * 1.1, L = 60 + los() * 150, v = 0.6 + los() * 0.5; g.strokeStyle = rgb(196, 164, 92, v); g.lineWidth = 1.6 + los() * 1.8; g.beginPath(); g.moveTo(x, N); g.quadraticCurveTo(x + a * L * 0.3, N - L * 0.6, x + a * L, N - L); g.stroke(); } return c; },
     swiatlo: () => wyp('#ffffff')[0],
     flagaA: () => flaga('#1f4f96', '#173b72', '#e8c86a', 'sokol'), flagaB: () => flaga('#a8421c', '#7c2f12', '#f0d49a', 'wilk'), flagaN: () => flaga('#7a1f28', '#5a141c', '#e0c070', 'lilia'),
   };
@@ -57,7 +61,7 @@
   }
   GRA.SZYLDY = [['Piekarnia', '#5a2f1c', '#f0d9a8'], ['Apteka', '#1f4d3a', '#e8f0dc'], ['Kawiarnia', '#33261e', '#e6c88c'], ['Księgarnia', '#20344f', '#ecdcb4'], ['Zegarmistrz', '#2a2a2c', '#d8b45c'], ['Kwiaty', '#e6dcc4', '#3f6a3c'], ['Fryzjer', '#7a2430', '#f2e6d4'], ['Antyki', '#4a3a20', '#e8cf90'], ['Bar Mleczny', '#dfe6e6', '#2f5a86'], ['Krawiec', '#2f2838', '#d8c4e0'], ['Optyk', '#16424c', '#d8f0ee'], ['Hotel pod Sową', '#40201c', '#f0c878'], ['Sklep Kolonialny', '#3a4a24', '#ecdfae'], ['Winiarnia', '#4c1626', '#ecc8a8'], ['Szewc', '#58401f', '#f4e2b8'], ['Muzyka i Nuty', '#22283a', '#e8c070']];
   // ile metrów przypada na jeden kafel
-  GRA.SKALA_TEX = { kontener: 2.6, blacha: 2, stal: 2.4, rdza: 2.4, kamien: 3, bruk: 3.4, chodnik: 3, cegla: 2.2, tynk: 4, beton: 3, asfalt: 6, deski: 2, bale: 1.7, dachowka: 2.6, gont: 2.4, trawa: 5, liscie: 1.8, igly: 2, siano: 1.6, kora: 1.6, skala: 3, metal: 2, lakier: 3, guma: 1, tkanina: 1.5, szyba: 3, woda: 5 };
+  GRA.SKALA_TEX = { kontener: 2.6, blacha: 2, stal: 2.4, rdza: 2.4, kamien: 3, bruk: 3.4, chodnik: 3, cegla: 2.2, tynk: 4, beton: 3, asfalt: 6, deski: 2, bale: 1.7, dachowka: 2.6, gont: 2.4, trawa: 5, liscie: 1.8, igly: 2, siano: 1.6, kora: 1.6, skala: 3, metal: 2, lakier: 3, guma: 1, tkanina: 1.5, szyba: 3, woda: 5, krata: 1, slomka: 1 };
   const pam = {};
   GRA.tekstura = (n) => {
     if (pam[n]) return pam[n];

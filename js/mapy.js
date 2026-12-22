@@ -45,7 +45,9 @@
     }
     // Schody: start (x,z) = środek dolnej krawędzi, kier 'x+','x-','z+','z-'; stopień 0,25 x 0,4 m
     schody(x, z, kier, szer, y0, y1, mat, o) {
-      const n = Math.round((y1 - y0) / 0.25), gl = 0.4, s = kier[1] === '+' ? 1 : -1, azur = o && o.azur;
+      const n = Math.round((y1 - y0) / 0.25), gl = 0.4, s = kier[1] === '+' ? 1 : -1, azur = !!(o && o.azur);
+      const ladne = o && o.widok === undefined && (mat === 'stal' || mat === 'deski' || mat === 'beton'); // wygląd: osobne stopnie z belkami, kolizje bez zmian
+      if (ladne) { o = Object.assign({}, o, { widok: false }); const D = n * gl * s; this.k('stopnie', { a: [x, y0, z], b: kier[0] === 'x' ? [x + D, y1, z] : [x, y1, z + D], szer, n, mat, kolor: o.kolor, azur }); }
       for (let i = 0; i < n; i++) {
         const a = i * gl * s, b = (i + 1) * gl * s, t = y0 + ((i + 1) * (y1 - y0)) / n, d = azur ? Math.max(y0, t - 0.3) : y0;
         if (kier[0] === 'x') this.b(x + a, d, z - szer / 2, x + b, t, z + szer / 2, mat, o); else this.b(x - szer / 2, d, z + a, x + szer / 2, t, z + b, mat, o);

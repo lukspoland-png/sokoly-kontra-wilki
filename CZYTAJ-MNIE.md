@@ -18,8 +18,8 @@ Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj 
 **Grafika** (w menu):
 
 - **Niska** — bez cieni i wypukłości, mniej trawy. Dla słabego laptopa.
-- **Średnia** (domyślna) — cienie i wypukłe tekstury.
-- **Wysoka** — dodatkowo połysk materiałów, odbicia nieba, dokładniejsze cienie i najwięcej trawy.
+- **Średnia** (domyślna) — cienie (także żołnierzy), wypukłe tekstury, kurz w powietrzu, odbicia na wodzie i szybach.
+- **Wysoka** — dodatkowo pełny połysk materiałów, poświata jasnych miejsc, ostrzejsze cienie żołnierzy i najwięcej trawy.
 
 Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie przycinać.
 
@@ -50,19 +50,20 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 ## Stan gry (22.12.2026)
 
-**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli, na Średniej (1366×768) średnio 59–60 klatek na sekundę na każdej mapie.
+**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli, na Średniej (1366×768) średnio 60 klatek na sekundę na Zamku, w Mieście i Porcie oraz ok. 58 w Lesie; na Wysokiej 58–60, a w Lesie ok. 51. Gdy w tle działa coś cięższego, jest mniej.
 
 **Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
 **Znane słabości:**
 
 - W Mieście boty prawie zawsze walczą na ulicach. Na dachy, piętra i do przejścia podziemnego wchodzą rzadko. W Porcie rzadko schodzą do ładowni statku.
-- Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście i trawa z bliska nadal są płaskie.
+- Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście są ostre, ale z bliska widać, że gałęzie to płaskie obrazki.
 - Bot potrafi się czasem na kilka sekund zablokować (na Zamku raz na 32 rundy testowe), potem sam rusza dalej.
 - W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
 - Przy pierwszym wczytaniu mapy obraz staje na kilka sekund (w testach 4–6). Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
-- Postacie nie rzucają prawdziwych cieni, mają tylko miękką plamę pod stopami.
-- Rękawice nie mają szwów ani zagnieceń na palcach, a przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno.
+- Żołnierze mają nieruchome twarze, a w każdej drużynie wszyscy wyglądają tak samo. Przy szybkim biegu stopy nadal lekko się ślizgają.
+- Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
+- Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
 ## Dla programisty
@@ -71,7 +72,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
-- `js/scena.js`, `postacie.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
+- `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
+- `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
