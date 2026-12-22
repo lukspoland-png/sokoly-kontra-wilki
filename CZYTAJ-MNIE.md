@@ -66,12 +66,12 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 | Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
 |---|---|---|---|---|
-| Zamek | 60 | 60 | 59 | 24 ms (było 117) |
-| Miasto | 59 | 58 | 52 | 29 ms (było 101) |
-| Port | 60 | 60 | 52 | 26 ms (było 122) |
-| Las | 57 | 58 | 54 | 29 ms (było 76) |
+| Zamek | 59–60 | 60 | 59 | 24 ms (było 117) |
+| Miasto | 59–60 | 57–58 | 50–52 | 29–42 ms (było 101) |
+| Port | 59–60 | 59–60 | 52–56 | 26–39 ms (było 122) |
+| Las | 56–57 | 52–58 | 48–54 | 29–39 ms (było 76) |
 
-Pojedyncza klatka czasem przekracza 35 ms (w testach do ok. 40), najczęściej w Lesie i na początku meczu. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
+Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
 
 **Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
