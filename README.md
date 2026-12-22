@@ -18,6 +18,10 @@ Potrzebny jest komputer z myszą i klawiaturą. Sterowanie, opis kodu i znane s�
 | **Autobus** | **Skrzynka z zaopatrzeniem** |
 | ![Autobus](zrzuty/autobus.jpg) | ![Skrzynka](zrzuty/skrzynka.jpg) |
 
+| Lej w bruku | Koktajl Mołotowa |
+|---|---|
+| ![Lej w bruku](zrzuty/dziura-bruk.jpg) | ![Mołotow](zrzuty/molotow.jpg) |
+
 ![Broń z bliska](zrzuty/bron.jpg)
 
 Mapy i dźwięki powstają z kodu. Tekstury, nieba i modele mają licencję CC0, a biblioteka [Three.js](https://threejs.org) licencję MIT. Pełna lista: [CREDITS.md](CREDITS.md).

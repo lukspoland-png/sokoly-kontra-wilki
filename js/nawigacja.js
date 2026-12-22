@@ -51,27 +51,27 @@
       // Zostaw tylko największą wzajemnie połączoną część (bez dachów i dziur, z których nie ma wyjścia)
       this._spojne();
     }
-    _spojne() {
-      const N = this.w.length, Z = this.zyw, odw = Array.from({ length: N }, () => []); // zyw: po zniszczeniach część węzłów już nie istnieje
-      for (const a of this.w) if (!Z || Z[a.i]) for (let k = 0; k < a.s.length; k += 2) odw[a.s[k].i].push(a.i);
-      const zasieg = (start, sas) => {
-        const v = new Uint8Array(N), st = [start]; v[start] = 1; let c = 1;
-        while (st.length) { const n = st.pop(); for (const m of sas(n)) if (!v[m]) { v[m] = 1; c++; st.push(m); } }
-        return { v, c };
-      };
-      const wprzod = (n) => { const t = []; const s = this.w[n].s; for (let k = 0; k < s.length; k += 2) t.push(s[k].i); return t; };
+    _spojne() { for (const e of this._etapy()) void e; }
+    // to samo na raty: w trakcie gry jeden etap na krok, żeby nie przycinało po wybuchu
+    *_etapy() {
+      // sąsiedzi w płaskich tablicach (w przód i wstecz): całość trwa ok. 1 ms, więc nie przycina gry
+      const W = this.w, N = W.length, Z = this.zyw; let M = 0; for (const a of W) if (!Z || Z[a.i]) M += a.s.length >> 1; // zyw: po zniszczeniach część węzłów już nie istnieje
+      const po = new Int32Array(N + 1), pc = new Int32Array(M), wo = new Int32Array(N + 1), wc = new Int32Array(M), pk = new Float64Array(M), X = new Float64Array(N), Y = new Float64Array(N), KA = new Float64Array(N); let q = 0;
+      for (let i = 0; i < N; i++) { po[i] = q; X[i] = W[i].x; Y[i] = W[i].z; KA[i] = W[i].kara; if (!Z || Z[i]) { const s = W[i].s; for (let k = 0; k < s.length; k += 2) { const j = s[k].i; pk[q] = s[k + 1]; pc[q++] = j; wo[j + 1]++; } } } po[N] = q; yield 1;
+      for (let i = 0; i < N; i++) wo[i + 1] += wo[i]; const ile = wo.slice(); for (let i = 0; i < N; i++) for (let k = po[i]; k < po[i + 1]; k++) wc[ile[pc[k]]++] = i; yield 2;
+      const st = new Int32Array(N), zasieg = (start, od, co) => { const v = new Uint8Array(N); let n = 1; st[0] = start; v[start] = 1; while (n) { const i = st[--n]; for (let k = od[i]; k < od[i + 1]; k++) { const j = co[k]; if (!v[j]) { v[j] = 1; st[n++] = j; } } } return v; };
       let naj = null; const byl = new Uint8Array(N), od = Z && this.ok ? Math.max(0, this.ok.findIndex((v, i) => v && Z[i])) : 0;
       for (let k = 0; k < N; k++) {
         const i = (k + od) % N; if (byl[i] || (Z && !Z[i])) continue;
-        const a = zasieg(i, wprzod), b = zasieg(i, (n) => odw[n]);
-        let c = 0; const v = new Uint8Array(N);
-        for (let k = 0; k < N; k++) if (a.v[k] && b.v[k]) { v[k] = 1; byl[k] = 1; c++; }
+        const v = zasieg(i, po, pc); yield 3; const b = zasieg(i, wo, wc); let c = 0;
+        for (let k = 0; k < N; k++) if (v[k] && b[k]) { byl[k] = 1; c++; } else v[k] = 0;
         if (!naj || c > naj.c) naj = { v, c };
         if (naj.c > N * 0.5) break;
       }
+      yield 4;
       this.ok = naj ? naj.v : new Uint8Array(N);
       this.ile = naj ? naj.c : 0;
-      this.dobre = this.w.filter((n) => this.ok[n.i]);
+      this.dobre = W.filter((n) => this.ok[n.i]); this._sz = { po, pc, pk, X, Y, KA }; // z tych tablic korzysta szukanie drogi; po zmianie mapy są nieważne do następnego przeliczenia
     }
     // Symuluje przejście po prostej; zwraca punkt końcowy albo null
     przejscie(a, b) {
@@ -110,13 +110,15 @@
       return naj;
     }
     // koszty: opcjonalna funkcja (węzeł)->dodatkowy koszt; omin: koła {x,y,z,r}, przez które nie wolno skracać drogi (ogień)
-    droga(od, dokad, koszty, omin) {
-      const a = this.najblizszy(od), b = this.najblizszy(dokad, 8);
+    droga(od, dokad, koszty, omin) { return this.szukaj(od, dokad, koszty, omin, 1e9).next().value; }
+    // to samo na raty: po każdej porcji sprawdzonych miejsc oddaje sterowanie, żeby długa trasa nie zatrzymała obrazu
+    *szukaj(od, dokad, koszty, omin, porcja) {
+      this.licz = (this.licz || 0) + 1; const a = this.najblizszy(od), b = this.najblizszy(dokad, 8);
       if (!a || !b) return null;
       const N = this.w.length;
-      if (!this._g) { this._g = new Float32Array(N); this._z = new Int32Array(N); this._st = new Int32Array(N); this._nr = 0; }
-      const g = this._g, z = this._z, st = this._st, nr = ++this._nr;
-      const H = [], f = []; // kopiec binarny
+      if (!this._g) { this._g = new Float32Array(N); this._z = new Int32Array(N); this._st = new Int32Array(N); this._zm = new Int32Array(N); this._k = new Float64Array(N); this._nr = 0; }
+      const g = this._g, z = this._z, st = this._st, zm = this._zm, K = this._k, ok = this.ok, bx = b.x, bz = b.z, nr = ++this._nr, S = this._sz; // K: koszt wejścia liczony raz na miejsce
+      let ile = 0; const H = [], f = []; // kopiec binarny
       const push = (n, v) => { let i = H.length; H.push(n); f.push(v); while (i) { const q = (i - 1) >> 1; if (f[q] <= v) break; H[i] = H[q]; f[i] = f[q]; i = q; } H[i] = n; f[i] = v; };
       const pop = () => {
         const r = H[0], n = H.pop(), v = f.pop(), L = H.length;
@@ -124,19 +126,20 @@
         return r;
       };
       g[a.i] = 0; z[a.i] = -1; st[a.i] = nr; push(a.i, 0);
-      const zam = new Set();
       while (H.length) {
+        if (++ile % porcja === 0) { yield; if (this._g !== g || this._nr !== nr) return yield* this.szukaj(od, dokad, koszty, omin, porcja); } // mapa się w tym czasie zmieniła: od nowa
         const i = pop();
         if (i === b.i) {
           const t = []; for (let k = i; k >= 0; k = z[k]) t.push(this.w[k]);
           return this._wygladz(t.reverse(), omin);
         }
-        if (zam.has(i)) continue; zam.add(i);
-        const n = this.w[i];
-        for (let k = 0; k < n.s.length; k += 2) {
-          const m = n.s[k]; if (!this.ok[m.i]) continue;
-          const v = g[i] + n.s[k + 1] + m.kara + (koszty ? koszty(m) : 0);
-          if (st[m.i] !== nr || v < g[m.i]) { st[m.i] = nr; g[m.i] = v; z[m.i] = i; push(m.i, v + Math.hypot(m.x - b.x, m.z - b.z)); }
+        if (zm[i] === nr) continue; zm[i] = nr;
+        if (S) { const gi = g[i]; for (let k = S.po[i], kk = S.po[i + 1]; k < kk; k++) { const j = S.pc[k]; if (!ok[j] || zm[j] === nr) continue; const nowy = st[j] !== nr; if (nowy) K[j] = S.KA[j] + (koszty ? koszty(this.w[j]) : 0); const v = gi + S.pk[k] + K[j]; if (nowy || v < g[j]) { st[j] = nr; g[j] = v; z[j] = i; const dx = S.X[j] - bx, dz = S.Y[j] - bz; push(j, v + Math.sqrt(dx * dx + dz * dz)); } } continue; }
+        const s = this.w[i].s, gi = g[i];
+        for (let k = 0; k < s.length; k += 2) {
+          const m = s[k], j = m.i; if (!ok[j] || zm[j] === nr) continue; const nowy = st[j] !== nr; if (nowy) K[j] = m.kara + (koszty ? koszty(m) : 0);
+          const v = gi + s[k + 1] + K[j];
+          if (nowy || v < g[j]) { st[j] = nr; g[j] = v; z[j] = i; const dx = m.x - bx, dz = m.z - bz; push(j, v + Math.sqrt(dx * dx + dz * dz)); }
         }
       }
       return null;

@@ -2,6 +2,8 @@
 (function (G) {
   'use strict';
   const GRA = G.GRA, $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  // Mapka rysowana zwykłym procesorem, nie kartą graficzną: przeglądarka przy pierwszym nowym kształcie (np. kółku pożaru) potrafiła stanąć na 0,1 s
+  const RYS = { willReadFrequently: true };
   const IK = { // własne ikonki broni (SVG)
     karabin: '<svg viewBox="0 0 64 22"><path d="M2 9h12l4-2h20v-2h4v2h14v-1h6v3h-6v1H40v2H30l-3 8h-6l2-8h-5l-3 5h-4l1-5-9 3H2z"/></svg>',
     pistolet: '<svg viewBox="0 0 64 22"><path d="M16 4h32v6H34l-2 4h-6l-3 7h-8l3-11h-2z"/></svg>',
@@ -14,21 +16,28 @@
   };
   GRA.IKONY = IK;
   GRA.rysujMape = (c, mapa, sk) => { // widok z góry, wspólny dla minimapy i kart w menu
-    const g = c.getContext('2d'), B = mapa.granice, W = B.x1 - B.x0, H = B.z1 - B.z0; c.width = W * sk; c.height = H * sk; g.fillStyle = mapa.mapaTlo; g.fillRect(0, 0, c.width, c.height);
+    const g = c.getContext('2d', RYS), B = mapa.granice, W = B.x1 - B.x0, H = B.z1 - B.z0; c.width = W * sk; c.height = H * sk; g.fillStyle = mapa.mapaTlo; g.fillRect(0, 0, c.width, c.height);
     if (mapa.teren) for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const x = B.x0 + i / 2, z = B.z0 + j / 2, y = mapa.teren(x, z); g.fillStyle = mapa.woda && y < mapa.woda.y ? '#4f8fa0' : `rgba(${y > 0.4 ? '255,255,210' : '0,0,0'},${Math.min(0.4, Math.abs(y - 0.4) * 0.16)})`; g.fillRect((i * sk) / 2, (j * sk) / 2, sk / 2 + 0.5, sk / 2 + 0.5); }
     else for (const k of mapa.ksztalty) if (k.typ === 'podloga' && k.mat === 'woda') { g.fillStyle = '#3f7386'; g.fillRect((k.x0 - B.x0) * sk, (k.z0 - B.z0) * sk, (k.x1 - k.x0) * sk, (k.z1 - k.z0) * sk); }
     for (const b of mapa.bryly.filter((q) => q.mapka !== false && q.y1 > 0.4).sort((p, q) => p.y1 - q.y1)) { if (b.y0 > 5) continue; if (b.y1 - b.y0 < 0.6 && b.y0 > 3.3) continue; const v = Math.min(1, b.y1 / 6); g.fillStyle = b.mapka === 'drzewo' ? '#2f4424' : `rgb(${150 + v * 70},${146 + v * 68},${136 + v * 62})`; if (b.mapka === 'drzewo') { g.beginPath(); g.arc(((b.x0 + b.x1) / 2 - B.x0) * sk, ((b.z0 + b.z1) / 2 - B.z0) * sk, sk * 0.75, 0, 7); g.fill(); } else g.fillRect((b.x0 - B.x0) * sk, (b.z0 - B.z0) * sk, (b.x1 - b.x0) * sk, (b.z1 - b.z0) * sk); }
     return c;
   };
   GRA.Hud = class {
-    constructor() { this.kom = 0; this.traf = 0; this.bol = 0; this.kier = []; this.pam = {}; this.mm = $('minimapa'); this.mg = this.mm.getContext('2d'); this.cel = $('celownik'); this.mt = 0; }
-    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); this.tlo0 = null; $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
+    constructor() { this.kom = 0; this.traf = 0; this.bol = 0; this.kier = []; this.pam = {}; this.mm = $('minimapa'); this.mg = this.mm.getContext('2d', RYS); this.cel = $('celownik'); this.mt = 0; $('kierunki').innerHTML = '<i></i>'.repeat(5); this.ki = [...$('kierunki').children]; }
+    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); this.tlo0 = document.createElement('canvas'); this.tlo0.width = this.tlo.width; this.tlo0.height = this.tlo.height; this.tlo0.getContext('2d', RYS).drawImage(this.tlo, 0, 0); this.nar = false; $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
     // zburzone rzeczy znikają też z mapki
-    zburz(g) { if (!this.tlo0) { this.tlo0 = document.createElement('canvas'); this.tlo0.width = this.tlo.width; this.tlo0.height = this.tlo.height; this.tlo0.getContext('2d').drawImage(this.tlo, 0, 0); } const c = this.tlo.getContext('2d'), B = this.mapa.granice, s = this.sk; c.fillStyle = this.mapa.mapaTlo; for (const b of g.b) if (b.mapka !== false && b.y0 < 5) c.fillRect((b.x0 - B.x0) * s, (b.z0 - B.z0) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
-    odbuduj() { if (this.tlo0) { this.tlo.getContext('2d').drawImage(this.tlo0, 0, 0); this.tlo0 = null; } }
+    zburz(g) { this.nar = true; const c = this.tlo.getContext('2d', RYS), B = this.mapa.granice, s = this.sk; c.fillStyle = this.mapa.mapaTlo; for (const b of g.b) if (b.mapka !== false && b.y0 < 5) c.fillRect((b.x0 - B.x0) * s, (b.z0 - B.z0) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
+    odbuduj() { if (this.nar) { this.tlo.getContext('2d', RYS).drawImage(this.tlo0, 0, 0); this.nar = false; } }
+    // przy wczytywaniu pokazuje na moment wszystkie rzadkie elementy, żeby przeglądarka przygotowała je przed walką
+    async rozgrzej() {
+      const p = [['bol', '', '.02'], ['oslepienie', '', '.02'], ['trafienie', 'on zab'], ['komunikat', 'on dobrze'], ['podpowiedz', 'on']].map(([id, kl, o]) => { const e = $(id), b = [e, e.className, e.style.opacity, e.innerHTML]; if (kl) e.className = kl; if (o) e.style.opacity = o; return b; });
+      $('komunikat').innerHTML = '<b>Wyeliminowano 0123456789</b><span>Ładowanie</span>'; $('podpowiedz').innerHTML = '<kbd>E</kbd> Otwórz'; this.ki.forEach((e, i) => { e.style.opacity = 0.02; e.style.transform = `rotate(${i * 1.3}rad)`; }); $('przelad').style.display = 'block'; const f = document.createElement('div'); f.className = 'kf moj'; f.innerHTML = '<i>Ą</i>' + Object.values(IK).join('') + '<em>◎</em>'; $('killfeed').append(f); $('ladowanie').style.opacity = 0.99;
+      for (let i = 0; i < 5; i++) await new Promise((ok) => { const t = setTimeout(ok, 120); requestAnimationFrame(() => { clearTimeout(t); ok(); }); });
+      for (const [e, k, o, h] of p) { e.className = k; e.style.opacity = o; e.innerHTML = h; } f.remove(); for (const e of this.ki) e.style.opacity = 0; $('przelad').style.display = 'none'; $('ladowanie').style.opacity = ''; this.pam = {};
+    }
     t(id, v) { if (this.pam[id] !== v) { this.pam[id] = v; $(id).innerHTML = v; } }
     komunikat(a, b, kl, czas) { const e = $('komunikat'); e.innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; e.className = 'on ' + (kl || ''); this.kom = czas || 2.5; }
-    podpowiedz(t) { this.t('podpowiedz', t); $('podpowiedz').className = t ? 'on' : ''; }
+    podpowiedz(t) { if (this.pam.podpowiedz === t) return; this.t('podpowiedz', t); $('podpowiedz').className = t ? 'on' : ''; }
     zabojstwo(s, z, moj) {
       const w = s.gracze[z.id], k = s.gracze[z.kto], e = document.createElement('div'), im = (g) => `<i style="color:${GRA.DRUZYNY[g.druzyna].kolor}">${esc(g.nazwa)}</i>`; e.className = 'kf' + (z.id === moj || z.kto === moj ? ' moj' : '');
       e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
@@ -51,7 +60,7 @@
       this.bol = Math.max(0, this.bol - dt * 0.9); $('bol').style.opacity = Math.min(1, this.bol + (zyje && ja.hp < 30 ? 0.35 : 0));
       // oślepienie: pełna biel, potem powolne odsłanianie
       const o = zyje && ja.oslep > 0 ? Math.min(1, (ja.oslep / ja.oslepMax) * 1.7) * Math.min(1, 0.25 + ja.oslepMax / 2.2) : 0; if (this.pam.os !== o) { this.pam.os = o; $('oslepienie').style.opacity = o.toFixed(3); }
-      let h = ''; for (const k of this.kier) { k.t -= dt; const a = Math.atan2(-(k.x - ja.x), -(k.z - ja.z)), d = kamYaw - a; h += `<i style="transform:rotate(${d.toFixed(2)}rad);opacity:${Math.max(0, Math.min(1, k.t)).toFixed(2)}"></i>`; } if (this.kier.length || this.pam.kr) $('kierunki').innerHTML = h; this.pam.kr = this.kier.length; this.kier = this.kier.filter((k) => k.t > 0);
+      /* stałe łuki, tylko obracane i wygaszane: tworzone od nowa w każdej klatce zatrzymywały obraz na 30-60 ms */ if (this.kier.length > 5) this.kier.splice(0, this.kier.length - 5); if (this.kier.length || this.pam.kr) this.ki.forEach((e, i) => { const k = this.kier[i]; if (!k) { e.style.opacity = 0; return; } k.t -= dt; const a = Math.atan2(-(k.x - ja.x), -(k.z - ja.z)); e.style.transform = `rotate(${(kamYaw - a).toFixed(3)}rad)`; e.style.opacity = Math.max(0, Math.min(1, k.t)).toFixed(2); }); this.pam.kr = this.kier.length; this.kier = this.kier.filter((k) => k.t > 0);
       this.t('obserwacja', zyje ? '' : s.faza === 'mecz' ? '' : patrzy !== ja ? `Obserwujesz: <b>${esc(patrzy.nazwa)}</b> · kliknij, aby zmienić` : 'Nie żyjesz — wrócisz w następnej rundzie');
       this.mt -= dt; if (this.mt <= 0) { this.mt = 0.033; this.mini(s, ja, patrzy, kamYaw); }
     }

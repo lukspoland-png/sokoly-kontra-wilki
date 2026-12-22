@@ -11,21 +11,27 @@
 
   let ren;
   try { ren = new THREE.WebGLRenderer({ canvas: $('gra'), antialias: U.jakosc !== 'niska', powerPreference: 'high-performance' }); } catch (e) { $('blad').style.display = 'flex'; return; }
-  GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05;
+  GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; GRA.swiatloMapy && GRA.klebyTekstura(ren);
   const kam = new THREE.PerspectiveCamera(75, 1, 0.05, 700); kam.rotation.order = 'YXZ';
   const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), rece = new GRA.Rece();
   let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0;
 
   let skala = 1, sumaKl = 0, ileKl = 0;
   const rozmiar = () => { // limit pikseli: płynność na zintegrowanej grafice
-    const max = { niska: 0.75e6, srednia: 1.5e6, wysoka: 4e6 }[U.jakosc] || 1.5e6, w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(max / Math.max(1, w * h))) * skala); GRA.swiatloU.lodB.value = Math.log2(skala) - 0.3; ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix();
+    const max = { niska: 0.75e6, srednia: 1.5e6, wysoka: 4e6 }[U.jakosc] || 1.5e6, w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(max / Math.max(1, w * h)))); ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); ostrosc();
   };
+  // mniejsza ostrość = rysowanie w rogu tego samego płótna i powiększenie go stylem; przebudowa płótna zatrzymywała grę na 30-50 ms
+  const ostrosc = () => { GRA.swiatloU.lodB.value = Math.log2(skala) - 0.3; ren.setViewport(0, 0, innerWidth * skala, innerHeight * skala); ren.domElement.style.transform = skala < 1 ? `scale(${(1 / skala).toFixed(5)})` : 'none'; };
   // gdy komputer nie nadąża, obraz robi się odrobinę mniej ostry zamiast przycinać
   // (pierwsze sekundy meczu się nie liczą: karta graficzna dopiero wczytuje obrazy; gdy jest zapas, ostrość wraca)
-  let rozgrz = 0, spok = 0, proba = 0, blok = 0;
+  let rozgrz = 0, spok = 0, proba = 0, blok = 0, sumaN = 0, ileN = 0, cel = 0;
   function pilnujPlynnosci(dt) {
-    if (dt > 0.1) return; if (rozgrz > 0) { rozgrz--; return; } sumaKl += dt; if (++ileKl < 75) return; const sr = sumaKl / ileKl; sumaKl = ileKl = 0; blok = Math.max(0, blok - 1);
-    if (sr > 0.0182 && skala > 0.66) { if (proba > 0) blok = 60; proba = spok = 0; skala = Math.max(0.65, skala * GRA.clamp(Math.sqrt(0.0162 / sr), 0.82, 0.95)); rozmiar(); } else if (sr < 0.0171 && skala < 1) { proba = Math.max(0, proba - 1); if (++spok > 5 && !blok) { spok = 0; proba = 3; skala = Math.min(1, skala * 1.07); rozmiar(); } } else spok = 0;
+    if (dt > 0.1) return; if (rozgrz > 0) { rozgrz--; return; }
+    // nagły tłok (wybuch tuż przed oczami): reakcja po kilku klatkach, a po chwili powrót do poprzedniej ostrości
+    sumaN += dt; if (++ileN >= 10) { const s = sumaN / ileN; sumaN = ileN = 0; if (s > 0.0205 && skala > 0.66) { cel = Math.max(cel, skala); skala = Math.max(0.65, skala * GRA.clamp(Math.sqrt(0.0155 / s), 0.7, 0.9)); ostrosc(); sumaKl = ileKl = 0; return; } }
+    sumaKl += dt; if (++ileKl < (cel ? 40 : 75)) return; const sr = sumaKl / ileKl; sumaKl = ileKl = 0; blok = Math.max(0, blok - 1);
+    if (cel && sr < 0.0173) { skala = Math.min(cel, skala * 1.14); if (skala >= cel) cel = 0; ostrosc(); return; }
+    if (sr > 0.0182 && skala > 0.66) { if (proba > 0) blok = 60; proba = spok = 0; skala = Math.max(0.65, skala * GRA.clamp(Math.sqrt(0.0162 / sr), 0.82, 0.95)); cel = 0; ostrosc(); } else if (sr < 0.0171 && skala < 1) { proba = Math.max(0, proba - 1); if (++spok > 5 && !blok) { spok = 0; proba = 3; skala = Math.min(1, skala * 1.07); ostrosc(); } } else spok = 0;
   }
   addEventListener('resize', rozmiar);
   const ekran = (n) => { for (const e of document.querySelectorAll('.ekran')) e.classList.toggle('on', e.id === n); document.body.classList.toggle('wgrze', !n); };
@@ -52,7 +58,7 @@
       sym = new GRA.Symulacja({ mapa: U.mapa, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
       boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo);
       post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc)); rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
-      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); efe.rozgrzej(rysujKlatke); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
+      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); boty.naw.rozgrzej(); efe.rozgrzej(rysujKlatke, sym.mapa.grupy); wszystkoNaKarte(); await hud.rozgrzej(); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
     } catch (e) { bladDanych(e); } }, 40));
   }
   async function graj() { D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (await mysz) stan = 'gra'; else { stan = 'pauza'; ekran('pauza'); } }
@@ -81,8 +87,8 @@
         hud.zabojstwo(sym, z, ja.id); D.graj('padl', z); const g = sym.gracze[z.id], a = Math.atan2(-(z.odX - z.x), -(z.odZ - z.z)); post[z.id].kierPad = Math.cos(GRA.katRoznica(a, g.yaw)) > 0 ? 1 : -1;
         if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${GRA.BRONIE[z.czym] ? GRA.BRONIE[z.czym].nazwa : ''}` : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
       }
-      case 'wybuch': { efe.wybuch(z); slad(z); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
-      case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); efe.zburz(g, z.od); D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
+      case 'wybuch': { efe.wybuch(z); efe.kol.push(() => slad(z)); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
+      case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; /* obraz o klatkę później niż sam wybuch: praca się rozkłada, a błysk i tak zasłania */ efe.kol.push(() => { scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); }, () => efe.zburz(g, z.od)); D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
       case 'szklo': scena.userData.ruiny.stlucz(z.nr); efe.szyba(sym.mapa.szyby[z.nr], z, z.d); D.graj('szklo', z); break;
       case 'skrzynka': D.graj('skrzynka', z, moj); if (moj) hud.komunikat('', `${z.co}${z.rodzaj === 'bron' ? ' · klawisz 6' : ''}`, 'male', 2.2); break;
       case 'butelka': efe.butelka(z); D.graj('butelka', z); if (!z.gasnie) D.graj('zaplon', z); break;
@@ -100,9 +106,9 @@
   // lej w podłodze pod wybuchem i wyrwa w najbliższej ścianie (jeśli jeszcze stoi)
   function slad(z) {
     const w = sym.swiat, P = { x: z.x, y: z.y + 0.2, z: z.z }, W = sym.mapa.woda, h = w.promien(P, { x: 0, y: -1, z: 0 }, 0.9, 'kule');
-    if (h && !(W && P.y - h.t < W.y)) { const y = P.y - h.t; let r = 0.95; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = w.promien({ x: P.x + a * 0.95, y: P.y, z: P.z + b * 0.95 }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'); if (!q || Math.abs(q.t - h.t) > (W || w.teren ? 0.5 : 0.08)) r = 0.45; } if (!h.b || h.b.kr === undefined) efe.lej({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, h.b ? h.b.mat : 'trawa', r); }
-    let n = null; for (let i = 0; i < 8; i++) { const a = i * 0.7854, d = { x: Math.cos(a), y: 0, z: Math.sin(a) }, q = w.promien({ x: P.x, y: P.y + 0.35, z: P.z }, d, 1.1, 'kule'); if (q && q.b && Math.abs(q.ny) < 0.1 && (!n || q.t < n.t)) { n = q; n.p = { x: P.x + d.x * q.t, y: P.y + 0.35, z: P.z + d.z * q.t }; } }
-    if (n && n.b.kr === undefined && n.b.y1 - n.b.y0 > 1.2 && Math.max(n.b.x1 - n.b.x0, n.b.z1 - n.b.z0) > 1.4 && !['metal', 'stal', 'kontener', 'blacha', 'lakier', 'kora'].includes(n.b.mat)) { n.p.y = GRA.clamp(n.p.y, n.b.y0 + 0.6, n.b.y1 - 0.6); efe.lej(n.p, { x: n.nx, y: 0, z: n.nz }, n.b.mat, 0.62); } else if (n) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 1.5);
+    if (h && !(W && P.y - h.t < W.y)) { const y = P.y - h.t; let r = 1.1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = w.promien({ x: P.x + a * 0.95, y: P.y, z: P.z + b * 0.95 }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'); if (!q || Math.abs(q.t - h.t) > (W || w.teren ? 0.5 : 0.08)) r = 0.5; } const blach = h.b && ['metal', 'stal', 'blacha', 'kontener', 'lakier', 'rdza', 'szyba'].includes(h.b.mat); /* stal się nie wykopie: tylko osmalenie */ if (blach) efe.plama({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, r * 4); else if (!h.b || h.b.kr === undefined) efe.lej({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, h.b ? h.b.mat : 'trawa', r); }
+    let n = null; for (let i = 0; i < 8; i++) { const a = i * 0.7854, d = { x: Math.cos(a), y: 0, z: Math.sin(a) }, q = w.promien({ x: P.x, y: P.y + 0.35, z: P.z }, d, 2.3, 'kule'); if (q && q.b && Math.abs(q.ny) < 0.1 && (!n || q.t < n.t)) { n = q; n.p = { x: P.x + d.x * q.t, y: P.y + 0.35, z: P.z + d.z * q.t }; } }
+    if (n && n.t > 1.25) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 3.4 - n.t * 0.5); else if (n && n.b.kr === undefined && n.b.y1 - n.b.y0 > 1.2 && Math.max(n.b.x1 - n.b.x0, n.b.z1 - n.b.z0) > 1.4 && !['metal', 'stal', 'kontener', 'blacha', 'lakier', 'kora'].includes(n.b.mat)) { n.p.y = GRA.clamp(n.p.y, n.b.y0 + 0.6, n.b.y1 - 0.6); efe.lej(n.p, { x: n.nx, y: 0, z: n.nz }, n.b.mat, 0.72); } else if (n) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 2.2);
   }
   function koniec(kto) {
     stan = 'koniec'; wej.pusc_mysz(); const w = kto === ja.druzyna; $('koniecTytul').textContent = w ? 'Zwycięstwo!' : 'Porażka'; $('koniecTytul').className = w ? 'dobrze' : 'zle'; $('koniecOpis').textContent = `${GRA.DRUZYNY[kto].nazwa} wygrywają mecz ${Math.max(sym.wynik.A, sym.wynik.B)} : ${Math.min(sym.wynik.A, sym.wynik.B)}`;
@@ -137,14 +143,19 @@
     }
     D.uszy = { x: kam.position.x, y: kam.position.y, z: kam.position.z, yaw: kyaw };
     sym.gracze.forEach((g, i) => { post[i].ukryty = g === ja && ja.zywy; post[i].aktualizuj(g, poz[i].x, poz[i].y, poz[i].z, dt, kam, sym.swiat); });
-    efe.aktualizuj(dt, sym.granaty, ren.domElement.height / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position); zap.aktualizuj(sym.skrzynki, dt); D.ogien(sym.ognie);
+    efe.aktualizuj(dt, sym.granaty, (ren.domElement.height * skala) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position, kam); zap.aktualizuj(sym.skrzynki, dt); D.ogien(sym.ognie);
     const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null; hud.podpowiedz(sk ? `<kbd>E</kbd> Otwórz: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
     rece.aktualizuj(ja, dt, wej.mx, wej.my, kam.aspect); wej.mx = wej.my = 0;
     hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)
-  function noweCienie() { const r = scena.userData.ruiny; if (r.cienie) { r.cienie = false; ren.shadowMap.needsUpdate = true; } } // po zburzeniu ściany słońce wpada do środka
-  function rysujKlatke() { noweCienie(); GRA.cieniePostaci(ren, post, U.jakosc, kam); ren.clear(); ren.render(scena, kam); if (U.jakosc === 'wysoka') GRA.poswiata(ren); }
+  function noweCienie() { const r = scena.userData.ruiny; if (r.cienie) { r.cienie = false; r.obszar = null; wycinekCieni(scena, null); ren.shadowMap.needsUpdate = true; } else if (r.obszar && --r.zaIle <= 0) { wycinekCieni(scena, r.obszar); r.obszar = null; ren.shadowMap.needsUpdate = true; } }
+  const wycinekCieni = GRA.wycinekCieni; // po zburzeniu ściany słońce wpada do środka
+  // przy wczytywaniu: jedno rysowanie absolutnie wszystkiego w okienku 8x8, żeby karta miała gotowe shadery, kształty i tekstury, zanim pojawią się w walce
+  function wszystkoNaKarte() {
+    ren.setViewport(0, 0, 8, 8); for (const [s, k] of [[scena, kam], [rece.sc, rece.kam]]) { const b = []; s.traverse((o) => { b.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); ren.render(s, k); for (const [o, v, f] of b) { o.visible = v; o.frustumCulled = f; } } ostrosc();
+  }
+  function rysujKlatke() { noweCienie(); GRA.cieniePostaci(ren, post, U.jakosc, kam); ren.clear(); ren.render(scena, kam); if (U.jakosc === 'wysoka') GRA.poswiata(ren, skala); }
   function petla(t) {
     requestAnimationFrame(petla); const dt = Math.min(0.25, (t - ost) / 1000 || 0); ost = t; if (!scena) return; klatki++;
     if (stan === 'gra') { zegar += dt; krokGry(dt); pilnujPlynnosci(dt); }
@@ -152,7 +163,7 @@
     else { const T = t * 0.00006, B = scena.userData.granice; kam.position.set(Math.cos(T) * B.x1 * 0.8, 19, Math.sin(T) * B.z1 * 0.95); kam.lookAt(0, 0, 0); if (kam.fov !== 60) { kam.fov = 60; kam.updateProjectionMatrix(); } fov = 75; }
     GRA.czasSceny.value = t / 1000; scena.userData.niebo.position.copy(kam.position); GRA.swiatloU.czas.value = (t / 1000) % 3600;
     noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, U.jakosc, kam); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
-    ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (U.jakosc === 'wysoka') GRA.poswiata(ren);
+    ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (U.jakosc === 'wysoka') GRA.poswiata(ren, skala);
     if (sym && stan !== 'menu' && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
   }
 
@@ -167,7 +178,7 @@
   }
   G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, rece, wej, kam, ren, rysujKlatke,
     // test: n kroków gry i jedna klatka; wid = [x,y,z,yaw,pitch,fov] albo null (z oczu gracza)
-    test(n, wid) { for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } return ren.domElement.toDataURL('image/jpeg', 0.92); },
+    test(n, wid) { for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (skala !== 1) { skala = 1; ostrosc(); } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } return ren.domElement.toDataURL('image/jpeg', 0.92); },
     graj, wznow, doMenu };
   rozmiar(); menu(); ekran('menu'); podglad(); requestAnimationFrame(petla);
 })(window);

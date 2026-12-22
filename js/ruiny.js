@@ -26,10 +26,10 @@
   // zak: { nr grupy: [{ ix: atrybut indeksów, od, ile }] } - spis trójkątów, robiony przy budowie sceny
   GRA.Ruiny = class {
     constructor(sc, mapa, zak) {
-      this.zak = zak; this.ile = 0; this.zb = new Map(); this.st = new Set(); this.cienie = false; const L = mapa.szyby || [];
+      this.zak = zak; this.mapa = mapa; this.ile = 0; this.obszar = null; this.zaIle = 0; this.zb = new Map(); this.st = new Set(); this.cienie = false; const L = mapa.szyby || [];
       if (L.length) { this.sz = siatkaSzyb(L); const m = (this.m = new THREE.Mesh(this.sz.g, szklane())); szklane().uniforms.niebo.value.set(mapa.swiatlo.gora).lerp(new THREE.Color(0xffffff), 0.35); m.renderOrder = 3; m.name = 'szyby'; m.matrixAutoUpdate = false; m.frustumCulled = false; sc.add(m); }
     }
-    zburz(kr) { if (this.zb.has(kr)) return; const L = this.zak[kr] || []; this.zb.set(kr, L.map((q) => { const a = q.ix.array, kopia = a.slice(q.od, q.od + q.ile); a.fill(a[q.od], q.od, q.od + q.ile); q.ix.addUpdateRange(q.od, q.ile); q.ix.needsUpdate = true; return kopia; })); this.cienie = true; }
+    zburz(kr) { if (this.zb.has(kr)) return; const L = this.zak[kr] || []; this.zb.set(kr, L.map((q) => { const a = q.ix.array, kopia = a.slice(q.od, q.od + q.ile); a.fill(a[q.od], q.od, q.od + q.ile); q.ix.addUpdateRange(q.od, q.ile); q.ix.needsUpdate = true; return kopia; })); const b = this.mapa.grupy[kr], o = this.obszar; this.zaIle = 3; if (!b) this.cienie = true; else if (!o) this.obszar = { x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 }; else for (const q of ['x', 'y', 'z']) { o[q + '0'] = Math.min(o[q + '0'], b[q + '0']); o[q + '1'] = Math.max(o[q + '1'], b[q + '1']); } }
     _ind(od, z) { const x = this.sz.g.index; if (z.length) { x.array.set(z, od); x.addUpdateRange(od, z.length); x.needsUpdate = true; } }
     stlucz(nr) { if (this.st.has(nr) || !this.sz) return; this.st.add(nr); const [a, b, c, d] = this.sz.zak[nr]; this._ind(a, new Uint32Array(b)); this._ind(this.sz.nr + c, this.sz.rozb.subarray(c, c + d)); }
     odbuduj() {

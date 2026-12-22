@@ -22,7 +22,7 @@
       this.s = sym; this.g = gracz; this.n = naw; this.p = poziom; this.d = druz.rez ? druz : Object.assign(new Druzyna(), druz); this.los = GRA.losowy(sym.los() * 1e9);
       this.reset();
     }
-    reset() {
+    reset() { if (this.licze) this.licze = this.n.toku = null;
       const g = this.g;
       this.cel = null; this.widzi = new Map(); this.droga = null; this.iDr = 0; this.docel = null; this.podejrzany = null;
       this.mysl = this.los() * 0.1; this.yaw = g.yaw; this.pitch = 0; this.seria = 0; this.przerwa = 0; this.strafe = 0; this.strafeT = 0;
@@ -78,8 +78,14 @@
     }
     _idz(cel) {
       const pas = this.pasmo, g = this.g, F = this.s.ognie;
-      this.droga = this.n.droga(g, cel, (m) => (Math.sin(m.x * 0.13 + pas * 9) * Math.cos(m.z * 0.17 + pas * 5) + 1) * 0.8 + (F.length && this.s.wOgniu(m.x, m.y, m.z, 0.7) ? 60 : 0), F); this.iDr = 1; this.docel = cel;
-      return !!this.droga;
+      if (this.n.toku && this.n.toku !== this) this.n.toku._licz(1e9); this.n.toku = this; this.docel = cel;
+      this.licze = this.n.szukaj(g, cel, (m) => (Math.sin(m.x * 0.13 + pas * 9) * Math.cos(m.z * 0.17 + pas * 5) + 1) * 0.8 + (F.length && this.s.wOgniu(m.x, m.y, m.z, 0.7) ? 60 : 0), F, 1200);
+      return this._licz(1);
+    }
+    // długa trasa liczy się przez kilka kroków (do 0,1 s); bot idzie w tym czasie po staremu
+    _licz(k) {
+      while (k-- > 0) { const r = this.licze.next(); if (r.done) { this.licze = this.n.toku = null; this.droga = r.value; this.iDr = 1; return !!r.value; } }
+      return true;
     }
     _nowyCel() {
       const g = this.g, P = this.s.mapa.punkty, c = this.s.czas;
@@ -200,7 +206,8 @@
         else if (this.czekaj > 0) { this.czasS = 0; this.czekaj -= dt; chceYaw = this.rozgl + Math.sin(c * 1.7 + g.id) * 0.7; if (pod) chceYaw = Math.atan2(-(pod.x - g.x), -(pod.z - g.z)); szyb = 3.5; }
         else if (!this.droga || this.iDr >= this.droga.length) {
           if (this.droga && (this.dluzej || los() < 0.75) && !pod) { this.czekaj = this.dluzej ? los.zakres(2.5, 7) : los.zakres(1.2, 4.5); this.rozgl = this.yaw; }
-          if (this.droga && this.dluzej) this.celO = null; this.droga = null; this.dluzej = false; this.idePo = null; this._nowyCel(); if (!this.droga) this.czekaj = 0.4;
+          if (this.n.licz || this.licze) { /* inny bot właśnie liczył trasę: ten poczeka jeden krok (1/60 s) */ } else {
+          if (this.droga && this.dluzej) this.celO = null; this.droga = null; this.dluzej = false; this.idePo = null; this._nowyCel(); if (!this.droga && !this.licze) this.czekaj = 0.4; }
         } else {
           const w = this.droga[this.iDr], dx = w.x - g.x, dz = w.z - g.z, d = Math.hypot(dx, dz);
           if (d < 0.45 && Math.abs(w.y - g.y) < 1.2) this.iDr++;
@@ -222,7 +229,7 @@
         // ogień na drodze: nowa trasa dookoła, a gdy jej nie ma, bot czeka, aż zgaśnie
         if (s.ognie.length && this.droga && !plonie) {
           this.sprO -= dt; const w = this.droga[this.iDr];
-          if (w && this.sprO <= 0) { this.sprO = 0.35; let zla = GRA.przezOgien(g, w, s.ognie, 0.35); for (let i = this.iDr; i < this.droga.length - 1 && !zla; i++) zla = GRA.przezOgien(this.droga[i], this.droga[i + 1], s.ognie, 0.2); if (zla) { this.sprO = 0.8; if (!this._idz(this.docel)) this.droga = null; } }
+          if (w && this.sprO <= 0 && !this.n.licz) { this.sprO = 0.35; let zla = GRA.przezOgien(g, w, s.ognie, 0.35); for (let i = this.iDr; i < this.droga.length - 1 && !zla; i++) zla = GRA.przezOgien(this.droga[i], this.droga[i + 1], s.ognie, 0.2); if (zla) { this.sprO = 0.8; if (!this._idz(this.docel)) this.droga = null; } }
           if (s.wOgniu(g.x + idzX * 0.9, g.y, g.z + idzZ * 0.9, 0.3)) { idzX = idzZ = 0; this.utkT = 0; }
         }
         if (this.ucieczka > 0) { this.ucieczka -= dt; idzX = Math.cos(this.uKat); idzZ = Math.sin(this.uKat); }
@@ -249,7 +256,7 @@
       for (const g of sym.gracze) { const c = (!g.bot && p.czlowiek) || {}; g.odpornosc = c.obrazenia || 1; g.kamizelka = g.bot && p.kamizelka ? p.kamizelka : 0.5; g.pomoc = c.pomoc || 0; g.rozrzutPlus = g.bot ? p.rozrzut || 0 : 0; }
       this.lista = sym.gracze.filter((g) => g.bot).map((g) => new Bot(sym, g, this.naw, p, d[g.druzyna]));
     }
-    krok(dt) { if (this.odswiezDrogi) this.odswiezDrogi(); for (const b of this.lista) b.krok(dt); }
+    krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !this.lista.includes(t)) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } for (const b of this.lista) b.krok(dt); }
     zdarzenia(lista) {
       for (const z of lista) { if (z.typ === 'runda') for (const b of this.lista) b.reset(); else for (const b of this.lista) b.slysz(z); }
     }

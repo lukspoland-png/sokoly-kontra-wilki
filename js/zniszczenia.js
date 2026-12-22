@@ -76,7 +76,7 @@
   const N = GRA.Nawigacja.prototype;
   // Przelicza siatkę dróg tylko wokół zmienionego miejsca; stary stan zostaje w dzienniku do odtworzenia
   N.przebuduj = function (r) {
-    if (!this._dz) this._dz = { kol: new Map(), n: new Map(), N: this.w.length, ok: this.ok, ile: this.ile, dobre: this.dobre };
+    this._sz = null; if (!this._dz) this._dz = { kol: new Map(), n: new Map(), N: this.w.length, ok: this.ok, ile: this.ile, dobre: this.dobre };
     const D = this._dz, gr = (v, o, n) => GRA.clamp(Math.floor(v - o), 0, n - 1), i0 = gr(r.x0 - 0.9, this.g.x0, this.nx), i1 = gr(r.x1 + 0.9, this.g.x0, this.nx), j0 = gr(r.z0 - 0.9, this.g.z0, this.nz), j1 = gr(r.z1 + 0.9, this.g.z0, this.nz);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const c = j * this.nx + i, stare = this.kol[c]; if (!D.kol.has(c)) D.kol.set(c, stare);
@@ -88,13 +88,21 @@
   };
   // liczy przejścia najwyżej dla n węzłów naraz; true = wszystko gotowe
   N.pracuj = function (n) { const m = this._doZr; if (!m) return true; for (const [a, [i, j]] of m) { if (n-- <= 0) return false; m.delete(a); if (this.zyw[a.i]) this._krawedzie(a, i, j); } this._doZr = null; return true; };
-  N.odtworz = function () { this._doZr = null; const D = this._dz; if (!D) return; for (const [c, k] of D.kol) this.kol[c] = k; for (const [n, [s, kara]] of D.n) { n.s = s; n.kara = kara; } this.w.length = D.N; this.ok = D.ok; this.ile = D.ile; this.dobre = D.dobre; this.zyw = null; this._g = null; this._dz = null; };
+  N.odtworz = function () { this._doZr = null; const D = this._dz; if (!D) return; this._sz = null; this._doOdtw = true; for (const [c, k] of D.kol) this.kol[c] = k; for (const [n, [s, kara]] of D.n) { n.s = s; n.kara = kara; } this.w.length = D.N; this.ok = D.ok; this.ile = D.ile; this.dobre = D.dobre; this.zyw = null; this._g = null; this._dz = null; };
+
+  // przy wczytywaniu: przeglądarka tłumaczy często używane funkcje na szybki kod dopiero po kilku użyciach, więc używa się ich przed meczem
+  N.rozgrzej = function () { const D = this.dobre, l = GRA.losowy(9), los = () => D[Math.floor(l() * D.length)]; for (let i = 0; i < 40; i++) this.droga(los(), los(), (m) => (Math.sin(m.x) + 1) * 0.3); if (!this.zyw) { for (let i = 0; i < 24; i++) { this.zyw = i % 4 ? new Uint8Array(this.w.length).fill(1) : null; this._spojne(); } this.zyw = null; } };
 
   // boty: po każdej zmianie najpierw drogi (po kawałku, żeby nie przycinało), potem spójność i nowe trasy
   const O = GRA.Boty && GRA.Boty.prototype; if (!O) return;
   O.odswiezDrogi = function () {
     const w = this.s.swiat, z = w.zmiany; if (this._wer === undefined) this._wer = w.wersja;
-    if (z.length) { const r = z.shift(); if (!r) this.naw.odtworz(); else { this.naw.przebuduj(r); this._sp = true; (this._ruszone = this._ruszone || []).push(r); } return; }
-    if (this._sp && this.naw.pracuj(22)) { this._sp = false; this.naw._spojne(); const R = this._ruszone; this._ruszone = null; for (const b of this.lista) if (b.droga && b.droga.some((p) => R.some((r) => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5))) { if (!b.docel || !b._idz(b.docel)) b.droga = null; } }
+    /* chwila oddechu po wybuchu: w tej samej klatce komputer ma już dość pracy z obrazem */
+    if (z.length && !z[0]) { while (z.length && !z[0]) z.shift(); this.naw.odtworz(); this._ile = 0; this._trasy = this._et = null; this._got = this._sp = false; this._ruszone = null; return; }
+    if (z.length > (this._ile || 0)) this._czek = 5; this._ile = z.length;
+    if (z.length) { if (this._czek > 0) { this._czek--; return; } const r = z.shift(); this._ile = z.length; this.naw.przebuduj(r); this._sp = true; this._et = null; (this._ruszone = this._ruszone || []).push(r); return; }
+    if (this.naw._doOdtw) { this.naw._doOdtw = false; this.naw._spojne(); return; }
+    if (this._trasy) { const b = this._trasy.pop(); if (!this._trasy.length) this._trasy = null; if (b.droga && b.g.zywy && (!b.docel || !b._idz(b.docel))) b.droga = null; return; } // jedna nowa trasa na krok
+    if (this._sp && this.naw.pracuj(12)) { if (!this._got) { this._got = true; return; } if (!this._et) this._et = this.naw._etapy(); if (!this._et.next().done) return; this._et = null; this._got = this._sp = false; const R = this._ruszone; this._ruszone = null; const T = this.lista.filter((b) => b.droga && b.droga.some((p) => R.some((r) => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5))); this._trasy = T.length ? T : null; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

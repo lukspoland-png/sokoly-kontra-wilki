@@ -45,7 +45,7 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 - **Skrzynki z zaopatrzeniem** są zielone, z kolorową tabliczką: broń, amunicja, granaty, kamizelka. Podejdź i naciśnij **E**. Na minimapie to kolorowe kwadraciki. Każda drużyna ma do nich tak samo daleko. Boty też z nich korzystają.
 - **Kamizelka** bierze na siebie część obrażeń i się zużywa. Niebieski pasek pod zdrowiem pokazuje, ile zostało.
 - **Koktajl Mołotowa** rozbija się przy uderzeniu. Ogień pali się kilka sekund i rani każdego, także rzucającego.
-- **Wybuch** robi lej w ziemi i rozwala drewno (skrzynie, płoty, meble, deski), murki oraz zamurowane lub zabite deskami przejścia. Grube mury, piętra i granice mapy są niezniszczalne.
+- **Wybuch** robi lej w ziemi (inny w bruku, asfalcie, trawie, betonie i deskach) i rozwala drewno (skrzynie, płoty, meble, deski), murki oraz zamurowane lub zabite deskami przejścia. Grube mury, piętra i granice mapy są niezniszczalne.
 - **Szyby** w autobusie i budynkach pękają od strzału i wybuchu. Kula leci dalej.
 - W nowej rundzie wszystko wraca na miejsce.
 
@@ -64,14 +64,14 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 **Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, cztery bronie, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
-| Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) |
-|---|---|---|---|
-| Zamek | 60 | 59 | 49 |
-| Miasto | 60 | 56 | 43 |
-| Port | 57 | 58 | 45 |
-| Las | 58 | 56 | 44 |
+| Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
+|---|---|---|---|---|
+| Zamek | 60 | 60 | 59 | 24 ms (było 117) |
+| Miasto | 59 | 58 | 52 | 29 ms (było 101) |
+| Port | 60 | 60 | 52 | 26 ms (było 122) |
+| Las | 57 | 58 | 54 | 29 ms (było 76) |
 
-Przy zawaleniu większej ściany pojedyncza klatka potrafi trwać ok. 0,1 s. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
+Pojedyncza klatka czasem przekracza 35 ms (w testach do ok. 40), najczęściej w Lesie i na początku meczu. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
 
 **Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
@@ -79,6 +79,8 @@ Przy zawaleniu większej ściany pojedyncza klatka potrafi trwać ok. 0,1 s. W L
 
 - Boty wchodzą na piętra, dachy i do podziemi dużo częściej niż wcześniej, ale do ładowni statku w Porcie nadal rzadko (w co trzeciej rundzie).
 - Zniszczyć można tylko wybrane miejsca. Rozwalona ściana znika kawałkiem w całości, a nie w dowolnym kształcie.
+- Leje to złudzenie głębi: nie da się do nich wejść ani w nich schować. Naraz widać najwyżej 12, najstarsze znikają. Z bardzo bliska i pod ostrym kątem widać, że dno jest płaskie.
+- Płomienie Mołotowa rysują się na rzeczach stojących w środku ognia, a dym nad nimi to osobne kłęby. Osmalenie potrafi wystawać poza krawędź ściany.
 - Światło lamp nie rzuca cieni i nie gaśnie, gdy wybuch zniszczy to, co stało obok.
 - Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście są ostre, ale z bliska widać, że gałęzie to płaskie obrazki.
 - W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
@@ -97,6 +99,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
+- `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.
