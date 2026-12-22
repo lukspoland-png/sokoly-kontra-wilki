@@ -249,7 +249,7 @@
       for (const g of sym.gracze) { const c = (!g.bot && p.czlowiek) || {}; g.odpornosc = c.obrazenia || 1; g.kamizelka = g.bot && p.kamizelka ? p.kamizelka : 0.5; g.pomoc = c.pomoc || 0; g.rozrzutPlus = g.bot ? p.rozrzut || 0 : 0; }
       this.lista = sym.gracze.filter((g) => g.bot).map((g) => new Bot(sym, g, this.naw, p, d[g.druzyna]));
     }
-    krok(dt) { for (const b of this.lista) b.krok(dt); }
+    krok(dt) { if (this.odswiezDrogi) this.odswiezDrogi(); for (const b of this.lista) b.krok(dt); }
     zdarzenia(lista) {
       for (const z of lista) { if (z.typ === 'runda') for (const b of this.lista) b.reset(); else for (const b of this.lista) b.slysz(z); }
     }

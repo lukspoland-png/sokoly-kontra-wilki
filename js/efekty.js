@@ -12,8 +12,8 @@
   let SADZA = null;
   function sadza() {
     if (SADZA) return SADZA; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), l = GRA.losowy(44); g.translate(N / 2, N / 2);
-    for (let i = 0; i < 90; i++) { const a = l() * 6.283, L = 30 + l() * l() * 92, w = 3 + l() * 12, q = g.createLinearGradient(0, 0, Math.cos(a) * L, Math.sin(a) * L); q.addColorStop(0, 'rgba(8,7,6,.5)'); q.addColorStop(1, 'rgba(8,7,6,0)'); g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke(); }
-    const r = g.createRadialGradient(0, 0, 0, 0, 0, N * 0.42); r.addColorStop(0, 'rgba(6,5,4,.95)'); r.addColorStop(0.45, 'rgba(10,8,6,.62)'); r.addColorStop(1, 'rgba(10,8,6,0)'); g.fillStyle = r; g.fillRect(-N / 2, -N / 2, N, N); SADZA = new THREE.CanvasTexture(c); SADZA.colorSpace = THREE.SRGBColorSpace; return SADZA;
+    for (let i = 0; i < 90; i++) { const a = l() * 6.283, L = 30 + l() * l() * 92, w = 3 + l() * 12, q = g.createLinearGradient(0, 0, Math.cos(a) * L, Math.sin(a) * L); q.addColorStop(0, 'rgba(8,7,6,.16)'); q.addColorStop(1, 'rgba(8,7,6,0)'); g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke(); }
+    const r = g.createRadialGradient(0, 0, 0, 0, 0, N * 0.42); r.addColorStop(0, 'rgba(8,7,6,.42)'); r.addColorStop(0.22, 'rgba(8,7,6,.62)'); r.addColorStop(0.45, 'rgba(12,10,8,.5)'); r.addColorStop(1, 'rgba(10,8,6,0)'); g.fillStyle = r; g.fillRect(-N / 2, -N / 2, N, N); SADZA = new THREE.CanvasTexture(c); SADZA.colorSpace = THREE.SRGBColorSpace; return SADZA;
   }
 
   // ---------------------------------------------------------------- kłęby: ogień, dym i stojące płomienie w jednym wywołaniu
@@ -22,7 +22,7 @@ void main(){ u = position.xy * 2.0; k = iK; d = iD; t = iT; vec3 pr = vec3(viewM
  if (iT > 1.5) { pr = normalize(vec3(pr.x, 0.0, pr.z)); go = vec3(0.0, 1.0, 0.0); p.y = (p.y + 1.0) * 1.35; p *= 0.5; s = iD.x; } else { float c = cos(iD.y), n = sin(iD.y); p = vec2(c * p.x - n * p.y, n * p.x + c * p.y) * 0.5; }
  k.a *= smoothstep(0.25, 1.3, od); gl_Position = projectionMatrix * viewMatrix * vec4(iP + (pr * p.x + go * p.y) * s, 1.0); if (iD.x <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`;
   const FK = `uniform sampler2D szumT; uniform float czas; varying vec2 u; varying vec4 k; varying vec4 d; varying float t;
-vec3 zar(float h){ return mix(mix(vec3(0.30, 0.04, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.0, 0.35, h)), mix(vec3(1.0, 0.74, 0.25), vec3(1.0, 0.97, 0.80), smoothstep(0.65, 1.0, h)), smoothstep(0.30, 0.65, h)); }
+vec3 zar(float h){ return mix(mix(vec3(0.30, 0.04, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.0, 0.35, h)), mix(vec3(1.0, 0.62, 0.16), vec3(1.0, 0.90, 0.62), smoothstep(0.65, 1.0, h)), smoothstep(0.30, 0.65, h)); }
 void main(){ float s = d.w, w = d.z; vec4 o;
  if (t > 1.5) { vec2 q = vec2(u.x * 0.5 + 0.5, u.y * 0.5 + 0.5); vec4 n = texture2D(szumT, vec2(q.x * 0.30 + s, q.y * 0.34 - czas * 0.85 + s * 3.0)), m = texture2D(szumT, vec2(q.x * 0.62 + s * 2.0, q.y * 0.55 - czas * 1.35)); float x = u.x + (n.r - 0.5) * 1.3 * q.y, f = 1.0 - abs(x) / mix(0.80, 0.18, q.y) ; f = f * 0.85 + (m.b - 0.5) * 1.1 - q.y * q.y * 0.95 + 0.20; f *= smoothstep(0.0, 0.10, q.y); float a = smoothstep(0.02, 0.32, f) * k.a; o = vec4(zar(clamp(f * 1.15 + 0.05, 0.0, 1.0)) * k.rgb * a, a * 0.45); }
  else { float r = length(u); vec4 n = texture2D(szumT, u * 0.17 + s + vec2(0.0, w * 0.10)), m = texture2D(szumT, u * 0.36 + s * 2.3 - vec2(w * 0.06, 0.0)); float q = (n.r - 0.5) * 0.95 + (m.b - 0.5) * 0.55;
@@ -84,14 +84,16 @@ void main(){ float s = d.w, w = d.z; vec4 o;
       if (!MSAD) { MSAD = new THREE.MeshBasicMaterial({ map: sadza(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }); MLEJ = GRA.oprawa(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), {}); }
       this.plamy = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), MSAD, PL); this.plamy.frustumCulled = false; this.plamy.renderOrder = 1; this.nP = 0; sc.add(this.plamy);
       this.leje = Array.from({ length: LEJE }, () => { const m = new THREE.Mesh(siatkaLeja(), MLEJ); m.visible = false; m.receiveShadow = true; sc.add(m); return m; }); this.nJ = 0;
-      this.kl = new Kleby(sc); this.gruz = new Odlamki(sc, O.gruz, O.mG, 110); this.deski = new Odlamki(sc, O.deska, O.mD, 80); this.szklo = new Odlamki(sc, O.szklo, O.mS, 110); this.szklo.m.renderOrder = 4;
+      this.kl = new Kleby(sc); this.gruz = new Odlamki(sc, O.gruz, O.mG, 170); this.deski = new Odlamki(sc, O.deska, O.mD, 110); this.resztki = new Odlamki(sc, O.deska, O.mD, 300); for (const o of [this.gruz, this.deski, this.resztki]) o.m.receiveShadow = true; this.szklo = new Odlamki(sc, O.szklo, O.mS, 110); this.szklo.m.renderOrder = 4;
       this.fala = new THREE.Mesh(new THREE.RingGeometry(0.80, 1, 40, 1), new THREE.MeshBasicMaterial({ color: 0xfff0d8, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.fala.rotation.x = -Math.PI / 2; this.fala.visible = false; this.fT = 0; this.fala.renderOrder = 5; sc.add(this.fala);
       this.granaty = new Map(); this.ogT = new Map(); this.bly = []; this.czysc();
     }
-    koniec() { this.sc.remove(this.pt, this.slady, this.plamy, this.fala, ...this.leje, ...this.smugi, ...this.granaty.values()); this.geo.dispose(); this.mat.dispose(); this.slady.dispose(); this.slady.geometry.dispose(); this.plamy.dispose(); this.plamy.geometry.dispose(); this.fala.geometry.dispose(); for (const m of this.leje) m.geometry.dispose(); this.smugi[0].geometry.dispose(); this.kl.usun(this.sc); for (const o of [this.gruz, this.deski, this.szklo]) o.usun(this.sc); GRA.swiatloU.ogP.value.forEach((v) => (v.w = 0)); }
+    // pierwsza klatka ze wszystkim naraz: karta przygotowuje shadery podczas wczytywania, a nie przy pierwszym wybuchu
+    rozgrzej(rysuj) { const w = [this.pt, this.slady, this.plamy, this.fala, this.kl.m, ...this.leje, ...this.smugi, ...[this.gruz, this.deski, this.szklo, this.resztki].map((o) => o.m)], b = w.map((m) => m.visible); for (const m of w) m.visible = true; for (const m of this.leje) { m.userData.fc = m.frustumCulled; m.frustumCulled = false; } rysuj(); w.forEach((m, i) => (m.visible = b[i])); for (const m of this.leje) m.frustumCulled = m.userData.fc; for (const m of this.smugi) m.visible = false; }
+    koniec() { this.sc.remove(this.pt, this.slady, this.plamy, this.fala, ...this.leje, ...this.smugi, ...this.granaty.values()); this.geo.dispose(); this.mat.dispose(); this.slady.dispose(); this.slady.geometry.dispose(); this.plamy.dispose(); this.plamy.geometry.dispose(); this.fala.geometry.dispose(); for (const m of this.leje) m.geometry.dispose(); this.smugi[0].geometry.dispose(); this.kl.usun(this.sc); for (const o of [this.gruz, this.deski, this.szklo, this.resztki]) o.usun(this.sc); GRA.swiatloU.ogP.value.forEach((v) => (v.w = 0)); }
     czysc() {
       for (let i = 0; i < SL; i++) this.slady.setMatrixAt(i, ZERO); this.slady.instanceMatrix.needsUpdate = true; this.slady.visible = false; for (let i = 0; i < PL; i++) this.plamy.setMatrixAt(i, ZERO); this.plamy.instanceMatrix.needsUpdate = true; this.plamy.visible = false; this.sl.length = 0; this.pl = []; for (const m of this.leje) m.visible = false;
-      this.gruz.czysc(); this.deski.czysc(); this.szklo.czysc(); this.ogT.clear(); this.bly.length = 0; for (const s of this.kl.s) s.t = 0;
+      this.gruz.czysc(); this.deski.czysc(); this.szklo.czysc(); this.resztki.czysc(); this.ogT.clear(); this.bly.length = 0; for (const s of this.kl.s) s.t = 0;
     }
     cz(x, y, z, vx, vy, vz, r, r2, zycie, kol, alfa, graw, opor) { const i = this.n = (this.n + 1) % MAX, d = this.d[i]; d.t = d.z = zycie; d.vx = vx; d.vy = vy; d.vz = vz; d.r = r; d.r2 = r2; d.a = alfa; d.g = graw; d.o = opor || 0; this.p.set([x, y, z], i * 3); this.k.set([kol[0], kol[1], kol[2], alfa], i * 4); this.r[i] = r; }
     // błysk światła na ścianach i ludziach: siła gaśnie w czasie t
@@ -138,6 +140,20 @@ void main(){ float s = d.w, w = d.z; vec4 o;
         if (dr || bl) this.deski.daj(x, y, z, vx, vy, vz, bl ? Z(0.2, 0.5) : Z(0.05, 0.12), bl ? 0.015 : Z(0.02, 0.05), Z(0.25, 0.8), kol, dno); else { const r = i % 4 ? Z(0.08, 0.18) : Z(0.2, 0.4); this.gruz.daj(x, y, z, vx, vy, vz, r * 1.3, r * 0.8, r, kol, dno); }
       }
       const py = dr ? [0.5, 0.42, 0.32] : [0.66, 0.62, 0.56]; for (let i = 0; i < (dr ? 4 : 8); i++) this.kl.daj(1, b.x0 + los() * w[0], b.y0 + los() * w[1], b.z0 + los() * w[2], R(2), Z(0.1, 0.9), R(2), 0.8, Z(2, 3.4), Z(1.3, 2.6), py, 0.5, 1.6, los() * 0.15);
+    }
+    // nieruchome resztki: nadgryzione cegły i pourywane deski na brzegach wyrwy
+    reszta(x, y, z, sx, sy, sz, ry, rz, kol) { const o = this.resztki, i = (o.n = (o.n + 1) % o.N); o.m.setMatrixAt(i, M4.compose(V.set(x, y, z), Q.setFromEuler(E3.set(R(0.06), ry, rz)), W.set(sx, sy, sz))); o.m.instanceColor.setXYZ(i, kol[0], kol[1], kol[2]); o.m.instanceColor.needsUpdate = o.m.instanceMatrix.needsUpdate = true; o.m.visible = true; }
+    zburz(g, od) {
+      const w = this.swiat, B = g.b.slice().sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) * (b.z1 - b.z0) - (a.x1 - a.x0) * (a.y1 - a.y0) * (a.z1 - a.z0)).slice(0, 3); for (const b of B) this.rozpad(b, od);
+      const pelne = (x, y, z) => w.blisko(x, z, 0.1).some((b) => b.kr !== g.id && b.mat !== 'szyba' && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y > b.y0 && y < b.y1);
+      for (const b of B) {
+        const osX = b.x1 - b.x0 > b.z1 - b.z0, gr = osX ? b.z1 - b.z0 : b.x1 - b.x0, H = b.y1 - b.y0, mur = g.typ === 'mur'; if (H < 0.8 || gr > 0.95) continue; const c = GRA.barwaGruzu(b.mat), kol = () => { const j = Z(0.62, 1.05); return c.map((v) => v * j); }, sr = osX ? (b.z0 + b.z1) / 2 : (b.x0 + b.x1) / 2, a0 = osX ? b.x0 : b.z0, a1 = osX ? b.x1 : b.z1, P = (a, y, q) => (osX ? [a, y, sr + q] : [sr + q, y, a]), ry = osX ? 0 : Math.PI / 2;
+        if (mur) {
+          for (const [a, s] of [[a0, 1], [a1, -1]]) for (let y = b.y0 + 0.06; y < b.y1; y += 0.125) { if (!pelne(...P(a - s * 0.06, y, 0))) continue; const l = Z(0.05, 0.3) * (los() < 0.75 ? 1 : 0.3); this.reszta(...P(a + s * (l / 2 - 0.04), y, R(gr * 0.12)), l + 0.08, 0.108, gr * Z(0.72, 0.98), ry, R(0.05), kol()); }
+          if (pelne(...P((a0 + a1) / 2, b.y1 + 0.06, 0))) for (let a = a0 + 0.12; a < a1; a += 0.24) { const l = Z(0.03, 0.2); this.reszta(...P(a, b.y1 - l / 2 + 0.02, R(gr * 0.1)), 0.225, l + 0.04, gr * Z(0.7, 0.97), ry, R(0.06), kol()); }
+          for (let i = 0; i < 12; i++) { const a = a0 + los() * (a1 - a0), r = Z(0.09, 0.24); this.reszta(...P(a, b.y0 + r * 0.25, R(gr + 0.9)), r * 1.3, r * 0.6, r, los() * 3, R(0.5), kol()); }
+        } else if (gr < 0.5) for (let a = a0 + 0.08; a < a1; a += Z(0.14, 0.3)) { const h = Z(0.08, 0.5) * (los() < 0.7 ? 1 : 0.2); this.reszta(...P(a, b.y0 + h / 2 - 0.02, 0), 0.12, h, Math.min(gr * 0.8, 0.12), ry, R(0.22), kol()); }
+      }
     }
     // pękająca szyba: trójkątne odłamki lecą zgodnie z kierunkiem pocisku
     szyba(s, k, d) {

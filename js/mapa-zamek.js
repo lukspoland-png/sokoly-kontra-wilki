@@ -29,39 +29,39 @@
       // niskie przedpiersie od strony dziedzińca, z przerwami na schody
       m.b(-34.8, W, -30.3, -29.6, W + 0.85, -30, MUR).b(-26.4, W, -30.3, -12.2, W + 0.85, -30, MUR).b(-45.3, W, -29.6, -45, W + 0.85, 18.8, MUR).b(-44.6, W, 30, -29.6, W + 0.85, 30.3, MUR).b(-13.9, W, 30, -5.2, W + 0.85, 30.3, MUR);
       // --- mur działowy między bazą a dziedzińcem: trzy bramy, górą chodnik
-      m.sciana('z', -30, 30, -28, 2.6, 0, W, K, [[-22.5, -19.3, 0, 3], [-2.2, 2.2, 0, 3.2], [17, 20.4, 0, 3]], J);
+      m.sciana('z', -30, 30, -28, 2.6, 0, W, K, [[-22.5, -19.3, 0, 3], [-2.2, 2.2, 0, 3.2], [17, 20.4, 0, 3]], Object.assign({ wyrwy: [[-12.4, -10, 2.7, 'cegla', 0xb8a898, 0.7], [9.4, 11.8, 2.7, 'cegla', 0xb8a898, 0.7]] }, J));
       m.sciana('z', -30, 30, -29.15, 0.3, W, 0.85, K).sciana('z', -30, 30, -26.85, 0.3, W, 0.85, K).blanki('z', -29.5, 29.5, -26.85, 0.3, W + 0.85, K, NIE);
       for (const z of [-20.9, 0, 18.7]) { m.k('flaga', { x: -26.62, y: 3.75, z: z + (z ? 3 : 3.6), nx: 1, nz: 0, w: 1.35, h: 2.7, dr: 'A' }); m.k('flaga', { x: -29.38, y: 3.75, z: z - (z ? 3 : 3.6), nx: -1, nz: 0, w: 1.35, h: 2.7, dr: 'A' }); m.pochodnia(-26.7, 2.3, z - 2.5, 1, 0).pochodnia(-29.3, 2.3, z + 2.5, -1, 0); }
       for (const [a, b, h] of [[-22.5, -19.3, 3], [-2.2, 2.2, 3.2], [17, 20.4, 3]]) for (const x of [-26.62, -29.38]) { m.b(x - 0.08, 0, a - 0.35, x + 0.08, h + 0.35, a, K, { kolizja: false, kolor: 0xb0a89a }).b(x - 0.08, 0, b, x + 0.08, h + 0.35, b + 0.35, K, { kolizja: false, kolor: 0xb0a89a }).b(x - 0.08, h, a, x + 0.08, h + 0.35, b, K, { kolizja: false, kolor: 0xb0a89a }); }
       // --- baza: osłona, zejście do lochów, koszary
-      m.b(-37, 0, -2.4, -36.2, 1.5, 2.4, K, { kolor: 0xc8c0b4 }).skrzynia(-36.6, 0, -3.4, 1.2).beczka(-33.5, 0, -2.6);
+      m.kruche('mur', () => m.b(-37, 0, -2.4, -36.2, 1.5, 0, K, { kolor: 0xc8c0b4 })).kruche('mur', () => m.b(-37, 0, 0, -36.2, 1.5, 2.4, K, { kolor: 0xc8c0b4 })).skrzynia(-36.6, 0, -3.4, 1.2).beczka(-33.5, 0, -2.6);
       m.schody(-34.3, 5.1, 'x-', 2.6, D, 0, K).b(-39.9, 0, 3.4, -34, 0.95, 3.8, K).b(-39.9, 0, 6.4, -34, 0.95, 6.8, K).b(-34.3, 0, 3.8, -33.9, 0.95, 6.4, K);
       m.sciana('x', -43, -34, -9.2, 0.5, 0, 3.4, 'tynk', [[-39.6, -37.4, 0, 2.6], [-42, -40.8, 1.1, 2.3], [-36.2, -35, 1.1, 2.3]]).sciana('x', -43, -34, -19, 0.5, 0, 3.4, 'tynk', [[-36.8, -34.8, 0, 2.6], [-41, -39.8, 1.1, 2.3]]);
-      m.sciana('z', -18.75, -9.45, -42.75, 0.5, 0, 3.4, 'tynk').sciana('z', -18.75, -9.45, -34.25, 0.5, 0, 3.4, 'tynk', [[-13.8, -11.6, 0, 2.6]]);
+      m.sciana('z', -18.75, -9.45, -42.75, 0.5, 0, 3.4, 'tynk').sciana('z', -18.75, -9.45, -34.25, 0.5, 0, 3.4, 'tynk', [[-13.8, -11.6, 0, 2.6]], { wyrwy: [[-18.2, -16.9, 2.3]] });
       for (const x of [-42.95, -39.9, -37.1, -34.05]) for (const z of [-8.92, -19.28]) m.c(x, 0, z, 0.22, 3.4, 0.1, 'bale', NIE); for (const z of [-8.92, -19.28]) m.b(-43, 3.2, z - 0.05, -34, 3.42, z + 0.05, 'bale', NIE);
       m.b(-43, 3.4, -19.25, -34, 3.6, -8.95, 'deski').k('dach', { x0: -43.6, x1: -33.4, z0: -19.9, z1: -8.3, y: 3.6, h: 3.2, mat: 'dachowka' }).b(-43, 3.6, -19.25, -34, 6.2, -8.95, K, { widok: false, mapka: false });
-      for (const z of [-17.6, -15.6, -13.6]) m.c(-41.4, 0, z, 2, 0.55, 0.95, 'deski').c(-41.4, 0.55, z, 1.95, 0.12, 0.9, 'tkanina', { kolizja: false, kolor: 0x8a7a5a }).c(-42.2, 0.62, z, 0.35, 0.14, 0.7, 'tkanina', { kolizja: false, kolor: 0xd8d0c0 });
-      m.c(-37.4, 0, -15, 1, 0.85, 2.2, 'deski').skrzynia(-35.1, 0, -16.2, 0.9).pochodnia(-38.5, 2.2, -18.75, 0, 1).beczka(-42.1, 0, -10.2);
+      for (const z of [-17.6, -15.6, -13.6]) m.mebel(-41.4, 0, z, 2, 0.55, 0.95, 'deski').c(-41.4, 0.55, z, 1.95, 0.12, 0.9, 'tkanina', { kolizja: false, kolor: 0x8a7a5a }).c(-42.2, 0.62, z, 0.35, 0.14, 0.7, 'tkanina', { kolizja: false, kolor: 0xd8d0c0 });
+      m.mebel(-37.4, 0, -15, 1, 0.85, 2.2, 'deski').skrzynia(-35.1, 0, -16.2, 0.9).pochodnia(-38.5, 2.2, -18.75, 0, 1).beczka(-42.1, 0, -10.2);
       m.beczka(-43.8, 0, 9.4).beczka(-43.7, 0, 10.3).skrzynia(-33, 0, 12, 1.3).skrzynia(-33, 0, 13.4, 1.1).skrzynia(-38.2, 0, 24, 1.4).skrzynia(-36.8, 0, 24.2, 1.1).k('model', { n: 'm_worek', x: -36.7, y: 1.1, z: 24.2, h: 0.24, ry: 0.4 });
       woz(-37.5, 17.5);
       // --- dziedziniec: stajnia, stragany, murki, drzewo
       const sx = -24.4, sk = -13.8;
       for (const x of [sx + 0.2, sx + 3.6, sx + 7, sk - 0.2]) m.c(x, 0, 20.4, 0.4, 3.2, 0.4, 'bale');
-      m.sciana('x', sx, sk, 26, 0.35, 0, 3.2, 'deski', [[-20.4, -18, 0, 2.5]]).sciana('z', 20.2, 26, sx + 0.17, 0.35, 0, 3.2, 'deski', [[22, 24.2, 0, 2.5]]).sciana('z', 20.2, 26, sk - 0.17, 0.35, 0, 3.2, 'deski', [[21.6, 23.8, 0, 2.5]]);
+      m.sciana('x', sx, sk, 26, 0.35, 0, 3.2, 'deski', [[-20.4, -18, 0, 2.5]], { kruche: 1 }).sciana('z', 20.2, 26, sx + 0.17, 0.35, 0, 3.2, 'deski', [[22, 24.2, 0, 2.5]], { kruche: 1 }).sciana('z', 20.2, 26, sk - 0.17, 0.35, 0, 3.2, 'deski', [[21.6, 23.8, 0, 2.5]], { kruche: 1 });
       m.b(sx - 0.2, 3.2, 20, sk + 0.2, 3.45, 26.3, 'deski', { kolor: 0xa08060 }).k('dach', { x0: sx - 0.6, x1: sk + 0.6, z0: 19.4, z1: 26.9, y: 3.45, h: 2.4, mat: 'gont' });
-      for (const x of [sx + 3.6, sx + 7]) m.c(x, 0, 22.2, 0.16, 1.3, 3.2, 'deski'); m.c(-15.4, 0, 25.2, 1.6, 1, 1, 'siano').c(-22.8, 0, 25.2, 1.7, 1, 1, 'siano').c(-22.7, 1, 25.2, 1.3, 0.7, 0.9, 'siano').c(-17.6, 0.4, 21, 1.6, 0.35, 0.6, 'deski', NIE);
+      for (const x of [sx + 3.6, sx + 7]) m.mebel(x, 0, 22.2, 0.16, 1.3, 3.2, 'deski'); m.mebel(-15.4, 0, 25.2, 1.6, 1, 1, 'siano').mebel(-22.8, 0, 25.2, 1.7, 1, 1, 'siano').mebel(-22.7, 1, 25.2, 1.3, 0.7, 0.9, 'siano').c(-17.6, 0.4, 21, 1.6, 0.35, 0.6, 'deski', NIE);
       stragan(-20.5, -13.5, 0x9a3a30); stragan(-15.2, -13.5, 0x2f5a7a);
       woz(-19.5, 10.8); m.skrzynia(-23.8, 0, -7.6, 1.3).skrzynia(-23.8, 0, -6.2, 1.1).skrzynia(-23.8, 1.3, -7.5, 1).beczka(-25.6, 0, -9.4).beczka(-25.5, 0, -8.4);
-      m.b(-19, 0, -3.4, -18.2, 1.15, 1.2, K).b(-19, 0, 0.4, -15.6, 1.15, 1.2, K).b(-14.6, 0, 12.6, -13.8, 1.7, 17.2, K).b(-14.6, 1.7, 12.6, -13.8, 2.3, 14.2, K);
+      for (const q of [[-19, 0, -3.4, -18.2, 1.15, -1.1], [-19, 0, -1.1, -18.2, 1.15, 1.2], [-18.2, 0, 0.4, -15.6, 1.15, 1.2], [-14.6, 0, 12.6, -13.8, 2.3, 14.2], [-14.6, 0, 14.2, -13.8, 1.7, 15.7], [-14.6, 0, 15.7, -13.8, 1.7, 17.2]]) m.kruche('mur', () => m.b(...q, K));
       m.c(-13.8, 0, -4.6, 1.3, 0.5, 1.3, K).c(-13.8, 0.5, -4.6, 0.95, 1.3, 0.95, K).c(-13.8, 1.8, -4.6, 1.3, 0.16, 1.3, K, NIE).k('posag', { x: -13.8, y: 1.96, z: -4.6 });
       m.k('drzewo', { x: -22, y: 0, z: 3.6, h: 8.5, r: 0.3, lisc: true, gra: true }).c(-22, 0, 3.6, 0.55, 6, 0.55, 'kora', { widok: false, mapka: 'drzewo' }).k('walec', { x: -22, y: 0, z: 3.6, r0: 1.3, r1: 1.25, h: 0.42, seg: 14, mat: K }).c(-22, 0, 3.6, 2.2, 0.42, 2.2, K, { widok: false, mapka: false });
       m.k('krzak', { x: -25.6, y: 0, z: -25.6, r: 0.9 }).k('krzak', { x: -25.4, y: 0, z: 15, r: 0.8 }).k('krzak', { x: -43.6, y: 0, z: 23.5, r: 1 });
       // --- stołp: sala na dole, schody na taras z zachodu i wschodu
       m.schody(-16.4, 6.6, 'x+', 2.8, 0, W, K, { kolor: 0xd0c8bc }).sciana('z', -8, 8, -9.5, 1, 0, 3.6, K, [[-1.6, 1.6, 0, 2.8], [-5.4, -4.2, 1.2, 2.5]]);
       m.b(-10, W, -8, -9.6, W + 0.85, 5.1, K).blanki('z', -8, 5, -9.8, 0.4, W + 0.85, K).c(-5, 0, 4.4, 1, 3.6, 1, K).c(-5, 0, -4.4, 1, 3.6, 1, K);
-      m.b(-1.6, 0, -2.7, -1.15, 0.95, 3.2, K).skrzynia(-7.7, 0, -6.2, 1.2).beczka(-8.3, 0, 6.6).skrzynia(-6.4, W, 3.4, 1.2).c(-6.8, 0, 1.4, 1, 0.8, 2.6, 'deski').pochodnia(-9, 2.2, 3.3, 1, 0).pochodnia(-10, 2.4, -3, -1, 0).pochodnia(-10, 2.4, 3, -1, 0);
+      m.b(-1.6, 0, -2.7, -1.15, 0.95, 3.2, K).skrzynia(-7.7, 0, -6.2, 1.2).beczka(-8.3, 0, 6.6).skrzynia(-6.4, W, 3.4, 1.2).mebel(-6.8, 0, 1.4, 1, 0.8, 2.6, 'deski').pochodnia(-9, 2.2, 3.3, 1, 0).pochodnia(-10, 2.4, -3, -1, 0).pochodnia(-10, 2.4, 3, -1, 0);
       // --- budynek północny (wozownia): hala na dole, dach do chodzenia połączony z murem
-      m.sciana('z', -30, -17, -11.7, 0.6, 0, 3.7, 'cegla', [[-24.4, -21.6, 0, 2.7]]).c(-5, 0, -23.5, 0.8, 3.7, 0.8, K).skrzynia(-9.8, 0, -27.8, 1.4).skrzynia(-8.4, 0, -28.2, 1.2).skrzynia(-9.8, 1.4, -28, 1).c(-8.6, 0, -18.4, 3, 0.9, 0.9, 'deski').beczka(-10.8, 0, -25.6).pochodnia(-12, 2.3, -20.6, -1, 0).pochodnia(-11.4, 2.3, -19.6, 1, 0);
+      m.sciana('z', -30, -17, -11.7, 0.6, 0, 3.7, 'cegla', [[-24.4, -21.6, 0, 2.7]], { wyrwy: [[-20.4, -18.6, 2.5, 'drzwi', undefined, 0.2]] }).c(-5, 0, -23.5, 0.8, 3.7, 0.8, K).skrzynia(-9.8, 0, -27.8, 1.4).skrzynia(-8.4, 0, -28.2, 1.2).skrzynia(-9.8, 1.4, -28, 1).mebel(-8.6, 0, -18.4, 3, 0.9, 0.9, 'deski').beczka(-10.8, 0, -25.6).pochodnia(-12, 2.3, -20.6, -1, 0).pochodnia(-11.4, 2.3, -19.6, 1, 0);
       m.b(-12, W, -30, -11.6, W + 0.85, -17, K).blanki('z', -29.6, -17, -11.8, 0.4, W + 0.85, K).b(-12, W, -17.4, -1.7, W + 0.85, -17, K).blanki('x', -11.6, -1.7, -17.2, 0.4, W + 0.85, K).skrzynia(-7, W, -22, 1.3).c(-4, W, -26.6, 2.6, 1.2, 0.8, K);
       // --- baszta: boki
       m.sciana('z', 19, 30, -4.7, 0.6, 0, W, K, [[24, 25.4, 1.1, 2.4]]).sciana('z', 19, 30, -4.7, 0.6, W, W, K, [[22.6, 23.8, 1.1, 2.6]]);
@@ -74,8 +74,10 @@
       // punkty patrolowe
       m.pkt(-22, 0, -12).pkt(-22, 0, 14).pkt(-24, W, -31.6).pkt(-24, W, 31.6).pkt(-46.6, W, 0).pkt(-28, W, 8).pkt(-28, W, -10).pkt(-7, 0, 0.5).pkt(-7, W, -5).pkt(-7, 0, -22).pkt(-7, W, -25).pkt(-20, D, 5).pkt(-7, D, 0).pkt(-38, 0, -14).pkt(-38, 0, 14).pkt(-19, 0, 23.4).pkt(-8.6, 0, 13).pkt(-18, 0, -20);
     });
-    function woz(x, z) { m.c(x, 0.55, z, 3.4, 0.2, 1.8, 'deski', { widok: false }).c(x, 0.75, z, 3.1, 0.95, 1.6, 'siano', { widok: false }).c(x, 0, z, 3.2, 0.55, 1.6, 'deski', { widok: false }).k('woz', { a: [x, 0, z], b: [x + 1, 0, z], mat: 'deski' }); }
-    function stragan(x, z, kolor) { m.c(x, 0, z, 3.2, 0.95, 1.1, 'deski').c(x, 0.95, z, 3.4, 0.08, 1.3, 'deski', { kolizja: false, kolor: 0xc8a878 }); for (const a of [-1.55, 1.55]) { m.k('pret', { a: [x + a, 0, z - 0.9], b: [x + a, 2.7, z - 0.9], r: 0.05, mat: 'bale' }).k('pret', { a: [x + a, 0, z + 1.1], b: [x + a, 2.2, z + 1.1], r: 0.05, mat: 'bale' }); } m.k('plachta', { x0: x - 1.8, x1: x + 1.8, z0: z - 1.1, z1: z + 1.4, y0: 2.72, y1: 2.15, kolor }); for (let i = 0; i < 4; i++) m.k('model', { n: 'm_paka', x: x - 1.1 + i * 0.75, y: 1.03, z: z + (i % 2) * 0.15, h: 0.24, ry: i * 1.57 }); m.skrzynia(x + 1.1, 0, z - 1.7, 0.9).k('model', { n: 'm_worek', x: x - 0.8, y: 0, z: z - 1.5, h: 0.3, ry: x }); }
+    function woz(x, z) { m.kruche('drewno', () => woz_(x, z)); }
+    function stragan(x, z, k) { m.kruche('drewno', () => stragan_(x, z, k)); m.skrzynia(x + 1.1, 0, z - 1.7, 0.9); }
+    function woz_(x, z) { m.c(x, 0.55, z, 3.4, 0.2, 1.8, 'deski', { widok: false }).c(x, 0.75, z, 3.1, 0.95, 1.6, 'siano', { widok: false }).c(x, 0, z, 3.2, 0.55, 1.6, 'deski', { widok: false }).k('woz', { a: [x, 0, z], b: [x + 1, 0, z], mat: 'deski' }); }
+    function stragan_(x, z, kolor) { m.c(x, 0, z, 3.2, 0.95, 1.1, 'deski').c(x, 0.95, z, 3.4, 0.08, 1.3, 'deski', { kolizja: false, kolor: 0xc8a878 }); for (const a of [-1.55, 1.55]) { m.k('pret', { a: [x + a, 0, z - 0.9], b: [x + a, 2.7, z - 0.9], r: 0.05, mat: 'bale' }).k('pret', { a: [x + a, 0, z + 1.1], b: [x + a, 2.2, z + 1.1], r: 0.05, mat: 'bale' }); } m.k('plachta', { x0: x - 1.8, x1: x + 1.8, z0: z - 1.1, z1: z + 1.4, y0: 2.72, y1: 2.15, kolor }); for (let i = 0; i < 4; i++) m.k('model', { n: 'm_paka', x: x - 1.1 + i * 0.75, y: 1.03, z: z + (i % 2) * 0.15, h: 0.24, ry: i * 1.57 }); m.k('model', { n: 'm_worek', x: x - 0.8, y: 0, z: z - 1.5, h: 0.3, ry: x }); }
     // --- części na osi mapy
     const okH = [[-1.6, 1.6, 0, 2.8], [-6.6, -5.4, 1.2, 2.5], [5.4, 6.6, 1.2, 2.5]];
     m.sciana('x', -9, 9, -7.5, 1, 0, 3.6, K, okH).sciana('x', -9, 9, 7.5, 1, 0, 3.6, K, okH);
@@ -100,7 +102,7 @@
     const l = GRA.losowy(9); for (let i = 0; i < 130; i++) { const a = l() * 6.283, r = 62 + l() * 60; m.k('drzewo', { x: Math.cos(a) * r, y: -0.1, z: Math.sin(a) * r * 0.85, h: l.zakres(8, 13), r: 0.28, lisc: l() < 0.6, gra: false }); }
     m.pkt(0, 0, 14.3 + 3).pkt(0, W, 24).pkt(0, 2 * W, 22).pkt(0, W, -5).pkt(0, W, 31.6).pkt(0, W, -28).pkt(0, 0, -12).pkt(0, D, 5.5).pkt(0, 0, 21.5);
     return {
-      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, zapasy: m.zapasy, strefa: (x, y) => (y >= 7 ? 'baszta' : y >= 3.5 ? 'mury' : y < -2.5 ? 'lochy' : null), ksztalty: m.ksztalty, punkty: m.punkty,
+      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, grupy: m.grupy, zapasy: m.zapasy, strefa: (x, y) => (y >= 7 ? 'baszta' : y >= 3.5 ? 'mury' : y < -2.5 ? 'lochy' : null), ksztalty: m.ksztalty, punkty: m.punkty,
       kepki: [[-45, -26, -45, 12, 1, 0], [45, -26, 45, 12, -1, 0], [-26.7, -29, -26.7, 29, 1, 0], [26.7, -29, 26.7, 29, -1, 0], [-29.3, -29, -29.3, 29, -1, 0], [29.3, -29, 29.3, 29, 1, 0], [-34, -30, -13, -30, 0, 1], [13, -30, 34, -30, 0, 1], [-44, 30, -24, 30, 0, -1], [24, 30, 44, 30, 0, -1]],
       granice: { x0: -48, x1: 48, z0: -33, z1: 33, maxY: 9.5 },
       starty: { A: [[-43, -3.4], [-43.5, 0], [-43, 2.6]], B: [[43, 2.6], [43.5, 0], [43, -3.4]] },

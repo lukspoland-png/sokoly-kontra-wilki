@@ -5,14 +5,14 @@
   const GRA = G.GRA;
 
   class Budowa {
-    constructor(dno) { this.bryly = []; this.ksztalty = []; this.punkty = []; this.szyby = []; this.zapasy = []; this.dno = dno || 0; this.T = null; }
+    constructor(dno) { this.bryly = []; this.ksztalty = []; this.punkty = []; this.szyby = []; this.zapasy = []; this.grupy = []; this.dno = dno || 0; this.T = null; }
     oba(tryb, f) { this.T = null; f(1); this.T = tryb; f(-1); this.T = null; return this; }
     // Prostopadłościan od (x0,y0,z0) do (x1,y1,z1)
     b(x0, y0, z0, x1, y1, z1, mat, o) {
       o = o || {}; if (this.T) { x0 = -x0; x1 = -x1; if (this.T === 'obrot') { z0 = -z0; z1 = -z1; } }
       const p = { x0: Math.min(x0, x1), y0, z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1, z1: Math.max(z0, z1), mat };
-      if (o.kolizja !== false) this.bryly.push(Object.assign({}, p, { ruch: o.ruch, kule: o.kule, wzrok: o.wzrok, mapka: o.mapka }));
-      if (o.widok !== false) this.ksztalty.push(Object.assign({ typ: 'box', kolor: o.kolor, uv: o.uv, spod: o.spod }, p));
+      if (o.kolizja !== false) this.bryly.push(Object.assign({}, p, { ruch: o.ruch, kule: o.kule, wzrok: o.wzrok, mapka: o.mapka, kr: this._kr }));
+      if (o.widok !== false) this.ksztalty.push(Object.assign({ typ: 'box', kolor: o.kolor, uv: o.uv, spod: o.spod, kr: this._kr }, p));
       return this;
     }
     // Prostopadłościan od środka: x,z środek, y spód, szer, wys, głęb
@@ -28,19 +28,22 @@
         for (const n of ['a', 'b']) if (Array.isArray(q[n])) q[n] = [-q[n][0], q[n][1], ob ? -q[n][2] : q[n][2]];
         if (q.p) { q.p = q.p.map(([x, z]) => [-x, ob ? -z : z]); if (!ob) q.p.reverse(); }
       }
-      this.ksztalty.push(q); return this;
+      if (this._kr !== undefined) q.kr = this._kr; this.ksztalty.push(q); return this;
     }
     pkt(x, y, z) { const s = this.T ? -1 : 1; this.punkty.push([x * s, y, this.T === 'obrot' ? -z : z]); return this; }
     // Ściana wzdłuż osi 'x' lub 'z' z otworami [[a,b,y0,y1]...] (współrzędne wzdłuż ściany, wysokości od dołu ściany)
+    // o.szyby: szyby w oknach; o.kruche: cała ściana z desek do rozwalenia; o.wyrwy [[a,b,wys,mat?,kolor?,grub?]]: zamurowane przejścia, które otwiera wybuch
     sciana(os, a0, a1, c, gr, y, h, mat, otwory, o) {
-      if (a0 > a1) [a0, a1] = [a1, a0];
+      if (a0 > a1) [a0, a1] = [a1, a0]; const W = (o && o.wyrwy) || [], okna = otwory || []; if (W.length) otwory = okna.concat(W.map((q) => [q[0], q[1], 0, q[2]]));
       const w = (p, q, y0, y1) => {
         if (q - p < 0.01 || y1 - y0 < 0.01) return;
         if (os === 'x') this.b(p, y0, c - gr / 2, q, y1, c + gr / 2, mat, o); else this.b(c - gr / 2, y0, p, c + gr / 2, y1, q, mat, o);
       };
-      let p = a0;
+      let p = a0; if (o && o.kruche) { const T = okna.slice().sort((m, n) => m[0] - n[0]); T.push([a1, a1, 0, 0]); let nad = null; for (const t of T) { const n = Math.max(1, Math.ceil((t[0] - p) / 2.7)), k = (t[0] - p) / n; for (let i = 0; i < n; i++) this.kruche('drewno', () => { w(p + i * k, p + (i + 1) * k, y, y + h); if (!i && nad) w(...nad); }); nad = t[1] > t[0] ? [t[0], t[1], y + t[3], y + h] : null; p = t[1]; } return this; }
       for (const t of (otwory || []).slice().sort((m, n) => m[0] - n[0])) { w(p, t[0], y, y + h); w(t[0], t[1], y, y + t[2]); w(t[0], t[1], y + t[3], y + h); p = t[1]; }
       w(p, a1, y, y + h);
+      for (const q of W) this.kruche(q[3] === 'drzwi' || q[3] === 'deski' ? 'drewno' : 'mur', () => { const g = (q[5] || gr - 0.12) / 2, O = { kolor: q[4], uv: q[3] === 'drzwi' ? 'cale' : undefined }, m = q[3] || (mat === 'cegla' ? 'tynk' : 'cegla'); if (os === 'x') this.b(q[0], y, c - g, q[1], y + q[2], c + g, m, O); else this.b(c - g, y, q[0], c + g, y + q[2], q[1], m, O); });
+      if (o && o.szyby) for (const t of okna) if (t[2] > 0.3) { const e = 0.006; if (os === 'x') this.szyba(t[0], y + t[2], c - e, t[1], y + t[3], c + e, { rama: 1 }); else this.szyba(c - e, y + t[2], t[0], c + e, y + t[3], t[1], { rama: 1 }); }
       return this;
     }
     // Schody: start (x,z) = środek dolnej krawędzi, kier 'x+','x-','z+','z-'; stopień 0,25 x 0,4 m
@@ -72,14 +75,16 @@
       }
       return this;
     }
-    skrzynia(x, y, z, r, kolor) { return this.c(x, y, z, r, r, r, 'skrzynia', { uv: 'cale', kolor }); }
+    skrzynia(x, y, z, r, kolor) { return this.kruche('drewno', () => this.c(x, y, z, r, r, r, 'skrzynia', { uv: 'cale', kolor })); }
+    // drewniany mebel: jak c(), ale rozpada się od wybuchu
+    mebel(...a) { return this.kruche('drewno', () => this.c(...a)); }
     beczka(x, y, z, kolor) { this.c(x, y, z, 0.7, 1.05, 0.7, 'metal', { widok: false }); return this.k('model', { n: kolor ? 'm_beczka2' : 'm_beczka', x, y, z, h: 1.05, ry: x * 7 + z, kolor }); }
     // Model z dopasowanym prostopadłościanem kolizji
     rzecz(n, x, y, z, w, h, d, o) { o = o || {}; this.c(x, y, z, w, h, d, 'metal', { widok: false, mapka: o.mapka, kule: o.kule }); return this.k('model', { n, x, y, z, w: o.luz ? undefined : w, h, d: o.luz ? undefined : d, ry: 0, kolor: o.kolor }); }
     // skrzynka z zaopatrzeniem (typ: bron, amunicja, granaty, kamizelka); ry = 0: dłuższy bok wzdłuż x, 1: wzdłuż z. Wygląd: js/zapasy.js
     zaop(x, y, z, typ, ry) { const s = this.T ? -1 : 1, zz = this.T === 'obrot' ? -z : z; this.c(x, y, z, ry ? 0.6 : 1.06, 0.58, ry ? 1.06 : 0.6, 'metal', { widok: false, mapka: false }); this.zapasy.push({ x: x * s, y, z: zz, typ, ry: ry ? Math.PI / 2 : 0, pol: this.T ? 1 : 0, nr: this.zapasy.filter((q) => q.typ === typ && q.pol === (this.T ? 1 : 0)).length }); return this; }
     // szyba w oknie: przepuszcza wzrok i kule (pęka), zatrzymuje ruch, dopóki jest cała
-    szyba(x0, y0, z0, x1, y1, z1, o) { if (this.T) { x0 = -x0; x1 = -x1; if (this.T === 'obrot') { z0 = -z0; z1 = -z1; } } this.szyby.push(Object.assign({ x0: Math.min(x0, x1), y0, z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1, z1: Math.max(z0, z1) }, o)); return this; }
+    szyba(x0, y0, z0, x1, y1, z1, o) { if (this.T) { x0 = -x0; x1 = -x1; if (this.T === 'obrot') { z0 = -z0; z1 = -z1; } } this.szyby.push(Object.assign({ x0: Math.min(x0, x1), y0, z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1, z1: Math.max(z0, z1) }, o)); const s = this.szyby[this.szyby.length - 1]; s.b = { x0: s.x0, y0: s.y0, z0: s.z0, x1: s.x1, y1: s.y1, z1: s.z1, mat: 'szyba', kule: false, wzrok: false, mapka: false }; this.bryly.push(s.b); return this; }
     // autobus z otwartymi drzwiami i wnętrzem: przód w +z, drzwi od strony -x (wymiary: js/rekwizyty.js, REK.autobus)
     autobus(x, z, kolor, nr) {
       const X = 1.35, xi = 1.26, L = 5, F = 0.35, P = 1.6, W = 2.45, N = { widok: false }, NM = { widok: false, mapka: false }, q = (a, y0, b, c, y1, d, m, o) => this.b(x + a, y0, z + b, x + c, y1, z + d, m || 'lakier', o || N), DP = [[-1.15, 0.15], [2.85, 4.15]], pr = [[-4.6, -3.55], [-3.45, -2.4], [-2.3, -1.3], [0.3, 1.45], [1.55, 2.7]], le = [[-4.6, -3.45], [-3.35, -2.2], [-2.1, -0.95], [-0.85, 0.3], [0.4, 1.55], [1.65, 2.8], [2.95, 4.6]];
@@ -121,5 +126,5 @@
   }
   GRA.Budowa = Budowa;
   GRA.MAPY = {}; GRA.LISTA_MAP = [];
-  GRA.dodajMape = (id, nazwa, opis, f) => { GRA.MAPY[id] = () => Object.assign({ id, nazwa, opis }, f()); GRA.LISTA_MAP.push({ id, nazwa, opis }); };
+  GRA.dodajMape = (id, nazwa, opis, f) => { GRA.MAPY[id] = () => { const m = Object.assign({ id, nazwa, opis }, f()); return GRA.domknijMape ? GRA.domknijMape(m) : m; }; GRA.LISTA_MAP.push({ id, nazwa, opis }); };
 })(typeof window !== 'undefined' ? window : globalThis);

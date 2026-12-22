@@ -35,7 +35,7 @@
   const komun = (t) => { $('ladowanie').textContent = t; };
   async function zaladujScene(mapa) {
     const id = mapa.id + U.jakosc;
-    if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; efe.koniec(); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); return true; } // ta sama mapa: nie budujemy drugi raz
+    if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; scena.userData.ruiny.odbuduj(); efe.koniec(); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); return true; } // ta sama mapa: nie budujemy drugi raz
     const nr = ++prosba; await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI]); if (nr !== prosba) return false; // w międzyczasie wybrano inną mapę
     sceId = id; sprzataj(); scena = GRA.zbudujScene(mapa, U.jakosc, ren); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); ren.shadowMap.needsUpdate = true; return true; }
   let zap = null; const zapasy = (mapa) => { if (zap && zap.sc === scena) zap.usun(); zap = new GRA.Zapasy(scena, mapa.zapasy || [], U.jakosc); };
@@ -52,7 +52,7 @@
       sym = new GRA.Symulacja({ mapa: U.mapa, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
       boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo);
       post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc)); rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
-      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
+      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); efe.rozgrzej(rysujKlatke); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
     } catch (e) { bladDanych(e); } }, 40));
   }
   async function graj() { D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (await mysz) stan = 'gra'; else { stan = 'pauza'; ekran('pauza'); } }
@@ -67,7 +67,7 @@
   function zdarzenie(z) {
     const moj = z.id === ja.id;
     switch (z.typ) {
-      case 'runda': obs = -1; camY = null; zgon = 0; wej.yaw = ja.yaw; wej.pitch = 0; wej.pusc(); efe.czysc(); post.forEach((p) => (p.pad = 0)); popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); hud.bol = 0; if (z.nr > 1) { const w = sym.wynik, r = sym.doWygranej; hud.komunikat(`Runda ${z.nr}`, w.A === r - 1 || w.B === r - 1 ? 'Runda meczowa!' : 'Przygotuj się', '', 2.8); } break;
+      case 'runda': obs = -1; camY = null; zgon = 0; wej.yaw = ja.yaw; wej.pitch = 0; wej.pusc(); efe.czysc(); scena.userData.ruiny.odbuduj(); hud.odbuduj(); post.forEach((p) => (p.pad = 0)); popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); hud.bol = 0; if (z.nr > 1) { const w = sym.wynik, r = sym.doWygranej; hud.komunikat(`Runda ${z.nr}`, w.A === r - 1 || w.B === r - 1 ? 'Runda meczowa!' : 'Przygotuj się', '', 2.8); } break;
       case 'start': hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
       case 'strzal': {
         const wid = moj && ja.zywy; let od = z.o; if (wid) { rece.strzal(z.bron); const d = GRA.kierunek(ja.yaw, ja.pitch), r = { x: Math.cos(ja.yaw), z: -Math.sin(ja.yaw) }, s = ja.celuje ? 0 : 0.14; od = { x: z.o.x + d.x * 0.8 + r.x * s, y: z.o.y + d.y * 0.8 - 0.1, z: z.o.z + d.z * 0.8 + r.z * s }; }
@@ -81,7 +81,9 @@
         hud.zabojstwo(sym, z, ja.id); D.graj('padl', z); const g = sym.gracze[z.id], a = Math.atan2(-(z.odX - z.x), -(z.odZ - z.z)); post[z.id].kierPad = Math.cos(GRA.katRoznica(a, g.yaw)) > 0 ? 1 : -1;
         if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${GRA.BRONIE[z.czym] ? GRA.BRONIE[z.czym].nazwa : ''}` : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
       }
-      case 'wybuch': { efe.wybuch(z); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
+      case 'wybuch': { efe.wybuch(z); slad(z); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
+      case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); efe.zburz(g, z.od); D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
+      case 'szklo': scena.userData.ruiny.stlucz(z.nr); efe.szyba(sym.mapa.szyby[z.nr], z, z.d); D.graj('szklo', z); break;
       case 'skrzynka': D.graj('skrzynka', z, moj); if (moj) hud.komunikat('', `${z.co}${z.rodzaj === 'bron' ? ' · klawisz 6' : ''}`, 'male', 2.2); break;
       case 'butelka': efe.butelka(z); D.graj('butelka', z); if (!z.gasnie) D.graj('zaplon', z); break;
       case 'ogien': D.pozar(z); break;
@@ -94,6 +96,13 @@
       case 'koniecRundy': { const w = z.kto === ja.druzyna; hud.komunikat(!z.kto ? 'Remis' : w ? 'Runda wygrana!' : 'Runda przegrana', `${GRA.DRUZYNY.A.nazwa} ${sym.wynik.A} : ${sym.wynik.B} ${GRA.DRUZYNY.B.nazwa}${z.powod === 'czas' ? ' · koniec czasu' : ''}`, w ? 'dobrze' : z.kto ? 'zle' : '', 4); D.graj(w ? 'wygrana' : 'przegrana'); break; }
       case 'mecz': koniec(z.kto); break;
     }
+  }
+  // lej w podłodze pod wybuchem i wyrwa w najbliższej ścianie (jeśli jeszcze stoi)
+  function slad(z) {
+    const w = sym.swiat, P = { x: z.x, y: z.y + 0.2, z: z.z }, W = sym.mapa.woda, h = w.promien(P, { x: 0, y: -1, z: 0 }, 0.9, 'kule');
+    if (h && !(W && P.y - h.t < W.y)) { const y = P.y - h.t; let r = 0.95; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = w.promien({ x: P.x + a * 0.95, y: P.y, z: P.z + b * 0.95 }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'); if (!q || Math.abs(q.t - h.t) > (W || w.teren ? 0.5 : 0.08)) r = 0.45; } if (!h.b || h.b.kr === undefined) efe.lej({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, h.b ? h.b.mat : 'trawa', r); }
+    let n = null; for (let i = 0; i < 8; i++) { const a = i * 0.7854, d = { x: Math.cos(a), y: 0, z: Math.sin(a) }, q = w.promien({ x: P.x, y: P.y + 0.35, z: P.z }, d, 1.1, 'kule'); if (q && q.b && Math.abs(q.ny) < 0.1 && (!n || q.t < n.t)) { n = q; n.p = { x: P.x + d.x * q.t, y: P.y + 0.35, z: P.z + d.z * q.t }; } }
+    if (n && n.b.kr === undefined && n.b.y1 - n.b.y0 > 1.2 && Math.max(n.b.x1 - n.b.x0, n.b.z1 - n.b.z0) > 1.4 && !['metal', 'stal', 'kontener', 'blacha', 'lakier', 'kora'].includes(n.b.mat)) { n.p.y = GRA.clamp(n.p.y, n.b.y0 + 0.6, n.b.y1 - 0.6); efe.lej(n.p, { x: n.nx, y: 0, z: n.nz }, n.b.mat, 0.62); } else if (n) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 1.5);
   }
   function koniec(kto) {
     stan = 'koniec'; wej.pusc_mysz(); const w = kto === ja.druzyna; $('koniecTytul').textContent = w ? 'Zwycięstwo!' : 'Porażka'; $('koniecTytul').className = w ? 'dobrze' : 'zle'; $('koniecOpis').textContent = `${GRA.DRUZYNY[kto].nazwa} wygrywają mecz ${Math.max(sym.wynik.A, sym.wynik.B)} : ${Math.min(sym.wynik.A, sym.wynik.B)}`;
@@ -134,14 +143,15 @@
     hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)
-  function rysujKlatke() { GRA.cieniePostaci(ren, post, U.jakosc); ren.clear(); ren.render(scena, kam); if (U.jakosc === 'wysoka') GRA.poswiata(ren); }
+  function noweCienie() { const r = scena.userData.ruiny; if (r.cienie) { r.cienie = false; ren.shadowMap.needsUpdate = true; } } // po zburzeniu ściany słońce wpada do środka
+  function rysujKlatke() { noweCienie(); GRA.cieniePostaci(ren, post, U.jakosc); ren.clear(); ren.render(scena, kam); if (U.jakosc === 'wysoka') GRA.poswiata(ren); }
   function petla(t) {
     requestAnimationFrame(petla); const dt = Math.min(0.25, (t - ost) / 1000 || 0); ost = t; if (!scena) return; klatki++;
     if (stan === 'gra') { zegar += dt; krokGry(dt); pilnujPlynnosci(dt); }
     if (sym && stan !== 'menu') rysujMecz(stan === 'gra' ? dt : 0);
     else { const T = t * 0.00006, B = scena.userData.granice; kam.position.set(Math.cos(T) * B.x1 * 0.8, 19, Math.sin(T) * B.z1 * 0.95); kam.lookAt(0, 0, 0); if (kam.fov !== 60) { kam.fov = 60; kam.updateProjectionMatrix(); } fov = 75; }
     GRA.czasSceny.value = t / 1000; scena.userData.niebo.position.copy(kam.position); GRA.swiatloU.czas.value = (t / 1000) % 3600;
-    if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, U.jakosc); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
+    noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, U.jakosc); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
     ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (U.jakosc === 'wysoka') GRA.poswiata(ren);
     if (sym && stan !== 'menu' && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
   }

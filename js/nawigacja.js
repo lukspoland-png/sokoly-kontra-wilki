@@ -4,6 +4,8 @@
   const GRA = G.GRA;
   const { H_STOI, STOPIEN } = GRA.POSTAC;
 
+  const KIER = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
+
   class Nawigacja {
     constructor(swiat, granice) {
       this.s = swiat; this.g = granice;
@@ -12,10 +14,9 @@
       this.w = []; // węzły {x,y,z,i, s:[sąsiad,koszt,...]}
       this._buduj();
     }
-    _buduj() {
-      const s = this.s;
-      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) {
-        const x = this.g.x0 + i + 0.5, z = this.g.z0 + j + 0.5;
+    // miejsca do stania w kolumnie (i, j), od najniższego
+    _wezly(i, j) {
+        const s = this.s, wyn = [], x = this.g.x0 + i + 0.5, z = this.g.z0 + j + 0.5;
         const ys = [s.grunt(x, z)];
         for (const b of s.blisko(x, z, 0.35)) if (x + 0.34 > b.x0 && x - 0.34 < b.x1 && z + 0.34 > b.z0 && z - 0.34 < b.z1) ys.push(b.y1);
         ys.sort((a, b) => a - b);
@@ -24,14 +25,14 @@
           if (y - pop < 0.05 || y > (this.g.maxY || 9)) continue;
           if (Math.abs(s.podloga(x, y + 0.01, z) - y) > 0.03 || !s.wolne(x, y, z, H_STOI)) continue;
           pop = y;
-          const n = { x, y, z, i: this.w.length, s: [], kara: s.mapa.woda && y < s.mapa.woda.y - 0.45 ? 2 : 0 };
-          this.kol[j * this.nx + i].push(n); this.w.push(n);
+          wyn.push({ x, y, z, i: -1, s: [], kara: 0 });
         }
-      }
-      const D = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
-      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++)
-        for (const a of this.kol[j * this.nx + i]) {
-          for (const [dx, dz] of D) {
+        return wyn;
+    }
+    // przejścia z węzła a do sąsiednich kolumn
+    _krawedzie(a, i, j) {
+          a.s = []; a.kara = this.s.mapa.woda && a.y < this.s.mapa.woda.y - 0.45 ? 2 : 0;
+          for (const [dx, dz] of KIER) {
             const ii = i + dx, jj = j + dz;
             if (ii < 0 || jj < 0 || ii >= this.nx || jj >= this.nz) { a.kara += 0.15; continue; }
             let ok = false;
@@ -43,22 +44,25 @@
             }
             if (!ok) a.kara += 0.12; // przy ścianach trochę drożej - boty nie szorują po murach
           }
-        }
+    }
+    _buduj() {
+      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) for (const n of this._wezly(i, j)) { n.i = this.w.length; this.kol[j * this.nx + i].push(n); this.w.push(n); }
+      for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) for (const a of this.kol[j * this.nx + i]) this._krawedzie(a, i, j);
       // Zostaw tylko największą wzajemnie połączoną część (bez dachów i dziur, z których nie ma wyjścia)
       this._spojne();
     }
     _spojne() {
-      const N = this.w.length, odw = Array.from({ length: N }, () => []);
-      for (const a of this.w) for (let k = 0; k < a.s.length; k += 2) odw[a.s[k].i].push(a.i);
+      const N = this.w.length, Z = this.zyw, odw = Array.from({ length: N }, () => []); // zyw: po zniszczeniach część węzłów już nie istnieje
+      for (const a of this.w) if (!Z || Z[a.i]) for (let k = 0; k < a.s.length; k += 2) odw[a.s[k].i].push(a.i);
       const zasieg = (start, sas) => {
         const v = new Uint8Array(N), st = [start]; v[start] = 1; let c = 1;
         while (st.length) { const n = st.pop(); for (const m of sas(n)) if (!v[m]) { v[m] = 1; c++; st.push(m); } }
         return { v, c };
       };
       const wprzod = (n) => { const t = []; const s = this.w[n].s; for (let k = 0; k < s.length; k += 2) t.push(s[k].i); return t; };
-      let naj = null; const byl = new Uint8Array(N);
-      for (let i = 0; i < N; i++) {
-        if (byl[i]) continue;
+      let naj = null; const byl = new Uint8Array(N), od = Z && this.ok ? Math.max(0, this.ok.findIndex((v, i) => v && Z[i])) : 0;
+      for (let k = 0; k < N; k++) {
+        const i = (k + od) % N; if (byl[i] || (Z && !Z[i])) continue;
         const a = zasieg(i, wprzod), b = zasieg(i, (n) => odw[n]);
         let c = 0; const v = new Uint8Array(N);
         for (let k = 0; k < N; k++) if (a.v[k] && b.v[k]) { v[k] = 1; byl[k] = 1; c++; }

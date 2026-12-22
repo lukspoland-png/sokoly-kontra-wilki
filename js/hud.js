@@ -22,7 +22,10 @@
   };
   GRA.Hud = class {
     constructor() { this.kom = 0; this.traf = 0; this.bol = 0; this.kier = []; this.pam = {}; this.mm = $('minimapa'); this.mg = this.mm.getContext('2d'); this.cel = $('celownik'); this.mt = 0; }
-    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
+    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); this.tlo0 = null; $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
+    // zburzone rzeczy znikają też z mapki
+    zburz(g) { if (!this.tlo0) { this.tlo0 = document.createElement('canvas'); this.tlo0.width = this.tlo.width; this.tlo0.height = this.tlo.height; this.tlo0.getContext('2d').drawImage(this.tlo, 0, 0); } const c = this.tlo.getContext('2d'), B = this.mapa.granice, s = this.sk; c.fillStyle = this.mapa.mapaTlo; for (const b of g.b) if (b.mapka !== false && b.y0 < 5) c.fillRect((b.x0 - B.x0) * s, (b.z0 - B.z0) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
+    odbuduj() { if (this.tlo0) { this.tlo.getContext('2d').drawImage(this.tlo0, 0, 0); this.tlo0 = null; } }
     t(id, v) { if (this.pam[id] !== v) { this.pam[id] = v; $(id).innerHTML = v; } }
     komunikat(a, b, kl, czas) { const e = $('komunikat'); e.innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; e.className = 'on ' + (kl || ''); this.kom = czas || 2.5; }
     podpowiedz(t) { this.t('podpowiedz', t); $('podpowiedz').className = t ? 'on' : ''; }

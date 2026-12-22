@@ -23,7 +23,7 @@
             if (!this.kosz.has(k)) this.kosz.set(k, []);
             this.kosz.get(k).push(b);
           }
-      this._t = [];
+      this._t = []; if (this.zerujZmiany) this.zerujZmiany(); // zniszczenia.js
     }
     grunt(x, z) { return this.teren ? this.teren(x, z) : this.dno; }
     blisko(x, z, r) {
