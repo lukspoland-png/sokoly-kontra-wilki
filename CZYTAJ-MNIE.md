@@ -15,7 +15,13 @@ Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj 
 
 **Poziom trudności** wybierasz w menu. Na Łatwym (domyślnym) boty wolniej reagują, krócej widzą i częściej pudłują, dostajesz o 40% mniej obrażeń, a gra pomaga celować: celownik robi się czerwony przy wrogu, mysz zwalnia i łatwiej trafić.
 
-Przycina? W menu ustaw **Grafika → Niska**.
+**Grafika** (w menu):
+
+- **Niska** — bez cieni i wypukłości, mniej trawy. Dla słabego laptopa.
+- **Średnia** (domyślna) — cienie i wypukłe tekstury.
+- **Wysoka** — dodatkowo połysk materiałów, odbicia nieba, dokładniejsze cienie i najwięcej trawy.
+
+Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie przycinać.
 
 ## Sterowanie
 
@@ -33,7 +39,7 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 
 ## Stan gry (22.12.2026)
 
-**Działa i jest sprawdzone:** trzy mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli.
+**Działa i jest sprawdzone:** trzy mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Nowa grafika: żołnierze z animacjami, broń w dłoniach, prawdziwe tekstury i nieba. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli.
 
 **Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
@@ -42,7 +48,8 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 - Rundy są krótkie, zwykle 10–40 sekund.
 - Boty rzadko zabijają granatem, a w Lesie i w Mieście rzucają nimi mało.
 - W Lesie kule przelatują przez krzaki i korony drzew (krzaki tylko zasłaniają widok). Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
-- Zwykle jest 40–60 klatek na sekundę. W jednym z testów były pojedyncze zacięcia do 1,7 s; w powtórce się nie pojawiły, przyczyna nie jest potwierdzona.
+- Na laptopie testowym jest zwykle 57–61 klatek na sekundę (1366×768). Przy pierwszym wczytaniu mapy obraz staje na 1–3 sekundy. Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
+- Postacie nie rzucają prawdziwych cieni, mają tylko miękką plamę pod stopami. Trawa i liście z bliska są płaskie.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
 ## Dla programisty
@@ -50,6 +57,7 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Three.js r188 w `lib/`. Wszystkie ścieżki są względne, więc folder działa też na GitHub Pages.
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js`, `boty.js` — zasady gry, bez grafiki; działają też w Node.
+- `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/scena.js`, `postacie.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.

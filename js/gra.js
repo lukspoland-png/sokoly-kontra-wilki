@@ -11,37 +11,46 @@
 
   let ren;
   try { ren = new THREE.WebGLRenderer({ canvas: $('gra'), antialias: U.jakosc !== 'niska', powerPreference: 'high-performance' }); } catch (e) { $('blad').style.display = 'flex'; return; }
-  ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.NeutralToneMapping; ren.toneMappingExposure = 0.92;
+  GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05;
   const kam = new THREE.PerspectiveCamera(75, 1, 0.05, 700); kam.rotation.order = 'YXZ';
   const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), rece = new GRA.Rece();
-  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, mapaMenu = null, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0;
+  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0;
 
+  let skala = 1, sumaKl = 0, ileKl = 0;
   const rozmiar = () => { // limit pikseli: płynność na zintegrowanej grafice
-    const max = { niska: 0.75e6, srednia: 1.5e6, wysoka: 4e6 }[U.jakosc] || 1.5e6, w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(max / Math.max(1, w * h)))); ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix();
+    const max = { niska: 0.75e6, srednia: 1.5e6, wysoka: 4e6 }[U.jakosc] || 1.5e6, w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(max / Math.max(1, w * h))) * skala); ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix();
   };
+  // gdy komputer nie nadąża, obraz robi się odrobinę mniej ostry zamiast przycinać
+  function pilnujPlynnosci(dt) {
+    if (dt > 0.1) return; sumaKl += dt; if (++ileKl < 75) return; const sr = sumaKl / ileKl; sumaKl = ileKl = 0;
+    if (sr > 0.0182 && skala > 0.66) { skala = Math.max(0.65, skala * GRA.clamp(Math.sqrt(0.0162 / sr), 0.82, 0.95)); rozmiar(); }
+  }
   addEventListener('resize', rozmiar);
   const ekran = (n) => { for (const e of document.querySelectorAll('.ekran')) e.classList.toggle('on', e.id === n); document.body.classList.toggle('wgrze', !n); };
 
   // ---- przygotowanie świata
-  let sceId = '';
-  function zaladujScene(mapa) {
+  let sceId = '', prosba = 0;
+  const komun = (t) => { $('ladowanie').textContent = t; };
+  async function zaladujScene(mapa) {
     const id = mapa.id + U.jakosc;
-    if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; efe.koniec(); efe = new GRA.Efekty(scena); return; } // ta sama mapa: nie budujemy drugi raz
-    sceId = id; sprzataj(); scena = GRA.zbudujScene(mapa, U.jakosc); ren.shadowMap.needsUpdate = true; efe = new GRA.Efekty(scena); }
+    if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; efe.koniec(); efe = new GRA.Efekty(scena); return true; } // ta sama mapa: nie budujemy drugi raz
+    const nr = ++prosba; await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI]); if (nr !== prosba) return false; // w międzyczasie wybrano inną mapę
+    sceId = id; sprzataj(); scena = GRA.zbudujScene(mapa, U.jakosc, ren); ren.shadowMap.needsUpdate = true; efe = new GRA.Efekty(scena); return true; }
   function sprzataj() { for (const p of post) if (p) p.usun(scena); post = []; if (scena) GRA.usunScene(scena); scena = null; efe = null; }
-  function podglad() { D.swiat = null; const m = GRA.MAPY[U.mapa](); mapaMenu = m; zaladujScene(m); }
+  function podglad() { D.swiat = null; zaladujScene(GRA.MAPY[U.mapa]()).catch(bladDanych); }
+  function bladDanych(e) { console.error(e); $('ladowanie').classList.add('on'); komun('Nie udało się wczytać plików gry. Odśwież stronę (F5).'); }
 
   const IMIONA = ['Borsuk', 'Zgrzyt', 'Iskra', 'Żbik', 'Kilof', 'Mgła', 'Pestka', 'Grom', 'Szyszka', 'Łoś', 'Cegła', 'Wicher'];
   function nowyMecz() {
-    $('ladowanie').classList.add('on');
-    return new Promise((ok) => setTimeout(() => {
+    komun('Buduję mapę…'); $('ladowanie').classList.add('on');
+    return new Promise((ok) => setTimeout(async () => { try {
       const im = IMIONA.slice().sort(() => Math.random() - 0.5);
       // Lista graczy: tu w przyszłości trafią też gracze z sieci (bot: false + rozkazy z serwera)
       sym = new GRA.Symulacja({ mapa: U.mapa, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
-      boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo);
-      post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna)); rece.ustaw(ja.druzyna); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora); rece.hemi.groundColor.set(w.dol);
-      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); $('ladowanie').classList.remove('on'); G.__gra.sym = sym; G.__gra.boty = boty; ok();
-    }, 40));
+      boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo);
+      post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc)); rece.ustaw(ja.druzyna, U.jakosc); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
+      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); $('ladowanie').classList.remove('on'); G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
+    } catch (e) { bladDanych(e); } }, 40));
   }
   async function graj() { D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (await mysz) stan = 'gra'; else { stan = 'pauza'; ekran('pauza'); } }
   async function wznow() { D.start(); $('pauzaInfo').textContent = ''; if (AUTO || (await wej.zlap())) { stan = 'gra'; ekran(null); } else $('pauzaInfo').textContent = 'Przeglądarka jeszcze blokuje mysz — odczekaj sekundę i kliknij ponownie.'; }
@@ -59,7 +68,7 @@
       case 'start': hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
       case 'strzal': {
         const wid = moj && ja.zywy; let od = z.o; if (wid) { rece.strzal(); const d = GRA.kierunek(ja.yaw, ja.pitch), r = { x: Math.cos(ja.yaw), z: -Math.sin(ja.yaw) }, s = ja.celuje ? 0 : 0.14; od = { x: z.o.x + d.x * 0.8 + r.x * s, y: z.o.y + d.y * 0.8 - 0.1, z: z.o.z + d.z * 0.8 + r.z * s }; }
-        else { const g = sym.gracze[z.id], d = GRA.kierunek(g.yaw, g.pitch); od = { x: z.o.x + d.x * 0.95, y: z.o.y - 0.16 + d.y * 0.8, z: z.o.z + d.z * 0.95 }; post[z.id].kick = 1; efe.cz(od.x, od.y, od.z, 0, 0, 0, 0.55, 0.3, 0.06, [1, 0.8, 0.4], 1, 0); }
+        else { const g = sym.gracze[z.id], d = GRA.kierunek(g.yaw, g.pitch), w = post[z.id].wylot; od = g.zywy && w ? { x: w.x, y: w.y, z: w.z } : { x: z.o.x + d.x * 0.95, y: z.o.y - 0.16 + d.y * 0.8, z: z.o.z + d.z * 0.95 }; post[z.id].kick = 1; efe.cz(od.x, od.y, od.z, 0, 0, 0, 0.55, 0.3, 0.06, [1, 0.8, 0.4], 1, 0); }
         efe.strzal(od, z.k, z.n, z.mat, z.cel >= 0); D.graj(z.bron, z.o, moj);
         if (!moj && ja.zywy) { const e = kam.position, dx = z.k.x - z.o.x, dy = z.k.y - z.o.y, dz = z.k.z - z.o.z, L = dx * dx + dy * dy + dz * dz || 1, t = GRA.clamp(((e.x - z.o.x) * dx + (e.y - z.o.y) * dy + (e.z - z.o.z) * dz) / L, 0, 1), P = { x: z.o.x + dx * t, y: z.o.y + dy * t, z: z.o.z + dz * t }; if (sym.gracze[z.id].druzyna !== ja.druzyna && Math.hypot(P.x - e.x, P.y - e.y, P.z - e.z) < 2 && t > 0.05) D.graj('swist', P); }
         break;
@@ -119,10 +128,10 @@
   }
   function petla(t) {
     requestAnimationFrame(petla); const dt = Math.min(0.25, (t - ost) / 1000 || 0); ost = t; if (!scena) return; klatki++;
-    if (stan === 'gra') { zegar += dt; krokGry(dt); }
+    if (stan === 'gra') { zegar += dt; krokGry(dt); pilnujPlynnosci(dt); }
     if (sym && stan !== 'menu') rysujMecz(stan === 'gra' ? dt : 0);
-    else { const T = t * 0.00006, r = 27, m = mapaMenu, y = 13; kam.position.set(Math.cos(T) * r, y, Math.sin(T) * r * 0.75); kam.lookAt(0, 2, 0); if (kam.fov !== 60) { kam.fov = 60; kam.updateProjectionMatrix(); } fov = 75; void m; }
-    scena.userData.niebo.position.copy(kam.position); if (scena.userData.woda) { const w = scena.userData.woda.material.map; w.offset.y = (t * 0.00004) % 1; }
+    else { const T = t * 0.00006, r = 27, y = 13; kam.position.set(Math.cos(T) * r, y, Math.sin(T) * r * 0.75); kam.lookAt(0, 2, 0); if (kam.fov !== 60) { kam.fov = 60; kam.updateProjectionMatrix(); } fov = 75; }
+    GRA.czasSceny.value = t / 1000; scena.userData.niebo.position.copy(kam.position); if (scena.userData.woda) { const w = scena.userData.woda.material.map; w.offset.y = (t * 0.00004) % 1; }
     ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles;
     if (sym && stan !== 'menu' && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
   }
@@ -132,10 +141,10 @@
     $('mapy').innerHTML = ''; for (const m of GRA.LISTA_MAP) { const b = document.createElement('button'); b.className = 'mapa'; b.dataset.id = m.id; b.append(GRA.rysujMape(document.createElement('canvas'), GRA.MAPY[m.id](), 3)); b.insertAdjacentHTML('beforeend', `<b>${m.nazwa}</b><span>${m.opis}</span>`); b.onclick = () => { D.start(); D.graj('klik'); if (U.mapa === m.id) return; U.mapa = m.id; zapisz(); zazn(); setTimeout(() => { if (stan === 'menu' && !sym && sceId !== m.id + U.jakosc) podglad(); }, 60); }; $('mapy').append(b); }
     const zazn = () => { for (const b of $('mapy').children) { b.classList.toggle('on', b.dataset.id === U.mapa); b.setAttribute('aria-pressed', b.dataset.id === U.mapa); } }; zazn();
     const pole = (id, k, f) => { for (const e of document.querySelectorAll(`[data-u="${k}"]`)) { e.value = U[k]; e.addEventListener('input', () => { U[k] = e.type === 'range' ? +e.value : e.value; for (const q of document.querySelectorAll(`[data-u="${k}"]`)) if (q !== e) q.value = U[k]; zapisz(); if (f) f(); }); } };
-    pole(0, 'trudnosc'); pole(0, 'rundy'); pole(0, 'imie'); pole(0, 'czulosc', () => (wej.czulosc = U.czulosc)); pole(0, 'glos', () => D.glosnosc(U.glos)); pole(0, 'jakosc', () => { rozmiar(); if (stan === 'menu') podglad(); });
+    pole(0, 'trudnosc'); pole(0, 'rundy'); pole(0, 'imie'); pole(0, 'czulosc', () => (wej.czulosc = U.czulosc)); pole(0, 'glos', () => D.glosnosc(U.glos)); pole(0, 'jakosc', () => { skala = 1; rozmiar(); if (stan === 'menu') podglad(); });
     wej.czulosc = U.czulosc; D.glosnosc(U.glos);
     $('btnGraj').onclick = graj; $('btnWznow').onclick = wznow; $('btnMenu').onclick = doMenu; $('btnMenu2').onclick = doMenu; $('btnJeszcze').onclick = graj;
   }
-  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, wej, kam, ren, graj, wznow, doMenu };
+  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, rece, wej, kam, ren, graj, wznow, doMenu };
   rozmiar(); menu(); ekran('menu'); podglad(); requestAnimationFrame(petla);
 })(window);

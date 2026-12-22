@@ -13,7 +13,7 @@
       this.pt = new THREE.Points(g, this.mat); this.pt.frustumCulled = false; this.pt.renderOrder = 5; sc.add(this.pt);
       const sg = new THREE.BoxGeometry(0.022, 0.022, 1); this.smugi = Array.from({ length: SM }, () => { const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.userData = { t: 0 }; sc.add(m); return m; }); this.nS = 0;
       this.slady = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.13, 0.13), new THREE.MeshBasicMaterial({ map: GRA.teksturaKropki(), color: 0x0c0a08, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), SL); this.slady.frustumCulled = false; this.nL = 0; this.zero = new THREE.Matrix4().makeScale(0, 0, 0); sc.add(this.slady); this.czysc();
-      this.granaty = new Map(); this.matG = new THREE.MeshLambertMaterial({ vertexColors: true }); this.trzes = 0;
+      this.granaty = new Map(); this.trzes = 0;
       this.kula = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); this.kula.visible = false; this.kT = 0; sc.add(this.kula);
     }
     koniec() { this.sc.remove(this.pt, this.slady, this.kula, ...this.smugi, ...this.granaty.values()); this.geo.dispose(); this.mat.dispose(); this.slady.dispose(); this.slady.geometry.dispose(); this.kula.geometry.dispose(); this.smugi[0].geometry.dispose(); }
@@ -48,7 +48,7 @@
       for (const m of this.smugi) if (m.visible) { m.userData.t -= dt; m.material.opacity = Math.max(0, m.userData.t / 0.07) * 0.55; if (m.userData.t <= 0) m.visible = false; }
       if (this.kula.visible) { this.kT -= dt; const u = 1 - this.kT / 0.2; this.kula.scale.setScalar(0.5 + u * 3); this.kula.material.opacity = Math.max(0, 0.8 * (1 - u)); if (this.kT <= 0) this.kula.visible = false; }
       const byly = new Set(this.granaty.keys());
-      for (const n of granaty) { let m = this.granaty.get(n.id); if (!m) { m = new THREE.Mesh(GRA.geoBroni(n.rodzaj), this.matG); m.scale.setScalar(1.5); this.sc.add(m); this.granaty.set(n.id, m); } byly.delete(n.id); m.position.set(n.x, n.y, n.z); const v = Math.hypot(n.vx, n.vy, n.vz); m.rotation.x += v * dt * 1.4; m.rotation.z += v * dt; }
+      for (const n of granaty) { let m = this.granaty.get(n.id); if (!m) { m = GRA.bronModel(n.rodzaj); m.scale.setScalar(2); this.sc.add(m); this.granaty.set(n.id, m); } byly.delete(n.id); m.position.set(n.x, n.y, n.z); const v = Math.hypot(n.vx, n.vy, n.vz); m.rotation.x += v * dt * 1.4; m.rotation.z += v * dt; }
       for (const i of byly) { this.sc.remove(this.granaty.get(i)); this.granaty.delete(i); }
     }
   };
