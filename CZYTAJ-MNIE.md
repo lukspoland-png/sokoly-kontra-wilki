@@ -47,6 +47,8 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 - **Koktajl Mołotowa** rozbija się przy uderzeniu. Ogień pali się kilka sekund i rani każdego, także rzucającego.
 - **Wybuch** robi lej w ziemi (inny w bruku, asfalcie, trawie, betonie i deskach) i rozwala drewno (skrzynie, płoty, meble, deski), murki oraz zamurowane lub zabite deskami przejścia. Grube mury, piętra i granice mapy są niezniszczalne.
 - **Szyby** w autobusie i budynkach pękają od strzału i wybuchu. Kula leci dalej.
+- **Butle z gazem** (tylko Port) są wysokie, pomarańczowe lub czerwone, ze znakiem ognia. Od strzału, granatu albo ognia wybuchają jak granat, zostawiają płomienie i po chwili odpalają butlę obok.
+- **Gaśnice** (tylko Port) wiszą na białych tablicach. Od strzału lub granatu robią słabszy wybuch i chmurę białego proszku, która na ok. 6 sekund zasłania widok także botom. Zabójstwo butlą lub gaśnicą liczy się temu, kto ją odpalił, i ma własną ikonę na liście.
 - W nowej rundzie wszystko wraca na miejsce.
 
 ## Mapy
@@ -77,8 +79,10 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 
 **Znane słabości:**
 
-- Boty wchodzą na piętra, dachy i do podziemi dużo częściej niż wcześniej, ale do ładowni statku w Porcie nadal rzadko (w co trzeciej rundzie).
+- Boty wchodzą na piętra, dachy i do podziemi dużo częściej niż wcześniej, ale do ładowni statku w Porcie nadal rzadko (w co trzeciej–szóstej rundzie).
 - Zniszczyć można tylko wybrane miejsca. Rozwalona ściana znika kawałkiem w całości, a nie w dowolnym kształcie.
+- Chmura z gaśnicy przy ścianie lub suficie bywa ucięta prostą krawędzią, a na ziemi widać pod nią prześwit. Słabego wybuchu gaśnicy prawie nigdy nie wystarczy, żeby kogoś zabić.
+- Boty rzadko celują w butle: kilka razy na mecz na Normalnym i Trudnym, prawie nigdy na Łatwym. Większość butli wybucha od zabłąkanych kul.
 - Leje to złudzenie głębi: nie da się do nich wejść ani w nich schować. Naraz widać najwyżej 12, najstarsze znikają. Z bardzo bliska i pod ostrym kątem widać, że dno jest płaskie.
 - Płomienie Mołotowa rysują się na rzeczach stojących w środku ognia, a dym nad nimi to osobne kłęby. Osmalenie potrafi wystawać poza krawędź ściany.
 - Światło lamp nie rzuca cieni i nie gaśnie, gdy wybuch zniszczy to, co stało obok.
@@ -95,7 +99,7 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Three.js r188 w `lib/`. Wszystkie ścieżki są względne, więc folder działa też na GitHub Pages.
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
-- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy (oba działają w Node).
+- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice (wszystkie działają w Node).
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
@@ -106,6 +110,9 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
 - `testy/pietra.js <mapa> [mecze] [poziom]` — jak często boty bywają na piętrach, dachach i w podziemiach.
+- `testy/wyglad.js [mapa]` — czy nic nie zasłania zejść i czy żadna rzecz nie wisi w powietrzu.
+- `testy/zejscia.js [mapa]` — zwykły gracz schodzi i wchodzi każdymi schodami, także po granacie i po resecie rundy.
+- `testy/wybuchowe.js` — butle i gaśnice: strzał, granat, ogień, łańcuch, zaliczenie zabójstwa, zasłona, nowa runda.
 - `testy/mecz-botow.js` — pełny mecz botów bez przeglądarki.
 - `index.html?auto` — pokaz: Twoją postacią też gra bot.
 

@@ -65,6 +65,18 @@
       for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n; this.k('pret', { a: [x, y, z], b: [x, y + H, z], r: 0.028, mat: M, kolor }); }
       return this;
     }
+    // Poręcz wzdłuż schodów: a = dół, b = góra (punkty na krawędzi stopni); słupki stoją na stopniach
+    poreczSkos(a, b, kolor, mat, dz) { // dz: przesunięcie samej kolizji w bok, gdy schody są wąskie
+      const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(L / 1.2)), M = mat || 'metal', P = (t, h) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + h, a[2] + (b[2] - a[2]) * t];
+      for (const q of [1, 0.55]) this.k('pret', { a: P(0.02, q), b: P(0.98, q), r: q === 1 ? 0.035 : 0.022, mat: M, kolor });
+      for (let i = 0; i <= n; i++) { const t = 0.02 + (0.96 * i) / n; this.k('pret', { a: P(t, 0.02), b: P(t, 1), r: 0.028, mat: M, kolor }); }
+      const m = Math.max(1, Math.round(L / 0.4)); for (let i = 0; i < m; i++) { const p = P(i / m, 0.1), q = P((i + 1) / m, 1); p[2] += dz || 0; q[2] += dz || 0; this.b(Math.min(p[0], q[0]) - 0.03, Math.min(p[1], q[1]), Math.min(p[2], q[2]) - 0.03, Math.max(p[0], q[0]) + 0.03, q[1], Math.max(p[2], q[2]) + 0.03, M, { widok: false, kule: false, wzrok: false, mapka: false }); }
+      return this;
+    }
+    // Ziemia za granicą mapy, ułożona DOOKOŁA placu gry. Nigdy pod nim: jedna wielka płaszczyzna zakrywała zejścia do podziemi.
+    okolica(X0, Z0, X1, Z1, y, mat, R) {
+      R = R || 170; for (const [x0, z0, x1, z1] of [[-R, -R, R, Z0], [-R, Z1, R, R], [-R, Z0, X0, Z1], [X1, Z0, R, Z1]]) this.k('podloga', { x0, z0, x1, z1, y, mat }); return this;
+    }
     // Blanki (zęby muru) wzdłuż ściany
     blanki(os, a0, a1, c, gr, y, mat, o) {
       if (a0 > a1) [a0, a1] = [a1, a0];

@@ -12,6 +12,8 @@
     molotow: '<svg viewBox="0 0 64 22"><path d="M28 8h8l3 5v8H25v-8zM30 4h4v4h-4z"/><path d="M33 4c5-6 9 1 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     strzelba: '<svg viewBox="0 0 64 22"><path d="M2 10l14-3h20V6h26v2.6H36V11h12v2.6H30l-8 .4-3 7h-6l2-7-5 .5-8 3z"/></svg>',
     pm: '<svg viewBox="0 0 64 22"><path d="M4 7h4v5h10V6h24V4h3v2h10v3H45v4h-9l2 8h-6l-2-8h-5l-3 7h-6l2-7h-8v3H4z"/></svg>',
+    butla: '<svg viewBox="0 0 64 22"><path d="M27 21V8c0-2 2-3 3-3V2h5v3c1 0 3 1 3 3v13z"/><path d="M22 6l-6-4M21 12h-8M22 17l-6 4M43 6l6-4M44 12h8M43 17l6 4" stroke="currentColor" stroke-width="2"/></svg>',
+    gasnica: '<svg viewBox="0 0 64 22"><path d="M24 21V10c0-2 2-3 3-3V4h-3V2h12v2h-4v3c1 0 3 1 3 3v11z"/><path d="M34 3c5 0 6 3 6 6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="45" cy="13" r="4"/><circle cx="52" cy="10" r="5"/><circle cx="52" cy="17" r="4"/></svg>',
     upadek: '<svg viewBox="0 0 64 22"><path d="M28 2h8v9h7L32 21 21 11h7z"/></svg>',
   };
   GRA.IKONY = IK;
@@ -59,7 +61,7 @@
       this.cel.style.display = zyje && !(ja.celuje && ja.bron === 'karabin' && false) ? 'block' : 'none'; const px = 4 + (Math.tan(rozrzut) / Math.tan((fov * Math.PI) / 360)) * innerHeight * 0.5 * 0.9; this._px = GRA.lerp(this._px || px, px, Math.min(1, dt * 18)); this.cel.style.setProperty('--r', this._px.toFixed(1) + 'px'); this.cel.classList.toggle('cel', !!ja.celuje);
       this.bol = Math.max(0, this.bol - dt * 0.9); $('bol').style.opacity = Math.min(1, this.bol + (zyje && ja.hp < 30 ? 0.35 : 0));
       // oślepienie: pełna biel, potem powolne odsłanianie
-      const o = zyje && ja.oslep > 0 ? Math.min(1, (ja.oslep / ja.oslepMax) * 1.7) * Math.min(1, 0.25 + ja.oslepMax / 2.2) : 0; if (this.pam.os !== o) { this.pam.os = o; $('oslepienie').style.opacity = o.toFixed(3); }
+      const o = zyje && ja.oslep > 0 ? Math.min(1, (ja.oslep / ja.oslepMax) * 1.7) * Math.min(1, 0.25 + ja.oslepMax / 2.2) : this.proszek || 0; if (this.pam.os !== o) { this.pam.os = o; $('oslepienie').style.opacity = o.toFixed(3); }
       /* stałe łuki, tylko obracane i wygaszane: tworzone od nowa w każdej klatce zatrzymywały obraz na 30-60 ms */ if (this.kier.length > 5) this.kier.splice(0, this.kier.length - 5); if (this.kier.length || this.pam.kr) this.ki.forEach((e, i) => { const k = this.kier[i]; if (!k) { e.style.opacity = 0; return; } k.t -= dt; const a = Math.atan2(-(k.x - ja.x), -(k.z - ja.z)); e.style.transform = `rotate(${(kamYaw - a).toFixed(3)}rad)`; e.style.opacity = Math.max(0, Math.min(1, k.t)).toFixed(2); }); this.pam.kr = this.kier.length; this.kier = this.kier.filter((k) => k.t > 0);
       this.t('obserwacja', zyje ? '' : s.faza === 'mecz' ? '' : patrzy !== ja ? `Obserwujesz: <b>${esc(patrzy.nazwa)}</b> · kliknij, aby zmienić` : 'Nie żyjesz — wrócisz w następnej rundzie');
       this.mt -= dt; if (this.mt <= 0) { this.mt = 0.033; this.mini(s, ja, patrzy, kamYaw); }

@@ -131,7 +131,14 @@
     }
     // nieruchome resztki: nadgryzione cegły i pourywane deski na brzegach wyrwy
     reszta(x, y, z, sx, sy, sz, ry, rz, kol) { const o = this.resztki, i = (o.n = (o.n + 1) % o.N); if (o.gen) o.gen[i]++; o.m.setMatrixAt(i, M4.compose(V.set(x, y, z), Q.setFromEuler(E3.set(R(0.06), ry, rz)), W.set(sx, sy, sz))); o.m.instanceColor.setXYZ(i, kol[0], kol[1], kol[2]); o.m.instanceColor.needsUpdate = o.m.instanceMatrix.needsUpdate = true; o.m.visible = true; }
+    // proszek z gaśnicy: gęsta biała chmura, która wylatuje w stronę od ściany i powoli siada; środek i czas jak w js/wybuchowe.js
+    proszek(p) {
+      const c = GRA.WYBUCHOWE.gasnica.chmura, nx = p.nx || 0, nz = p.nz || 0, X = p.x + nx * 1.3, Y = p.y + 0.5, H = p.z + nz * 1.3, D = this.dookola(X, p.y + 0.6, H), o = { dno: this.dno(p.x + nx * 0.4, p.y + 0.3, p.z + nz * 0.4), sc: D.sc };
+      this.swiec(p.x, p.y + 0.4, p.z, 7, 7, [1, 0.95, 0.9], 0.12); for (let i = 0; i < 18; i++) this.cz(p.x, p.y + 0.3, p.z, nx * 5 + R(7), Z(0, 5), nz * 5 + R(7), 0.06, 0.02, Z(0.3, 0.6), [1, 1, 1], 1, 10);
+      for (let i = 0; i < 32; i++) { const a = i * 2.4 + R(0.5), q = Math.min(Math.sqrt((i + 0.5) / 32) * c.r * 0.72, Math.max(0.2, D.ile(a) - 0.5)), cx = X + Math.cos(a) * q, cz = H + Math.sin(a) * q, cy = Y + (i % 3 ? Z(-0.6, 1.1) * (1.15 - q / c.r) : -1), j = Z(0.60, 0.72), s = 4.2; this.kl.daj(1, p.x + nx * 0.2, p.y + 0.3, p.z + nz * 0.2, (cx - p.x - nx * 0.2) * s, (cy - p.y - 0.3) * s, (cz - p.z - nz * 0.2) * s, 1, i % 5 ? Z(3.6, 4.8) : 6.2, c.t * Z(1.05, 1.3), [j, j, j * 1.03], i % 5 ? 0.97 : 0.5, s, i * 0.004, 0, o); }
+    }
     zburz(g, od) {
+      if (g.typ === 'butla' || g.typ === 'gasnica') { const b = g.b[0], k = g.typ === 'butla' ? [0.85, 0.38, 0.06] : [0.75, 0.06, 0.05], x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; for (let i = 0; i < (g.typ === 'butla' ? 12 : 6); i++) { const vx = R(9), vz = R(9), j = Z(0.3, 1); this.deski.daj(x, b.y0 + los() * (b.y1 - b.y0), z, vx, Z(1, 6), vz, Z(0.08, 0.22), 0.012, Z(0.1, 0.35), k.map((v) => v * j), this.dno(x + vx * 0.1, b.y0 + 0.4, z + vz * 0.1)); } return; } // kawałki blachy
       const w = this.swiat, B = g.b.slice().sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) * (b.z1 - b.z0) - (a.x1 - a.x0) * (a.y1 - a.y0) * (a.z1 - a.z0)).slice(0, 3); for (const b of B) this.kol.push(() => this.rozpad(b, od)); // praca rozłożona na kolejne klatki (aktualizuj)
       const pelne = (x, y, z) => w.blisko(x, z, 0.1).some((b) => b.kr !== g.id && b.mat !== 'szyba' && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y > b.y0 && y < b.y1);
       for (const b of B) this.kol.push(() => {

@@ -85,10 +85,10 @@
       case 'trafienie': post[z.id].trafiony(); if (z.kto === ja.id && !moj) { hud.trafienie(z); D.graj(z.glowa ? 'glowa' : 'trafil'); } if (moj) { hud.rana(ja, z.kto >= 0 && z.kto !== ja.id ? sym.gracze[z.kto] : null, z.ile); D.graj('bol'); wstrzas = Math.min(1, wstrzas + 0.25); } break;
       case 'smierc': {
         hud.zabojstwo(sym, z, ja.id); D.graj('padl', z); const g = sym.gracze[z.id], a = Math.atan2(-(z.odX - z.x), -(z.odZ - z.z)); post[z.id].kierPad = Math.cos(GRA.katRoznica(a, g.yaw)) > 0 ? 1 : -1;
-        if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${GRA.BRONIE[z.czym] ? GRA.BRONIE[z.czym].nazwa : ''}` : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
+        if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${(GRA.BRONIE[z.czym] || GRA.WYBUCHOWE[z.czym] || { nazwa: '' }).nazwa}` : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
       }
-      case 'wybuch': { efe.wybuch(z); efe.kol.push(() => slad(z)); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
-      case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; /* obraz o klatkę później niż sam wybuch: praca się rozkłada, a błysk i tak zasłania */ efe.kol.push(() => { scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); }, () => efe.zburz(g, z.od)); D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
+      case 'wybuch': { if (z.rodzaj === 'gasnica') { efe.kol.push(() => efe.proszek(z)); D.graj('gasnica', z); wstrzas = Math.max(wstrzas, 0.6 * (1 - Math.hypot(z.x - kam.position.x, z.z - kam.position.z) / 14)); break; } efe.wybuch(z); efe.kol.push(() => slad(z)); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
+      case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; /* obraz o klatkę później niż sam wybuch: praca się rozkłada, a błysk i tak zasłania */ efe.kol.push(() => { scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); }, () => efe.zburz(g, z.od)); if (!GRA.WYBUCHOWE[z.rodzaj]) D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (GRA.WYBUCHOWE[z.rodzaj]) break; if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
       case 'szklo': scena.userData.ruiny.stlucz(z.nr); efe.szyba(sym.mapa.szyby[z.nr], z, z.d); D.graj('szklo', z); break;
       case 'skrzynka': D.graj('skrzynka', z, moj); if (moj) hud.komunikat('', `${z.co}${z.rodzaj === 'bron' ? ' · klawisz 6' : ''}`, 'male', 2.2); break;
       case 'butelka': efe.butelka(z); D.graj('butelka', z); if (!z.gasnie) D.graj('zaplon', z); break;
@@ -128,7 +128,7 @@
   function celownikNaWrogu() {
     if (!ja.pomoc || GRA.BRONIE[ja.bron].granat) return false; const o = sym.oczy(ja);
     return sym.gracze.some((w) => { if (!w.zywy || w.druzyna === ja.druzyna) return false; const c = { x: w.x, y: w.y + w.h * 0.6, z: w.z }, l = Math.hypot(c.x - o.x, c.z - o.z), k = GRA.katy(c.x - o.x, c.y - o.y, c.z - o.z), m = 0.012;
-      return Math.abs(GRA.katRoznica(k.yaw, wej.yaw)) < Math.atan(0.45 / l) + m && Math.abs(k.pitch - wej.pitch) < Math.atan(0.9 / l) + m && sym.swiat.widac(o, c); });
+      return Math.abs(GRA.katRoznica(k.yaw, wej.yaw)) < Math.atan(0.45 / l) + m && Math.abs(k.pitch - wej.pitch) < Math.atan(0.9 / l) + m && sym.swiat.widac(o, c) && !sym.zaslona(o, c); });
   }
   function rysujMecz(dt) {
     const a = GRA.clamp(akum / KROK, 0, 1), poz = sym.gracze.map((g, i) => ({ x: GRA.lerp(popP[i].x, g.x, a), y: GRA.lerp(popP[i].y, g.y, a), z: GRA.lerp(popP[i].z, g.z, a) }));
@@ -146,6 +146,7 @@
     efe.aktualizuj(dt, sym.granaty, (ren.domElement.height * skala) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position, kam); zap.aktualizuj(sym.skrzynki, dt); D.ogien(sym.ognie);
     const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null; hud.podpowiedz(sk ? `<kbd>E</kbd> Otwórz: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
     rece.aktualizuj(ja, dt, wej.mx, wej.my, kam.aspect); wej.mx = wej.my = 0;
+    let pr = 0; for (const c of sym.chmury) { const d = Math.hypot(c.x - kam.position.x, c.y - kam.position.y, c.z - kam.position.z) / c.r; if (d < 1.05) pr = Math.max(pr, 0.8 * GRA.gestosc(c) * Math.min(1, (1.05 - d) * 2.5)); } hud.proszek = pr; // głowa w chmurze proszku
     hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)

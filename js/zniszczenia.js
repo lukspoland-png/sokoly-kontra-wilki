@@ -31,7 +31,7 @@
   S.zburz = function (id) {
     const wyn = [], st = [id], gr = this.mapa.grupy;
     while (st.length) {
-      const g = gr[st.pop()]; if (this.zburzone.has(g.id)) continue; this.zburzone.add(g.id); this._usun(g.b); wyn.push(g); this.zmiany.push({ x0: g.x0, x1: g.x1, z0: g.z0, z1: g.z1 });
+      const g = gr[st.pop()]; if (this.zburzone.has(g.id)) continue; this.zburzone.add(g.id); this._usun(g.b); wyn.push(g); if (g.b.some((b) => b.ruch !== false)) this.zmiany.push({ x0: g.x0, x1: g.x1, z0: g.z0, z1: g.z1 });
       for (const h of gr) if (!this.zburzone.has(h.id) && h.b.some((b) => g.b.some((a) => b.y0 > a.y0 + 0.3 && Math.abs(b.y0 - a.y1) < 0.12 && Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > (b.x1 - b.x0) * 0.25 && Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0) > (b.z1 - b.z0) * 0.25))) st.push(h.id);
     }
     if (wyn.length) this.wersja++; return wyn;
@@ -57,16 +57,17 @@
   // ---------------------------------------------------------------- symulacja
   const Y = GRA.Symulacja.prototype;
   // co wybuch w punkcie P niszczy: od najbliższych, bo dopiero rozwalona skrzynia odsłania ścianę za nią
-  Y._niszcz = function (P) {
-    const w = this.swiat, L = []; if (!this.mapa.grupy) return;
-    for (const g of this.mapa.grupy) { if (w.zburzone.has(g.id) || g.x0 - P.x > 4 || P.x - g.x1 > 4 || g.z0 - P.z > 4 || P.z - g.z1 > 4) continue; let naj = null, bd = GRA.WYBUCH[g.typ]; for (const b of g.b) { const q = blisko(P, b), d = odl(P, q); if (d <= bd) { bd = d; naj = q; } } if (naj) L.push({ g, q: naj, d: bd }); }
+  Y._niszcz = function (P, kto, sila) {
+    const w = this.swiat, L = [], M = sila || 1, WY = GRA.WYBUCHOWE || {}; if (!this.mapa.grupy) return;
+    for (const g of this.mapa.grupy) { if (w.zburzone.has(g.id) || g.x0 - P.x > 5 || P.x - g.x1 > 5 || g.z0 - P.z > 5 || P.z - g.z1 > 5) continue; let naj = null, bd = GRA.WYBUCH[g.typ] * (WY[g.typ] ? Math.min(1, M + 0.05) : M); for (const b of g.b) { const q = blisko(P, b), d = odl(P, q); if (d <= bd) { bd = d; naj = q; } } if (naj) L.push({ g, q: naj, d: bd }); }
     L.sort((a, b) => a.d - b.d);
     for (const { g, q, d } of L) {
       if (w.zburzone.has(g.id)) continue;
       if (d > 0.05) { const dir = { x: (q.x - P.x) / d, y: (q.y - P.y) / d, z: (q.z - P.z) / d }, h = w.promien(P, dir, d - 0.03, 'kule'); if (h && !(h.b && h.b.kr === g.id)) continue; }
+      if (WY[g.typ]) { this._odpal(g.id, kto, 0.18 + 0.09 * d + this.los() * 0.08); continue; } // butla obok wybucha chwilę później
       for (const z of w.zburz(g.id)) this.zd('zniszczenie', { kr: z.id, rodzaj: z.typ, x: (z.x0 + z.x1) / 2, y: (z.y0 + z.y1) / 2, z: (z.z0 + z.z1) / 2, od: { x: P.x, y: P.y, z: P.z } });
     }
-    const Z = this.mapa.szyby || []; for (let n = 0; n < Z.length; n++) { if (w.stluczone.has(n)) continue; const q = blisko(P, Z[n]), d = odl(P, q); if (d > GRA.WYBUCH.szklo || (d > 2.5 && !w.widac(P, q, 'kule'))) continue; const k = d || 1; this._szyba(n, q, { x: (q.x - P.x) / k, y: (q.y - P.y) / k, z: (q.z - P.z) / k }); }
+    const Z = this.mapa.szyby || []; for (let n = 0; n < Z.length; n++) { if (w.stluczone.has(n)) continue; const q = blisko(P, Z[n]), d = odl(P, q); if (d > GRA.WYBUCH.szklo * M || (d > 2.5 && !w.widac(P, q, 'kule'))) continue; const k = d || 1; this._szyba(n, q, { x: (q.x - P.x) / k, y: (q.y - P.y) / k, z: (q.z - P.z) / k }); }
   };
   Y._szyba = function (nr, k, d) { if (this.swiat.stlucz(nr)) this.zd('szklo', { nr, x: k.x, y: k.y, z: k.z, d }); };
   // pocisk (albo rzucony granat) przebija wszystkie szyby na swojej drodze
