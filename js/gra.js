@@ -144,14 +144,14 @@
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)
   function noweCienie() { const r = scena.userData.ruiny; if (r.cienie) { r.cienie = false; ren.shadowMap.needsUpdate = true; } } // po zburzeniu ściany słońce wpada do środka
-  function rysujKlatke() { noweCienie(); GRA.cieniePostaci(ren, post, U.jakosc); ren.clear(); ren.render(scena, kam); if (U.jakosc === 'wysoka') GRA.poswiata(ren); }
+  function rysujKlatke() { noweCienie(); GRA.cieniePostaci(ren, post, U.jakosc, kam); ren.clear(); ren.render(scena, kam); if (U.jakosc === 'wysoka') GRA.poswiata(ren); }
   function petla(t) {
     requestAnimationFrame(petla); const dt = Math.min(0.25, (t - ost) / 1000 || 0); ost = t; if (!scena) return; klatki++;
     if (stan === 'gra') { zegar += dt; krokGry(dt); pilnujPlynnosci(dt); }
     if (sym && stan !== 'menu') rysujMecz(stan === 'gra' ? dt : 0);
     else { const T = t * 0.00006, B = scena.userData.granice; kam.position.set(Math.cos(T) * B.x1 * 0.8, 19, Math.sin(T) * B.z1 * 0.95); kam.lookAt(0, 0, 0); if (kam.fov !== 60) { kam.fov = 60; kam.updateProjectionMatrix(); } fov = 75; }
     GRA.czasSceny.value = t / 1000; scena.userData.niebo.position.copy(kam.position); GRA.swiatloU.czas.value = (t / 1000) % 3600;
-    noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, U.jakosc); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
+    noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, U.jakosc, kam); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
     ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (U.jakosc === 'wysoka') GRA.poswiata(ren);
     if (sym && stan !== 'menu' && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
   }

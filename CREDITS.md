@@ -25,7 +25,7 @@ Ruchy postaci: postój, chód, bieg, kucanie, skok i upadki, przeniesione na wł
 
 ## Własne, z kodu
 
-Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, autobus z wnętrzem, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
+Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, strzelba „Żubr”, pistolet maszynowy „Osa”, koktajl Mołotowa, kamizelka na żołnierzu, skrzynki z zaopatrzeniem, autobus z wnętrzem i szybami, meble, lampy, plakaty, obrazy i pozostałe drobiazgi (`js/meble.js`), gruz, leje, ruiny, odłamki szkła, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
 
 ## Biblioteka
 

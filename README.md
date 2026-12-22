@@ -12,6 +12,12 @@ Potrzebny jest komputer z myszą i klawiaturą. Sterowanie, opis kodu i znane s�
 | **Miasto** | **Port** |
 | ![Miasto](zrzuty/miasto-widok.jpg) | ![Port](zrzuty/port-widok.jpg) |
 
+| Wybuch | Ściana po wybuchu |
+|---|---|
+| ![Wybuch](zrzuty/wybuch.jpg) | ![Ściana po wybuchu](zrzuty/sciana-po.jpg) |
+| **Autobus** | **Skrzynka z zaopatrzeniem** |
+| ![Autobus](zrzuty/autobus.jpg) | ![Skrzynka](zrzuty/skrzynka.jpg) |
+
 ![Broń z bliska](zrzuty/bron.jpg)
 
 Mapy i dźwięki powstają z kodu. Tekstury, nieba i modele mają licencję CC0, a biblioteka [Three.js](https://threejs.org) licencję MIT. Pełna lista: [CREDITS.md](CREDITS.md).

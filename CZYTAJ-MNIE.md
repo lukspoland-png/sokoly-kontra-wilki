@@ -28,14 +28,26 @@ Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie 
 | Klawisz | Co robi |
 |---|---|
 | W A S D | ruch |
-| Lewy przycisk myszy | strzał / rzut granatem |
+| Lewy przycisk myszy | strzał / rzut granatem lub koktajlem |
 | Prawy przycisk myszy | przybliżenie / lekki, bliski rzut |
 | Spacja, C, Shift | skok, kucanie, cichy chód |
 | R | przeładowanie |
+| **E** | otwarcie skrzynki z zaopatrzeniem |
 | 1 2 3 4 lub kółko | karabin, pistolet, granat odłamkowy, granat oślepiający |
+| **5** | koktajl Mołotowa |
+| **6** | broń znaleziona w skrzynce (strzelba „Żubr” albo pistolet maszynowy „Osa”) |
 | Q, Tab, Esc | poprzednia broń, tabela wyników, pauza |
 
 Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
+
+## Skrzynki, ogień i zniszczenia
+
+- **Skrzynki z zaopatrzeniem** są zielone, z kolorową tabliczką: broń, amunicja, granaty, kamizelka. Podejdź i naciśnij **E**. Na minimapie to kolorowe kwadraciki. Każda drużyna ma do nich tak samo daleko. Boty też z nich korzystają.
+- **Kamizelka** bierze na siebie część obrażeń i się zużywa. Niebieski pasek pod zdrowiem pokazuje, ile zostało.
+- **Koktajl Mołotowa** rozbija się przy uderzeniu. Ogień pali się kilka sekund i rani każdego, także rzucającego.
+- **Wybuch** robi lej w ziemi i rozwala drewno (skrzynie, płoty, meble, deski), murki oraz zamurowane lub zabite deskami przejścia. Grube mury, piętra i granice mapy są niezniszczalne.
+- **Szyby** w autobusie i budynkach pękają od strzału i wybuchu. Kula leci dalej.
+- W nowej rundzie wszystko wraca na miejsce.
 
 ## Mapy
 
@@ -43,22 +55,32 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 |---|---|---|
 | Zamek | dziedziniec, chodnik na murach, stołp i baszta, lochy | do 170 s |
 | Las | jar, rzeka z mostem i kładkami, chaty, tartak, ambony | do 170 s |
-| Miasto | rynek, sklepy z wnętrzami, podwórka, dachy, przejście podziemne | do 170 s |
+| Miasto | rynek, sklepy z wnętrzami, autobus z otwartymi drzwiami, podwórka, dachy, przejście podziemne | do 170 s |
 | Port | labirynt kontenerów, suwnica, magazyn z antresolą, statek z ładownią | do 180 s |
 
 Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie się wolno; na brzeg wracasz schodami albo łagodnym zejściem.
 
 ## Stan gry (22.12.2026)
 
-**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli, na Średniej (1366×768) średnio 60 klatek na sekundę na Zamku, w Mieście i Porcie oraz ok. 58 w Lesie; na Wysokiej 58–60, a w Lesie ok. 51. Gdy w tle działa coś cięższego, jest mniej.
+**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, cztery bronie, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
+
+| Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) |
+|---|---|---|---|
+| Zamek | 60 | 59 | 49 |
+| Miasto | 60 | 56 | 43 |
+| Port | 57 | 58 | 45 |
+| Las | 58 | 56 | 44 |
+
+Przy zawaleniu większej ściany pojedyncza klatka potrafi trwać ok. 0,1 s. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
 
 **Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
 **Znane słabości:**
 
-- W Mieście boty prawie zawsze walczą na ulicach. Na dachy, piętra i do przejścia podziemnego wchodzą rzadko. W Porcie rzadko schodzą do ładowni statku.
+- Boty wchodzą na piętra, dachy i do podziemi dużo częściej niż wcześniej, ale do ładowni statku w Porcie nadal rzadko (w co trzeciej rundzie).
+- Zniszczyć można tylko wybrane miejsca. Rozwalona ściana znika kawałkiem w całości, a nie w dowolnym kształcie.
+- Światło lamp nie rzuca cieni i nie gaśnie, gdy wybuch zniszczy to, co stało obok.
 - Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście są ostre, ale z bliska widać, że gałęzie to płaskie obrazki.
-- Bot potrafi się czasem na kilka sekund zablokować (na Zamku raz na 32 rundy testowe), potem sam rusza dalej.
 - W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
 - Przy pierwszym wczytaniu mapy obraz staje na kilka sekund (w testach 4–6). Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
 - Żołnierze mają nieruchome twarze, a w każdej drużynie wszyscy wyglądają tak samo. Przy szybkim biegu stopy nadal lekko się ślizgają.
@@ -71,12 +93,16 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Three.js r188 w `lib/`. Wszystkie ścieżki są względne, więc folder działa też na GitHub Pages.
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
+- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy (oba działają w Node).
+- `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
+- `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
+- `testy/pietra.js <mapa> [mecze] [poziom]` — jak często boty bywają na piętrach, dachach i w podziemiach.
 - `testy/mecz-botow.js` — pełny mecz botów bez przeglądarki.
 - `index.html?auto` — pokaz: Twoją postacią też gra bot.
 

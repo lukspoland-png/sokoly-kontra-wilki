@@ -109,11 +109,12 @@ float cienPostaci(){ float s = 1.0; if (distance(vSw, cameraPosition) < 42.0) { 
 
   // ---------------------------------------------------------------- cienie postaci: każdy żołnierz ma własny kafel na mapie głębi
   let RT = null, KC = null, rtJ = '';
-  GRA.cieniePostaci = (ren, post, jakosc) => {
+  const PRZ = new THREE.Vector3();
+  GRA.cieniePostaci = (ren, post, jakosc, kam) => {
     if (jakosc === 'niska') return; if (rtJ !== jakosc) { rtJ = jakosc; if (RT) RT.dispose(); const K = jakosc === 'wysoka' ? 512 : 256, dt = new THREE.DepthTexture(K * 3, K * 2, THREE.UnsignedIntType); dt.compareFunction = THREE.LessEqualCompare; dt.minFilter = dt.magFilter = THREE.LinearFilter; RT = new THREE.WebGLRenderTarget(K * 3, K * 2, { depthTexture: dt }); RT.k = K; U.cieT.value = dt; }
     if (!KC) { KC = new THREE.OrthographicCamera(-1.45, 1.45, 1.45, -1.45, 0, 3); KC.layers.set(3); KC.matrixAutoUpdate = false; }
     const D = U.slK.value, k = RT.k; RT.viewport.set(0, 0, k * 3, k * 2); RT.scissorTest = false; ren.setRenderTarget(RT); ren.clear(); const X = U.cieX.value, Y = U.cieY.value;
-    for (let i = 0; i < 6; i++) { const p = post[i], c = U.cieS.value[i]; if (!p || !p.grupa.visible) { c.w = 0; continue; } const s = p.srodek(); c.set(s.x, s.y, s.z, 1); KC.matrix.makeBasis(X, Y, D).setPosition(s.x + D.x * 1.5, s.y + D.y * 1.5, s.z + D.z * 1.5); KC.matrixWorldNeedsUpdate = true; RT.viewport.set((i % 3) * k, ((i / 3) | 0) * k, k, k); ren.setRenderTarget(RT); ren.render(p.grupa, KC); }
+    for (let i = 0; i < 6; i++) { const p = post[i], c = U.cieS.value[i]; if (!p || !p.grupa.visible) { c.w = 0; continue; } const s = p.srodek(); /* daleko albo za plecami: tego cienia i tak nie widać */ if (kam) { kam.getWorldDirection(PRZ); const dx = s.x - kam.position.x, dy = s.y - kam.position.y, dz = s.z - kam.position.z; if (dx * dx + dy * dy + dz * dz > 2000 || dx * PRZ.x + dy * PRZ.y + dz * PRZ.z < -9) { c.w = 0; continue; } } c.set(s.x, s.y, s.z, 1); KC.matrix.makeBasis(X, Y, D).setPosition(s.x + D.x * 1.5, s.y + D.y * 1.5, s.z + D.z * 1.5); KC.matrixWorldNeedsUpdate = true; RT.viewport.set((i % 3) * k, ((i / 3) | 0) * k, k, k); ren.setRenderTarget(RT); ren.render(p.grupa, KC); }
     ren.setRenderTarget(null);
   };
 
