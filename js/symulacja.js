@@ -61,7 +61,7 @@
       for (const g of this.gracze) if (g.zywy) this._gracz(g, dt);
       this._rozsun(dt);
       this._granaty(dt);
-      if (this.faza === 'przygotowanie' && this.licznik <= 0) { this.faza = 'walka'; this.licznik = GRA.CZAS.runda; this.zd('start', {}); }
+      if (this.faza === 'przygotowanie' && this.licznik <= 0) { this.faza = 'walka'; this.licznik = this.mapa.czasRundy || GRA.CZAS.runda; this.zd('start', {}); }
       else if (this.faza === 'walka') {
         const a = this.zywi('A').length, b = this.zywi('B').length;
         if (!a || !b) this._koniecRundy(a ? 'A' : b ? 'B' : null, a || b ? 'eliminacja' : 'remis');
@@ -83,7 +83,7 @@
       if (cel < g.h) g.h = Math.max(cel, g.h - dt * 5);
       else if (cel > g.h) { const n = Math.min(cel, g.h + dt * 5); if (this.swiat.wolne(g.x, g.y, g.z, n)) g.h = n; }
       g.celuje = !!r.celuj && !B.granat && g.przel <= 0;
-      let v = B.szybkosc; if (g.h < 1.6) v *= 0.45; else if (r.cicho) v *= 0.5; if (g.celuje) v *= 0.6;
+      let v = B.szybkosc; if (g.h < 1.6) v *= 0.45; else if (r.cicho) v *= 0.5; if (g.celuje) v *= 0.6; g.wWodzie = !!this.mapa.woda && g.y < this.mapa.woda.y - 0.45; if (g.wWodzie) v *= 0.45;
       let p = GRA.clamp(r.przod, -1, 1), b = GRA.clamp(r.bok, -1, 1); const l = Math.hypot(p, b); if (l > 1) { p /= l; b /= l; }
       if (stoi) { p = 0; b = 0; }
       const s = Math.sin(g.yaw), c = Math.cos(g.yaw), tx = (-s * p + c * b) * v, tz = (-c * p - s * b) * v, a = 1 - Math.exp(-dt * (g.naZiemi ? 12 : 1.6));

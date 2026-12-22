@@ -10,6 +10,7 @@
     constructor(mapa) {
       this.mapa = mapa;
       this.teren = mapa.teren || null;
+      this.dno = mapa.dno || 0; // najniższy poziom: pod nim nie ma już nic (lochy, dno basenu)
       this.bryly = mapa.bryly;
       this.ruch = mapa.bryly.filter((b) => b.ruch !== false);
       this.kule = mapa.bryly.filter((b) => b.kule !== false);
@@ -24,7 +25,7 @@
           }
       this._t = [];
     }
-    grunt(x, z) { return this.teren ? this.teren(x, z) : 0; }
+    grunt(x, z) { return this.teren ? this.teren(x, z) : this.dno; }
     blisko(x, z, r) {
       const t = this._t; t.length = 0;
       const i0 = Math.floor((x - r) / SIATKA), i1 = Math.floor((x + r) / SIATKA);
@@ -114,8 +115,8 @@
     }
     _terenPromien(o, d, max) {
       if (!this.teren) {
-        if (d.y >= 0 || o.y < 0) return null;
-        const t = -o.y / d.y;
+        if (d.y >= 0 || o.y < this.dno) return null;
+        const t = (this.dno - o.y) / d.y;
         return t < max ? { t, nx: 0, ny: 1, nz: 0, b: null } : null;
       }
       const T = this.teren, kr = 0.6;

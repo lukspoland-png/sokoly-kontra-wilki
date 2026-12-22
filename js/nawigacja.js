@@ -24,7 +24,7 @@
           if (y - pop < 0.05 || y > (this.g.maxY || 9)) continue;
           if (Math.abs(s.podloga(x, y + 0.01, z) - y) > 0.03 || !s.wolne(x, y, z, H_STOI)) continue;
           pop = y;
-          const n = { x, y, z, i: this.w.length, s: [], kara: 0 };
+          const n = { x, y, z, i: this.w.length, s: [], kara: s.mapa.woda && y < s.mapa.woda.y - 0.45 ? 2 : 0 };
           this.kol[j * this.nx + i].push(n); this.w.push(n);
         }
       }

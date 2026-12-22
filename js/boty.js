@@ -8,7 +8,7 @@
     normalny: { nazwa: 'Normalny', reakcja: [0.38, 0.7], blad: 0.058, skup: 1.6, minBlad: 0.016, obrot: 6.5, glowa: 0.2, granaty: 0.7, przerwa: [0.25, 0.55] },
     trudny: { nazwa: 'Trudny', reakcja: [0.17, 0.34], blad: 0.036, skup: 3, minBlad: 0.009, obrot: 10, glowa: 0.4, granaty: 1, przerwa: [0.14, 0.35] },
   };
-  const nadal = (b) => b.s.licznik > GRA.CZAS.runda - 60; // po minucie boty przyspieszają
+  const nadal = (b) => b.s.licznik > (b.s.mapa.czasRundy || GRA.CZAS.runda) - 75; // po ponad minucie boty przyspieszają
   const POLE = Math.cos((62 * Math.PI) / 180);
 
   // Wspólna wiedza drużyny (radio): gdzie ostatnio widziano wroga
@@ -72,7 +72,7 @@
     }
     _idz(cel) {
       const pas = this.pasmo, g = this.g;
-      this.droga = this.n.droga(g, cel, (m) => (Math.sin(m.x * 0.13 + pas * 9) * Math.cos(m.z * 0.17 + pas * 5) + 1) * 0.55); this.iDr = 1; this.docel = cel;
+      this.droga = this.n.droga(g, cel, (m) => (Math.sin(m.x * 0.13 + pas * 9) * Math.cos(m.z * 0.17 + pas * 5) + 1) * 0.8); this.iDr = 1; this.docel = cel;
       return !!this.droga;
     }
     _nowyCel() {
@@ -81,9 +81,9 @@
       let m = null, bd = 1e9; for (const q of this.d.meldunki.values()) { const d = Math.hypot(q.x - g.x, q.z - g.z); if (d < bd) { bd = d; m = q; } }
       if (m && this.los() < 0.7 && this._idz(m)) return;
       // patrol: chętniej punkty dalsze od własnego startu; im dłużej trwa runda, tym agresywniej
-      const zn = g.druzyna === 'A' ? 1 : -1, nap = clamp((GRA.CZAS.runda - this.s.licznik) / 55, 0, 1);
+      const zn = g.druzyna === 'A' ? 1 : -1, nap = clamp(((this.s.mapa.czasRundy || GRA.CZAS.runda) - this.s.licznik) / 70, 0, 1);
       let naj = null, nw = -1e9;
-      for (const q of P) { const d = Math.hypot(q[0] - g.x, q[2] - g.z); if (d < 5) continue; const w = this.los() * 34 + zn * q[0] * (nap * 0.85 - 0.32) - Math.abs(d - 17) * 0.6; if (w > nw) { nw = w; naj = q; } }
+      for (const q of P) { const d = Math.hypot(q[0] - g.x, q[2] - g.z); if (d < 5) continue; const w = this.los() * 34 + (Math.abs(q[1]) > 1.5 ? 7 : 0) + zn * q[0] * (nap * 0.85 - 0.32) - Math.abs(d - 23) * 0.5; if (w > nw) { nw = w; naj = q; } }
       if (naj) this._idz({ x: naj[0], y: naj[1], z: naj[2] });
     }
     // Szuka kąta rzutu, symulując lot granatu - jedna próba na krok, żeby nie przycinać obrazu

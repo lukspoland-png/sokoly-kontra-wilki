@@ -37,30 +37,44 @@ Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie 
 
 Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 
+## Mapy
+
+| Mapa | Co na niej jest | Czas rundy |
+|---|---|---|
+| Zamek | dziedziniec, chodnik na murach, stołp i baszta, lochy | do 170 s |
+| Las | jar, rzeka z mostem i kładkami, chaty, tartak, ambony | do 170 s |
+| Miasto | rynek, sklepy z wnętrzami, podwórka, dachy, przejście podziemne | do 170 s |
+| Port | labirynt kontenerów, suwnica, magazyn z antresolą, statek z ładownią | do 180 s |
+
+Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie się wolno; na brzeg wracasz schodami albo łagodnym zejściem.
+
 ## Stan gry (22.12.2026)
 
-**Działa i jest sprawdzone:** trzy mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Nowa grafika: żołnierze z animacjami, broń w dłoniach, prawdziwe tekstury i nieba. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli.
+**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, dwie bronie, oba granaty, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli, na Średniej (1366×768) średnio 59–60 klatek na sekundę na każdej mapie.
 
 **Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
 **Znane słabości:**
 
-- Rundy są krótkie, zwykle 10–40 sekund.
-- Boty rzadko zabijają granatem, a w Lesie i w Mieście rzucają nimi mało.
-- W Lesie kule przelatują przez krzaki i korony drzew (krzaki tylko zasłaniają widok). Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
-- Na laptopie testowym jest zwykle 57–61 klatek na sekundę (1366×768). Przy pierwszym wczytaniu mapy obraz staje na 1–3 sekundy. Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
-- Postacie nie rzucają prawdziwych cieni, mają tylko miękką plamę pod stopami. Trawa i liście z bliska są płaskie.
+- W Mieście boty prawie zawsze walczą na ulicach. Na dachy, piętra i do przejścia podziemnego wchodzą rzadko. W Porcie rzadko schodzą do ładowni statku.
+- Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście i trawa z bliska nadal są płaskie.
+- Bot potrafi się czasem na kilka sekund zablokować (na Zamku raz na 32 rundy testowe), potem sam rusza dalej.
+- W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
+- Przy pierwszym wczytaniu mapy obraz staje na kilka sekund (w testach 4–6). Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
+- Postacie nie rzucają prawdziwych cieni, mają tylko miękką plamę pod stopami.
+- Rękawice nie mają szwów ani zagnieceń na palcach, a przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
 ## Dla programisty
 
 Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Three.js r188 w `lib/`. Wszystkie ścieżki są względne, więc folder działa też na GitHub Pages.
 
-- `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js`, `boty.js` — zasady gry, bez grafiki; działają też w Node.
+- `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/scena.js`, `postacie.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.
+- `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/mecz-botow.js` — pełny mecz botów bez przeglądarki.
 - `index.html?auto` — pokaz: Twoją postacią też gra bot.
 

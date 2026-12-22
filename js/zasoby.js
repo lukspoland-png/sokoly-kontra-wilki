@@ -25,7 +25,7 @@
       const id = n + '/' + cz; if (geo[id]) return geo[id]; const d = dane[n].cz[cz], g = new THREE.BufferGeometry();
       const roz = (q, k) => { const s = new Uint16Array(bajty(q.d)), o = new Float32Array(s.length); for (let i = 0; i < s.length; i++) o[i] = q.lo[i % k] + (s[i] / 65535) * (q.hi[i % k] - q.lo[i % k]); return o; };
       g.setAttribute('position', new THREE.BufferAttribute(roz(d.p, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(new Int16Array(bajty(d.n)), (v) => v / 32767), 3)); g.setAttribute('uv', new THREE.BufferAttribute(roz(d.u, 2), 2));
-      if (n === 'm_karabin') { const m = new THREE.Matrix4().set(100, 0, 0, 0, 0, 0, 100, 0, 0, -100, 0, 0, 0, 0, 0, 1); g.attributes.position.applyMatrix4(m); g.attributes.normal.applyMatrix4(m.makeRotationX(Math.PI / 2)); g.attributes.normal.needsUpdate = true; } // ten model ma inne osie i skalę
+      if (d.s) g.setAttribute('strefa', new THREE.BufferAttribute(Float32Array.from(new Uint8Array(bajty(d.s))), 1));
       if (d.c) g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(new Uint8Array(bajty(d.c)), (v) => v / 255), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bajty(d.i)), 1)); g.userData.stale = true; return (geo[id] = g);
     },
   };

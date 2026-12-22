@@ -43,10 +43,21 @@
       g.globalAlpha = 0.16; for (let i = 0; i < 700; i++) { g.fillStyle = los() < 0.5 ? '#000' : '#fff'; g.fillRect(los() * 1024, los() * 1024, 1 + los() * 26, 1 + los() * 3); } return c;
     },
     swiatlo: () => wyp('#ffffff')[0],
+    flagaA: () => flaga('#1f4f96', '#173b72', '#e8c86a', 'sokol'), flagaB: () => flaga('#a8421c', '#7c2f12', '#f0d49a', 'wilk'), flagaN: () => flaga('#7a1f28', '#5a141c', '#e0c070', 'lilia'),
   };
+  // chorągiew: płótno z bordiurą, herbem i ząbkowanym dołem
+  function flaga(t, c2, zl, herb) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'); g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 440); g.lineTo(192, 508); g.lineTo(128, 440); g.lineTo(64, 508); g.lineTo(0, 440); g.closePath(); g.clip(); g.fillStyle = t; g.fillRect(0, 0, 256, 512); g.fillStyle = c2; g.fillRect(0, 0, 128, 512);
+    g.strokeStyle = zl; g.lineWidth = 9; g.beginPath(); g.moveTo(13, 13); g.lineTo(243, 13); g.lineTo(243, 434); g.lineTo(192, 486); g.lineTo(128, 420); g.lineTo(64, 486); g.lineTo(13, 434); g.closePath(); g.stroke(); g.lineWidth = 2.5; g.strokeRect(24, 24, 208, 40); g.fillStyle = zl; for (let i = 0; i < 6; i++) { g.save(); g.translate(45 + i * 33, 44); g.rotate(0.785); g.fillRect(-7, -7, 14, 14); g.restore(); }
+    g.save(); g.translate(128, 232); const W = (p) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); g.fill(); };
+    if (herb === 'sokol') { for (const s of [-1, 1]) { W([[s * 8, -34], [s * 44, -86], [s * 96, -98], [s * 84, -72], [s * 92, -44], [s * 74, -34], [s * 80, -6], [s * 58, -4], [s * 58, 22], [s * 36, 16], [s * 14, 34]]); } W([[-17, -48], [0, -84], [17, -48], [20, 26], [34, 92], [12, 80], [0, 100], [-12, 80], [-34, 92], [-20, 26]]); g.fillStyle = t; g.beginPath(); g.arc(-5, -58, 4, 0, 7); g.arc(5, -58, 4, 0, 7); g.fill(); }
+    else if (herb === 'wilk') { W([[-70, -86], [-42, -46], [0, -58], [42, -46], [70, -86], [74, -14], [52, 26], [26, 66], [0, 92], [-26, 66], [-52, 26], [-74, -14]]); g.fillStyle = c2; W([[-46, -8], [-16, 6], [-22, 16], [-44, 6]]); W([[46, -8], [16, 6], [22, 16], [44, 6]]); W([[-15, 52], [15, 52], [0, 72]]); }
+    else { W([[0, -96], [22, -46], [12, 18], [-12, 18], [-22, -46]]); for (const s of [-1, 1]) { W([[s * 14, 14], [s * 30, -34], [s * 66, -48], [s * 78, -12], [s * 56, 0], [s * 56, -18], [s * 44, -18], [s * 30, 14]]); W([[s * 6, 34], [s * 26, 78], [s * 8, 66]]); } g.fillRect(-42, 16, 84, 14); W([[-10, 30], [10, 30], [0, 88]]); }
+    g.restore(); const d = g.getImageData(0, 0, 256, 512), p = d.data; for (let y = 0; y < 512; y++) for (let x = 0; x < 256; x++) { const i = (y * 256 + x) * 4, v = ((x ^ y) & 1 ? 1.05 : 0.93) * (0.94 + n24(x, y) * 0.16) + (los() - 0.5) * 0.05; p[i] *= v; p[i + 1] *= v; p[i + 2] *= v; } g.putImageData(d, 0, 0); return c;
+  }
   GRA.SZYLDY = [['Piekarnia', '#5a2f1c', '#f0d9a8'], ['Apteka', '#1f4d3a', '#e8f0dc'], ['Kawiarnia', '#33261e', '#e6c88c'], ['Księgarnia', '#20344f', '#ecdcb4'], ['Zegarmistrz', '#2a2a2c', '#d8b45c'], ['Kwiaty', '#e6dcc4', '#3f6a3c'], ['Fryzjer', '#7a2430', '#f2e6d4'], ['Antyki', '#4a3a20', '#e8cf90'], ['Bar Mleczny', '#dfe6e6', '#2f5a86'], ['Krawiec', '#2f2838', '#d8c4e0'], ['Optyk', '#16424c', '#d8f0ee'], ['Hotel pod Sową', '#40201c', '#f0c878'], ['Sklep Kolonialny', '#3a4a24', '#ecdfae'], ['Winiarnia', '#4c1626', '#ecc8a8'], ['Szewc', '#58401f', '#f4e2b8'], ['Muzyka i Nuty', '#22283a', '#e8c070']];
   // ile metrów przypada na jeden kafel
-  GRA.SKALA_TEX = { kamien: 3, bruk: 3.4, chodnik: 3, cegla: 2.2, tynk: 4, beton: 3, asfalt: 6, deski: 2, bale: 1.7, dachowka: 2.6, gont: 2.4, trawa: 5, liscie: 1.8, igly: 2, siano: 1.6, kora: 1.6, skala: 3, metal: 2, lakier: 3, guma: 1, tkanina: 1.5, szyba: 3, woda: 5 };
+  GRA.SKALA_TEX = { kontener: 2.6, blacha: 2, stal: 2.4, rdza: 2.4, kamien: 3, bruk: 3.4, chodnik: 3, cegla: 2.2, tynk: 4, beton: 3, asfalt: 6, deski: 2, bale: 1.7, dachowka: 2.6, gont: 2.4, trawa: 5, liscie: 1.8, igly: 2, siano: 1.6, kora: 1.6, skala: 3, metal: 2, lakier: 3, guma: 1, tkanina: 1.5, szyba: 3, woda: 5 };
   const pam = {};
   GRA.tekstura = (n) => {
     if (pam[n]) return pam[n];

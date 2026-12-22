@@ -48,7 +48,7 @@
       for (const m of this.smugi) if (m.visible) { m.userData.t -= dt; m.material.opacity = Math.max(0, m.userData.t / 0.07) * 0.55; if (m.userData.t <= 0) m.visible = false; }
       if (this.kula.visible) { this.kT -= dt; const u = 1 - this.kT / 0.2; this.kula.scale.setScalar(0.5 + u * 3); this.kula.material.opacity = Math.max(0, 0.8 * (1 - u)); if (this.kT <= 0) this.kula.visible = false; }
       const byly = new Set(this.granaty.keys());
-      for (const n of granaty) { let m = this.granaty.get(n.id); if (!m) { m = GRA.bronModel(n.rodzaj); m.scale.setScalar(2); this.sc.add(m); this.granaty.set(n.id, m); } byly.delete(n.id); m.position.set(n.x, n.y, n.z); const v = Math.hypot(n.vx, n.vy, n.vz); m.rotation.x += v * dt * 1.4; m.rotation.z += v * dt; }
+      for (const n of granaty) { let m = this.granaty.get(n.id); if (!m) { m = GRA.bronModel(n.rodzaj, true); m.scale.setScalar(1.35); this.sc.add(m); this.granaty.set(n.id, m); } byly.delete(n.id); m.position.set(n.x, n.y, n.z); const v = Math.hypot(n.vx, n.vy, n.vz); m.rotation.x += v * dt * 1.4; m.rotation.z += v * dt; }
       for (const i of byly) { this.sc.remove(this.granaty.get(i)); this.granaty.delete(i); }
     }
   };

@@ -12,7 +12,8 @@
   GRA.IKONY = IK;
   GRA.rysujMape = (c, mapa, sk) => { // widok z góry, wspólny dla minimapy i kart w menu
     const g = c.getContext('2d'), B = mapa.granice, W = B.x1 - B.x0, H = B.z1 - B.z0; c.width = W * sk; c.height = H * sk; g.fillStyle = mapa.mapaTlo; g.fillRect(0, 0, c.width, c.height);
-    if (mapa.teren) for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const x = B.x0 + i / 2, z = B.z0 + j / 2, y = mapa.teren(x, z); g.fillStyle = y < -0.72 ? '#4f8fa0' : `rgba(${y > 0.4 ? '255,255,210' : '0,0,0'},${Math.min(0.4, Math.abs(y - 0.4) * 0.16)})`; g.fillRect((i * sk) / 2, (j * sk) / 2, sk / 2 + 0.5, sk / 2 + 0.5); }
+    if (mapa.teren) for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const x = B.x0 + i / 2, z = B.z0 + j / 2, y = mapa.teren(x, z); g.fillStyle = mapa.woda && y < mapa.woda.y ? '#4f8fa0' : `rgba(${y > 0.4 ? '255,255,210' : '0,0,0'},${Math.min(0.4, Math.abs(y - 0.4) * 0.16)})`; g.fillRect((i * sk) / 2, (j * sk) / 2, sk / 2 + 0.5, sk / 2 + 0.5); }
+    else for (const k of mapa.ksztalty) if (k.typ === 'podloga' && k.mat === 'woda') { g.fillStyle = '#3f7386'; g.fillRect((k.x0 - B.x0) * sk, (k.z0 - B.z0) * sk, (k.x1 - k.x0) * sk, (k.z1 - k.z0) * sk); }
     for (const b of mapa.bryly.filter((q) => q.mapka !== false && q.y1 > 0.4).sort((p, q) => p.y1 - q.y1)) { if (b.y0 > 5) continue; if (b.y1 - b.y0 < 0.6 && b.y0 > 3.3) continue; const v = Math.min(1, b.y1 / 6); g.fillStyle = b.mapka === 'drzewo' ? '#2f4424' : `rgb(${150 + v * 70},${146 + v * 68},${136 + v * 62})`; if (b.mapka === 'drzewo') { g.beginPath(); g.arc(((b.x0 + b.x1) / 2 - B.x0) * sk, ((b.z0 + b.z1) / 2 - B.z0) * sk, sk * 0.75, 0, 7); g.fill(); } else g.fillRect((b.x0 - B.x0) * sk, (b.z0 - B.z0) * sk, (b.x1 - b.x0) * sk, (b.z1 - b.z0) * sk); }
     return c;
   };

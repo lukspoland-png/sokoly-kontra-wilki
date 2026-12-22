@@ -1,6 +1,6 @@
 // Porównanie poziomów trudności: node testy/trudnosc.js [latwy|normalny|trudny] (bez argumentu: wszystkie po kolei)
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'symulacja', 'boty']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const med = (t) => t.sort((a, b) => a - b)[t.length >> 1];
 const krok = (s, b, extra) => { b.krok(GRA.KROK); if (extra) extra.krok(GRA.KROK); s.krok(); const z = s.zdarzenia; s.zdarzenia = []; b.zdarzenia(z); if (extra) for (const e of z) e.typ === 'runda' ? extra.reset() : extra.slysz(e); return z; };
 const nawig = {}, boty = (s, p) => { const id = s.mapa.id, b = new GRA.Boty(s, p, nawig[id]); nawig[id] = b.naw; return b; }; // siatka liczona raz na mapę
