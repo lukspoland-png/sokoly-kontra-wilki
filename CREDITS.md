@@ -6,7 +6,7 @@ Gra nie zawiera żadnych plików z Counter-Strike'a. Wszystkie obce tekstury i m
 
 - **Tekstury** (`https://polyhaven.com/a/<nazwa>`): castle_brick_01, cobblestone_floor_08, clay_roof_tiles_02, roof_slates_02, roof_slates_03, weathered_brown_planks, wood_trunk_wall, asphalt_02, concrete_pavers, red_brick, painted_plaster_wall, concrete_wall_008, pine_bark, mossy_rock, thatch_roof_angled, leafy_grass, forest_ground_04, container_side, blue_metal_plate, metal_plate_02, box_profile_metal_sheet, rusty_metal_02, fabric_leather_02 (rękawice)
 - **Nieba**: kloofendal_48d_partly_cloudy_puresky (zamek), kloppenheim_06_puresky (miasto), kloofendal_misty_morning_puresky (las), industrial_sunset_02_puresky (port)
-- **Modele**: wine_barrel_01, Barrel_01, street_lamp_01, covered_car, metal_trash_can, old_military_crate, rock_moss_set_02, service_pistol (pistolet), tree_stump_01, tree_stump_02, dead_tree_trunk, dead_tree_trunk_02, concrete_road_barrier, old_tyre, lifebuoy, utility_box_01, wooden_crate_01, plastic_crate_02, cement_bag, metal_jerrycan, steel_frame_shelves_03
+- **Modele**: wine_barrel_01, Barrel_01, street_lamp_01, covered_car, metal_trash_can, old_military_crate, rock_moss_set_02, tree_stump_01, tree_stump_02, dead_tree_trunk, dead_tree_trunk_02, concrete_road_barrier, old_tyre, lifebuoy, utility_box_01, wooden_crate_01, plastic_crate_02, cement_bag, metal_jerrycan, steel_frame_shelves_03
 
 ## MakeHuman (https://github.com/makehumancommunity/makehuman, CC0)
 
@@ -25,7 +25,7 @@ Ruchy postaci: postój, chód, bieg, kucanie, skok i upadki, przeniesione na wł
 
 ## Własne, z kodu
 
-Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
+Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, autobus z wnętrzem, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
 
 ## Biblioteka
 

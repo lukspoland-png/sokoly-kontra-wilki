@@ -82,7 +82,7 @@
     for (let i = 0; i < 16; i++) { const x = los.zakres(-44, 44), z = los.zakres(-33, 33); if (trawa(x, z) && wolne(x, z, 0.8)) { m.k('model', { n: i % 2 ? 'm_pniak2' : 'm_pniak', x, y: teren(x, z) - 0.08, z, h: los.zakres(0.4, 0.55), ry: los() * 6 }); m.c(x, teren(x, z) - 0.3, z, 0.7, 0.7, 0.7, 'kora', { widok: false, mapka: false }); } }
     for (let i = 0; i < 80; i++) { const x = los.zakres(-46, 46), z = los.zakres(-34, 34), a = los() * 6.3, L = los.zakres(0.5, 1.6), X = x + Math.cos(a) * L, Z = z + Math.sin(a) * L; if (teren(x, z) > -0.5 && !wBud(x, z) && !wBud(X, Z)) m.k('pret', { a: [x, teren(x, z) + 0.03, z], b: [X, teren(X, Z) + 0.05, Z], r: 0.025 + los() * 0.03, r2: 0.012, seg: 5, mat: 'kora' }); }
     return {
-      dno: -6, czasRundy: 170, woda: { y: LUSTRO }, bryly: m.bryly, ksztalty: m.ksztalty, punkty: m.punkty, teren, trawa,
+      dno: -6, czasRundy: 170, woda: { y: LUSTRO }, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty, teren, trawa,
       granice: { x0: -48, x1: 48, z0: -36, z1: 36, maxY: 7 },
       starty: { A: [[-44, -3.6], [-44.5, 0], [-44, 3.6]], B: [[44, 3.6], [44.5, 0], [44, -3.6]] },
       niebo: { mgla: 0xc4d0b8, mglaOd: 26, mglaDo: 115 },

@@ -5,7 +5,7 @@
   const GRA = G.GRA;
 
   class Budowa {
-    constructor(dno) { this.bryly = []; this.ksztalty = []; this.punkty = []; this.dno = dno || 0; this.T = null; }
+    constructor(dno) { this.bryly = []; this.ksztalty = []; this.punkty = []; this.szyby = []; this.dno = dno || 0; this.T = null; }
     oba(tryb, f) { this.T = null; f(1); this.T = tryb; f(-1); this.T = null; return this; }
     // Prostopadłościan od (x0,y0,z0) do (x1,y1,z1)
     b(x0, y0, z0, x1, y1, z1, mat, o) {
@@ -24,7 +24,7 @@
         if (q.x !== undefined) q.x = -q.x; zam('x0', 'x1'); if (q.nx !== undefined) q.nx = -q.nx;
         if (ob) { if (q.z !== undefined) q.z = -q.z; zam('z0', 'z1'); if (q.nz !== undefined) q.nz = -q.nz; }
         if (q.zn !== undefined && (ob || q.os === 'z')) q.zn = -q.zn;
-        if (typ === 'model' || typ === 'pien') q.ry = ob ? (q.ry || 0) + Math.PI : -(q.ry || 0);
+        if (typ === 'model' || typ === 'pien' || typ === 'rek') q.ry = ob ? (q.ry || 0) + Math.PI : -(q.ry || 0);
         for (const n of ['a', 'b']) if (Array.isArray(q[n])) q[n] = [-q[n][0], q[n][1], ob ? -q[n][2] : q[n][2]];
         if (q.p) { q.p = q.p.map(([x, z]) => [-x, ob ? -z : z]); if (!ob) q.p.reverse(); }
       }
@@ -76,6 +76,20 @@
     beczka(x, y, z, kolor) { this.c(x, y, z, 0.7, 1.05, 0.7, 'metal', { widok: false }); return this.k('model', { n: kolor ? 'm_beczka2' : 'm_beczka', x, y, z, h: 1.05, ry: x * 7 + z, kolor }); }
     // Model z dopasowanym prostopadłościanem kolizji
     rzecz(n, x, y, z, w, h, d, o) { o = o || {}; this.c(x, y, z, w, h, d, 'metal', { widok: false, mapka: o.mapka, kule: o.kule }); return this.k('model', { n, x, y, z, w: o.luz ? undefined : w, h, d: o.luz ? undefined : d, ry: 0, kolor: o.kolor }); }
+    // szyba w oknie: przepuszcza wzrok i kule (pęka), zatrzymuje ruch, dopóki jest cała
+    szyba(x0, y0, z0, x1, y1, z1, o) { if (this.T) { x0 = -x0; x1 = -x1; if (this.T === 'obrot') { z0 = -z0; z1 = -z1; } } this.szyby.push(Object.assign({ x0: Math.min(x0, x1), y0, z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1, z1: Math.max(z0, z1) }, o)); return this; }
+    // autobus z otwartymi drzwiami i wnętrzem: przód w +z, drzwi od strony -x (wymiary: js/rekwizyty.js, REK.autobus)
+    autobus(x, z, kolor, nr) {
+      const X = 1.35, xi = 1.26, L = 5, F = 0.35, P = 1.6, W = 2.45, N = { widok: false }, NM = { widok: false, mapka: false }, q = (a, y0, b, c, y1, d, m, o) => this.b(x + a, y0, z + b, x + c, y1, z + d, m || 'lakier', o || N), DP = [[-1.15, 0.15], [2.85, 4.15]], pr = [[-4.6, -3.55], [-3.45, -2.4], [-2.3, -1.3], [0.3, 1.45], [1.55, 2.7]], le = [[-4.6, -3.45], [-3.35, -2.2], [-2.1, -0.95], [-0.85, 0.3], [0.4, 1.55], [1.65, 2.8], [2.95, 4.6]];
+      q(-X, 0, -L, X, F, L, 'guma'); q(xi, F, -L, X, P, L); q(-X, F, -L, -xi, P, -1.15); q(-X, F, 0.15, -xi, P, 2.85); q(-X, F, 4.15, -xi, P, L); q(-xi, F, L - 0.09, xi, 1.35, L); q(-xi, F, -L, xi, 1.7, -L + 0.09);
+      for (const [s, t] of [[-1, [...pr, ...DP].sort((a, b) => a[0] - b[0])], [1, le]]) { let p = -L; for (const [a, b] of [...t, [L, L]]) { if (a - p > 0.01) q(s * X, P, p, s * xi, W, a); p = b; } }
+      for (const s of [-1, 1]) { q(s * 1.02, 1.35, L - 0.09, s * xi, 2.5, L); q(s * 0.95, 1.7, -L, s * xi, 2.4, -L + 0.09); } q(-X, W, -L, X, 2.95, L, 'lakier', N);
+      for (const [a, b] of pr) this.szyba(x - 1.31, P + 0.02, z + a + 0.02, x - 1.3, W - 0.02, z + b - 0.02); for (const [a, b] of le) this.szyba(x + 1.3, P + 0.02, z + a + 0.02, x + 1.31, W - 0.02, z + b - 0.02); this.szyba(x - 1.0, 1.37, z + 4.955, x + 1.0, 2.48, z + 4.965).szyba(x - 0.93, 1.72, z - 4.965, x + 0.93, 2.38, z - 4.955);
+      q(0.68, F, -4.05, xi, 0.85, 2.4, 'tkanina', NM); q(-xi, F, 1.0, -0.68, 0.85, 2.35, 'tkanina', NM); q(-xi, F, -4.05, -0.68, 0.85, -1.8, 'tkanina', NM); q(-xi, F, -4.91, xi, 0.85, -4.3, 'tkanina', NM);
+      for (const [s, t] of [[1, [2.15, 1.3, 0.45, -0.4, -1.25, -2.1, -2.95, -3.8]], [-1, [2.1, 1.25, -2.05, -2.9, -3.75]]]) for (const k of t) q(s * 0.7, 0.85, k - 0.3, s * 1.16, 1.36, k - 0.2, 'tkanina', NM);
+      q(0.38, F, 2.78, xi, 1.45, 2.84, 'lakier', NM); q(0.36, F, 2.78, 0.4, 1.45, 3.4, 'lakier', NM); q(0.6, F, 3.1, 1.06, 0.85, 3.6, 'tkanina', NM); q(0.2, F, 4.42, xi, 1.21, 4.91, 'lakier', NM); q(-xi, F, 4.62, 0.2, 1.05, 4.91, 'lakier', NM);
+      return this.k('rek', { n: 'autobus', x, y: 0, z, ry: 0, kolor, nr });
+    }
     pochodnia(x, y, z, nx, nz) { return this.k('pochodnia', { x, y, z, nx, nz }); }
     lampa(x, y, z, r, kolor) { return this.k('lampa', { x, y, z, r: r || 1, kolor: kolor || 0xffc070 }); }
     plot(x0, z0, x1, z1, y0) { return this.b(x0, y0 === undefined ? this.dno : y0, z0, x1, 40, z1, 'kamien', { widok: false, mapka: false, kule: false, wzrok: false }); }

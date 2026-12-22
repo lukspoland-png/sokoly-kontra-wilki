@@ -42,6 +42,8 @@
       L.forEach((t, i) => { const x = (i % 2) * 512, y = (i >> 1) * h; g.fillStyle = t[1]; g.fillRect(x, y, 512, h); g.strokeStyle = t[2]; g.lineWidth = 5; g.strokeRect(x + 12, y + 12, 488, h - 24); g.fillStyle = t[2]; g.font = `${i % 3 ? 'bold' : 'italic bold'} 62px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t[0], x + 256, y + h / 2 + 2, 440); });
       g.globalAlpha = 0.16; for (let i = 0; i < 700; i++) { g.fillStyle = los() < 0.5 ? '#000' : '#fff'; g.fillRect(los() * 1024, los() * 1024, 1 + los() * 26, 1 + los() * 3); } return c;
     },
+    // napisy, tablice i ikony na jednym obrazie
+    grafika: () => { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#888'; g.fillRect(0, 0, 1024, 1024); for (const n in RYS) { const [x, y, w, h, f] = RYS[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(g, w, h); g.restore(); } return c; },
     // krata pomostowa: ażurowa blacha schodów
     krata: () => { const c = pl(), g = c.getContext('2d'); g.clearRect(0, 0, N, N); for (let i = 0; i < 16; i++) { const y = i * 16; g.fillStyle = '#8a8d90'; g.fillRect(0, y + 2, N, 7); g.fillStyle = '#c4c7c9'; g.fillRect(0, y + 2, N, 2); g.fillStyle = '#4c4f53'; g.fillRect(0, y + 8, N, 2); } for (let i = 0; i < 6; i++) { const x = i * 42.67; g.fillStyle = '#9da0a3'; g.fillRect(x + 4, 0, 8, N); g.fillStyle = '#5a5d61'; g.fillRect(x + 11, 0, 2, N); } return c; },
     // źdźbła słomy na brzegach stogu
@@ -49,6 +51,16 @@
     swiatlo: () => wyp('#ffffff')[0],
     flagaA: () => flaga('#1f4f96', '#173b72', '#e8c86a', 'sokol'), flagaB: () => flaga('#a8421c', '#7c2f12', '#f0d49a', 'wilk'), flagaN: () => flaga('#7a1f28', '#5a141c', '#e0c070', 'lilia'),
   };
+  // rysunki na wspólnym obrazie: [x, y, szer, wys, funkcja]
+  const led = (t) => (g, w, h) => { g.fillStyle = '#0a0b0c'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffb428'; g.font = `bold ${h * 0.74}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, h * 0.54, w * 0.95); g.fillStyle = 'rgba(10,11,12,.55)'; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, h); for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); };
+  const rej = (t) => (g, w, h) => { g.fillStyle = '#e8e8e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c4aa0'; g.fillRect(0, 0, w * 0.1, h); g.strokeStyle = '#222'; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2); g.fillStyle = '#15171a'; g.font = `bold ${h * 0.72}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w * 0.55, h * 0.55, w * 0.84); };
+  const RYS = {
+    linia: [0, 0, 512, 64, led('7  RYNEK - DWORZEC')], linia7: [512, 0, 134, 64, led('7')], tablica1: [650, 0, 180, 40, rej('SKW 0715')], tablica2: [834, 0, 180, 40, rej('SKW 0742')],
+    bilet: [650, 44, 64, 98, (g, w, h) => { g.fillStyle = '#26282c'; g.fillRect(0, 0, w, h); g.fillStyle = '#58c070'; g.fillRect(8, 10, w - 16, 26); g.fillStyle = '#ddd'; g.fillRect(12, 60, w - 24, 6); }],
+    zegary: [718, 44, 220, 98, (g, w, h) => { g.fillStyle = '#15171a'; g.fillRect(0, 0, w, h); for (const [x, r] of [[50, 36], [128, 36], [188, 22]]) { g.strokeStyle = '#d8dcd8'; g.lineWidth = 3; g.beginPath(); g.arc(x, 50, r, 0, 7); g.stroke(); g.strokeStyle = '#e04028'; g.beginPath(); g.moveTo(x, 50); g.lineTo(x - r * 0.6, 50 + r * 0.4); g.stroke(); for (let i = 0; i < 9; i++) { const a = 2.4 + i * 0.56; g.fillStyle = '#d8dcd8'; g.fillRect(x + Math.cos(a) * r * 0.8 - 1, 50 + Math.sin(a) * r * 0.8 - 1, 3, 3); } } }],
+  };
+  GRA.grafika = (n) => { const r = RYS[n]; return [(r[0] + 1) / 1024, 1 - (r[1] + r[3] - 1) / 1024, (r[0] + r[2] - 1) / 1024, 1 - (r[1] + 1) / 1024]; };
+  GRA.RYSUNKI = RYS;
   // chorągiew: płótno z bordiurą, herbem i ząbkowanym dołem
   function flaga(t, c2, zl, herb) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'); g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 440); g.lineTo(192, 508); g.lineTo(128, 440); g.lineTo(64, 508); g.lineTo(0, 440); g.closePath(); g.clip(); g.fillStyle = t; g.fillRect(0, 0, 256, 512); g.fillStyle = c2; g.fillRect(0, 0, 128, 512);

@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const GRA = G.GRA, Z = GRA.zasoby;
-  GRA.ZASOBY_POSTACI = ['m_zolnierzA', 'm_zolnierzB', 'szkielet', 'm_m4', 'm_pistolet', 'm_dlonie', 'skora'];
+  GRA.ZASOBY_POSTACI = ['m_zolnierzA', 'm_zolnierzB', 'szkielet', 'm_m4', 'm_dlonie', 'skora'];
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z), kw = () => new THREE.Quaternion();
   const STROJ = { A: { plamy: ['#707d8b', '#4e5967', '#99a4ad', '#2b333d'] }, B: { plamy: ['#998263', '#705940', '#b39e7d', '#403021'] } };
 
@@ -32,12 +32,14 @@
       s.fragmentShader = 'uniform sampler2D fakt; varying vec3 vPb; varying vec3 vNb; vec3 fK; vec2 fU;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n { vec3 a = abs(vNb); fU = (a.x > a.y && a.x > a.z ? vPb.zy : a.y > a.z ? vPb.zx : vPb.xy) * ${skala.toFixed(1)}; fK = texture2D(fakt, fU).rgb; float dr = texture2D(fakt, fU * 3.7).r; diffuseColor.rgb *= ${jasno.toFixed(2)} * (0.45 + 0.75 * fK.r + 0.45 * (dr - 0.35)); diffuseColor.rgb += vec3(0.20, 0.205, 0.215) * smoothstep(0.35, 0.9, fK.b); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * (0.62 + 0.75 * fK.g) - 0.30 * smoothstep(0.35, 0.9, fK.b), 0.16, 1.0);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float e = 0.004, h0 = texture2D(fakt, fU * 3.7).r; vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition); float hx = dFdx(h0), hy = dFdy(h0); vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.00022); }'); };
     m.customProgramCacheKey = () => 'fakt' + skala + jasno; return m;
   }
+  // WLASNE: rodzaj materiału własnych części -> [szorstkość, metaliczność, skala faktury, jasność]
+  const WLASNE = { stal: [0.40, 0.72, 8, 0.72], polimer: [0.66, 0.12, 9, 0.6], szklo: [0.14, 0.25, 5, 1.05], optyka: [0.5, 0.45, 6, 0.9], granat: [0.42, 0.5, 8, 0.9] };
   function materialBroni(n, tani) {
-    const id = n + (tani ? 't' : ''); if (matB[id]) return matB[id]; const plik = n === 'karabin' ? 'm_m4' : n === 'pistolet' ? 'm_pistolet' : null, t = (k) => Z.tex(plik, k); let m;
-    if (tani) m = plik ? new THREE.MeshLambertMaterial({ map: t('diff'), color: new THREE.Color(1.5, 1.5, 1.55) }) : new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(1.3, 1.3, 1.3) });
-    else if (plik) m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), metalness: 0.85, roughness: n === 'karabin' ? 0.9 : 1, color: n === 'karabin' ? new THREE.Color(1.15, 1.17, 1.22) : new THREE.Color(0.5, 0.5, 0.52) });
-    else m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: n === 'optyka' ? 0.5 : 0.42, metalness: n === 'optyka' ? 0.45 : 0.5 });
-    if (!tani) zFaktura(m, n === 'karabin' || n === 'optyka' ? 6 : 8, n === 'pistolet' ? 0.95 : n === 'karabin' ? 0.62 : 0.9); return (matB[id] = m);
+    const id = n + (tani ? 't' : ''); if (matB[id]) return matB[id]; const plik = n === 'karabin' ? 'm_m4' : null, t = (k) => Z.tex(plik, k), w = WLASNE[n]; let m;
+    if (tani) m = plik ? new THREE.MeshLambertMaterial({ map: t('diff'), color: new THREE.Color(1.5, 1.5, 1.55) }) : new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(1.3, 1.3, 1.3), side: n === 'szklo' ? THREE.DoubleSide : THREE.FrontSide });
+    else if (plik) m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), metalness: 0.85, roughness: 0.9, color: new THREE.Color(1.15, 1.17, 1.22) });
+    else m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] });
+    if (!tani) zFaktura(m, plik ? 6 : w[2], plik ? 0.62 : w[3]); return (matB[id] = m);
   }
   // pomocnik do własnych, toczonych części: profil [[promień, wysokość, kolor?]...]
   const toczone = (s, prof, m, kol, seg) => { let c = kol; for (let i = 0; i < prof.length - 1; i++) { if (prof[i][2] !== undefined) c = prof[i][2]; const g = new THREE.LatheGeometry([new THREE.Vector2(prof[i][0], prof[i][1]), new THREE.Vector2(prof[i + 1][0], prof[i + 1][1])], seg || 28); s.dodaj(g, m, c); } };
@@ -73,14 +75,14 @@
   }
   // części broni: [nazwa, geometria, materiał]
   function czesciBroni(n, tani) {
-    const id = n + (tani ? 't' : ''); if (pamB[id]) return pamB[id]; const w = [], m = materialBroni(n, tani), D = (k, g, mat) => { g.userData.stale = true; w.push([k, g, mat || m]); };
+    const id = n + (tani ? 't' : ''); if (pamB[id]) return pamB[id]; const w = [], m = n === 'karabin' ? materialBroni(n, tani) : null, D = (k, g, mat) => { g.userData.stale = true; w.push([k, g, mat || m]); };
     if (n === 'karabin') { D('korpus', Z.geo('m_m4', 'korpus')); D('magazynek', Z.geo('m_m4', 'magazynek')); D('kolimator', pamB.kol || (pamB.kol = kolimator()), materialBroni('optyka', tani)); }
-    else if (n === 'pistolet') for (const k of ['korpus', 'zamek', 'magazynek']) { const g = pamB['p' + k] || (pamB['p' + k] = Z.geo('m_pistolet', k).clone()); if (!g.userData.gotowe) { if (k === 'magazynek') g.translate(0.094, -0.15, 0); g.rotateY(Math.PI / 2); g.userData.gotowe = true; } D(k, g); }
-    else D('a', pamB['g' + n] || (pamB['g' + n] = granat(n)));
+    else if (n === 'odlamkowy' || n === 'blysk') D('a', pamB['g' + n] || (pamB['g' + n] = granat(n)), materialBroni('granat', tani));
+    else { const q = GRA.modelWlasny(n); for (const k in q) D(k, q[k][0], materialBroni(q[k][1], tani)); if (n === 'pm') D('kolimator', pamB.kol || (pamB.kol = kolimator()), materialBroni('optyka', tani)); }
     return (pamB[id] = w);
   }
   GRA.bronModel = (n, tani) => { const g = new THREE.Group(); for (const [k, geo, m] of czesciBroni(n, tani)) { const s = new THREE.Mesh(geo, m); s.name = k; g.add(s); } return g; };
-  const UCHWYT = { karabin: { wylot: v3(0, 0.022, -0.55) }, pistolet: { wylot: v3(0, 0.062, -0.19) }, odlamkowy: { wylot: v3() }, blysk: { wylot: v3() } };
+  const UCHWYT = { karabin: { wylot: v3(0, 0.022, -0.55) }, pistolet: { wylot: v3(0, 0.063, -0.165) }, odlamkowy: { wylot: v3() }, blysk: { wylot: v3() } };
 
   // ---------------------------------------------------------------- widok z oczu gracza (osobna scena rysowana na wierzchu)
   function gwiazda() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 64); const r = g.createRadialGradient(0, 0, 0, 0, 0, 60); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(0.18, 'rgba(255,220,130,.95)'); r.addColorStop(0.5, 'rgba(255,140,40,.4)'); r.addColorStop(1, 'rgba(255,90,10,0)'); g.fillStyle = r; const l = GRA.losowy(6); g.beginPath(); for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283, q = i % 2 ? 14 + l() * 10 : 30 + l() * 32; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }

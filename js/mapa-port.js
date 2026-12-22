@@ -95,14 +95,14 @@
     kont(0, 0.4, 'x', 0, 0); kont(0, 0.4, 'x', 2.6, 2);
     m.k('dach', { x0: -18.8, x1: 18.8, z0: 15.9, z1: 32, y: 7, h: 2.6, mat: 'blacha', kolor: 0x8a9aa4 }).b(-18, 6.95, 16.5, 18, 7, 31.4, 'blacha', { widok: false, mapka: false }).skrzynia(0, 0, 19.6, 1.5).skrzynia(0, 0, 24.4, 1.4);
     // kontener wiszący na suwnicy
-    kontTloX(0, 7.6, -11, 3); for (const x of [-2.6, 2.6]) for (const z of [-12, -10]) m.k('pret', { a: [x, 10.2, z], b: [x * 0.3, 11.9, z * 0.99 - 0.1], r: 0.025, mat: 'metal', kolor: 0x2a2a2a }); m.c(0, 11.6, -11, 3.4, 0.9, 2.4, 'stal', { kolizja: false, kolor: 0x4a4e52 }).c(2.6, 9.8, -7, 1.6, 1.7, 1.6, 'szyba', { kolizja: false, kolor: 0x8aa4b4 });
+    kontTloX(0, 7.6, -11, 3); for (const x of [-2.6, 2.6]) for (const z of [-12, -10]) m.k('pret', { a: [x, 10.2, z], b: [x * 0.3, 11.9, z * 0.99 - 0.1], r: 0.025, mat: 'metal', kolor: 0x2a2a2a }); m.c(0, 11.6, -11, 3.4, 0.9, 2.4, 'stal', { kolizja: false, kolor: 0x4a4e52 }).k('rek', { n: 'kabina', x: 0, y: 13, z: -6, ry: 0 });
     function kontTloX(x, y, z, k) { m.c(x, y, z, 6, 2.6, 2.4, 'kontener', { kolizja: false, kolor: KOL[k] }); }
     m.plot(-52, -34, 52, -32).plot(-52, 31.4, 52, 34); m.b(-50, 0, 31.4, -18, 3, 31.9, 'beton', { kolor: 0xb8b4ac }).b(18, 0, 31.4, 50, 3, 31.9, 'beton', { kolor: 0xb8b4ac });
     // boje na granicy i zarysy portu w oddali
     for (let x = -48; x <= 48; x += 12) m.k('walec', { x, y: LUSTRO - 0.2, z: -32, r0: 0.4, r1: 0.25, h: 0.9, seg: 10, mat: 'lakier', kolor: 0xd84a28 }); for (const [x, z, h] of [[-90, -70, 26], [-64, -110, 30], [84, -84, 28], [40, -130, 24]]) { const C = { kolizja: false, kolor: 0x5a6474 }; for (const a of [-3, 3]) for (const b of [-3, 3]) m.c(x + a, -1, z + b, 0.8, h - 4, 0.8, 'stal', C); for (const q of [0.3, 0.62, 0.94]) m.c(x, (h - 4) * q, z, 6.6, 0.7, 6.6, 'stal', C); m.c(x + 8, h - 4, z, 34, 1.3, 1.6, 'stal', C).c(x, h - 4, z, 1.2, 8, 1.2, 'stal', C).k('pret', { a: [x, h + 4, z], b: [x + 23, h - 3, z], r: 0.2, mat: 'stal', kolor: 0x5a6474 }).k('pret', { a: [x, h + 4, z], b: [x - 8, h - 3, z], r: 0.2, mat: 'stal', kolor: 0x5a6474 }).lampa(x, h + 4, z, 4, 0xff5040).c(x, -2, z, 26, 2.6, 12, 'beton', { kolizja: false, kolor: 0x6a6a70 }); } for (let i = 0; i < 12; i++) { const x = -150 + i * 27; m.c(x, -1, 74 + (i % 3) * 14, 22, 9 + ((i * 7) % 11), 14, 'beton', { kolizja: false, kolor: 0x9a94a0 }); }
     m.pkt(0, 0, 22).pkt(0, 0, -9).pkt(0, 0, 3).pkt(0, 0, 12.2).pkt(0, -1.4, -22);
     return {
-      dno: D, czasRundy: 180, woda: { y: LUSTRO }, bryly: m.bryly, ksztalty: m.ksztalty, punkty: m.punkty,
+      dno: D, czasRundy: 180, woda: { y: LUSTRO }, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty,
       granice: { x0: -50, x1: 50, z0: -32, z1: 32, maxY: 7 },
       starty: { A: [[-45, -3.4], [-45.5, 0.4], [-45, 4]], B: [[45, 4], [45.5, 0.4], [45, -3.4]] },
       niebo: { mgla: 0xb09a98, mglaOd: 50, mglaDo: 300 },

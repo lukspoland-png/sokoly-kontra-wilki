@@ -97,7 +97,7 @@
     const l = GRA.losowy(9); for (let i = 0; i < 130; i++) { const a = l() * 6.283, r = 62 + l() * 60; m.k('drzewo', { x: Math.cos(a) * r, y: -0.1, z: Math.sin(a) * r * 0.85, h: l.zakres(8, 13), r: 0.28, lisc: l() < 0.6, gra: false }); }
     m.pkt(0, 0, 14.3 + 3).pkt(0, W, 24).pkt(0, 2 * W, 22).pkt(0, W, -5).pkt(0, W, 31.6).pkt(0, W, -28).pkt(0, 0, -12).pkt(0, D, 5.5).pkt(0, 0, 21.5);
     return {
-      dno: D, czasRundy: 170, bryly: m.bryly, ksztalty: m.ksztalty, punkty: m.punkty,
+      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty,
       kepki: [[-45, -26, -45, 12, 1, 0], [45, -26, 45, 12, -1, 0], [-26.7, -29, -26.7, 29, 1, 0], [26.7, -29, 26.7, 29, -1, 0], [-29.3, -29, -29.3, 29, -1, 0], [29.3, -29, 29.3, 29, 1, 0], [-34, -30, -13, -30, 0, 1], [13, -30, 34, -30, 0, 1], [-44, 30, -24, 30, 0, -1], [24, 30, 44, 30, 0, -1]],
       granice: { x0: -48, x1: 48, z0: -33, z1: 33, maxY: 9.5 },
       starty: { A: [[-43, -3.4], [-43.5, 0], [-43, 2.6]], B: [[43, 2.6], [43.5, 0], [43, -3.4]] },

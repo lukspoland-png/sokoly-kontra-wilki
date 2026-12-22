@@ -20,7 +20,7 @@
       q(w + 0.13, d, y - 0.13, y + h + 0.13, 'beton', 0xf4efe6); q(w, d * 1.5, y, y + h, 'okno'); q(w + 0.2, d * 3.4, y - 0.2, y - 0.1, 'beton', 0xe4ded2);
       if (okien_) for (const e of [-1, 1]) q(0.21, d * 1.2, y, y + h, 'okiennica', okien_, p + e * (w + 0.36));
     };
-    const drzwi = (os, zn, p, c) => { const o = { kolizja: false, uv: 'cale' }, d = 0.1 * zn; if (os === 'x') m.b(p - 0.9, 0, c, p + 0.9, 2.55, c + d * 0.6, 'beton', { kolizja: false, kolor: 0xf0eae0 }).b(p - 0.75, 0, c, p + 0.75, 2.4, c + d, 'drzwi', o); else m.b(c, 0, p - 0.9, c + d * 0.6, 2.55, p + 0.9, 'beton', { kolizja: false, kolor: 0xf0eae0 }).b(c, 0, p - 0.75, c + d, 2.4, p + 0.75, 'drzwi', o); };
+    const drzwi = (os, zn, p, c) => { const o = { kolizja: false, uv: 'cale' }, d = 0.14 * zn; if (os === 'x') m.b(p - 0.9, 0, c, p + 0.9, 2.55, c + d * 0.82, 'beton', { kolizja: false, kolor: 0xf0eae0 }).b(p - 0.75, 0, c, p + 0.75, 2.4, c + d, 'drzwi', o); else m.b(c, 0, p - 0.9, c + d * 0.82, 2.55, p + 0.9, 'beton', { kolizja: false, kolor: 0xf0eae0 }).b(c, 0, p - 0.75, c + d, 2.4, p + 0.75, 'drzwi', o); };
     const okna = (os, zn, a0, a1, c, y0, y1, zDrzwiami) => { const n = Math.max(1, Math.floor((a1 - a0) / 2.6)), k = (a1 - a0) / n, ok = okien[(Math.abs(a0) * 10 | 0) % 3]; for (let i = 0; i < n; i++) for (let y = y0; y + 1.7 < y1; y += 3.1) { const p = a0 + (i + 0.5) * k; if (zDrzwiami && y === y0 && i === (n >> 1)) { drzwi(os, zn, p, c); szyld(os, zn, p, c); } else okno(os, zn, p, c, y, 0.6, 1.7, y > y0 && ok); } };
     // obramowania prawdziwych otworów (okna, drzwi) na zewnątrz ściany
     const rama = (os, c, zn, dol, gora) => { const o = { kolizja: false, kolor: 0xf4efe6 }, q = (a, b, y0, y1) => (os === 'x' ? m.b(a, y0, c, b, y1, c + 0.07 * zn, 'beton', o) : m.b(c, y0, a, c + 0.07 * zn, y1, b, 'beton', o)); [[dol, 0], [gora, 3.25]].forEach(([L, y]) => { for (const [a, b, y0, y1] of L) { q(a - 0.16, a, y + y0 - (y0 ? 0.14 : 0), y + y1 + 0.16); q(b, b + 0.16, y + y0 - (y0 ? 0.14 : 0), y + y1 + 0.16); q(a, b, y + y1, y + y1 + 0.16); if (y0) q(a, b, y + y0 - 0.14, y + y0); } }); };
@@ -112,11 +112,7 @@
       m.skrzynia(36.3, 0, -20.6, 1.1).beczka(38.4, 0, -24, 0x3a7a5a).lampa(37.3, 2.9, -22, 1, 0xffd090);
 
       // ===== ulice: autobus, auta, bariery, kiosk, drobiazgi
-      const bk = w1 > 0 ? 0x3a78c8 : 0xd87838, bx = -35;
-      m.c(bx, 0.45, 0, 2.5, 1.05, 9, 'lakier', { kolor: bk }).c(bx, 1.5, 0, 2.44, 0.95, 8.9, 'szyba', { kolor: 0x7c94a4 }).c(bx, 2.45, 0, 2.5, 0.45, 9, 'lakier', { kolor: 0xf0ece0 }).c(bx, 0, 0, 2.2, 0.45, 8.6, 'metal', { kolor: 0x222222 });
-      for (const z of [-3, 3]) for (const x of [-1.16, 1.16]) m.k('kolo', { x: bx + x, y: 0.48, z, r: 0.48, g: 0.24, os: 'x', mat: 'guma', kolor: 0x222222 });
-      for (const e of [-1, 1]) { for (const x of [-0.85, 0.85]) m.c(bx + x, 0.75, 4.52 * e, 0.4, 0.22, 0.06, 'swiatlo', { kolizja: false, kolor: e > 0 ? 0xd8d4b8 : 0xa03024 }); m.c(bx, 0.42, 4.53 * e, 2.5, 0.2, 0.14, 'metal', { kolizja: false, kolor: 0x303236 }); }
-      for (const x of [-1.255, 1.255]) m.c(bx + x, 1.12, 0, 0.02, 0.12, 9, 'lakier', { kolizja: false, kolor: 0xf0ece0 }); for (const z of [-2.9, -1, 1, 2.9]) for (const x of [-1.24, 1.24]) m.c(bx + x, 1.5, z, 0.06, 0.95, 0.12, 'lakier', { kolor: bk, kolizja: false });
+      m.autobus(-35.5, 0, w1 > 0 ? 0x2f6cb8 : 0xc8662c, w1 > 0 ? 1 : 2).pkt(-35.5, 0.35, -0.5).pkt(-35.5, 0.35, 2.5);
       auto(-19, -26.4, 'x', 0xd8b0a0); auto(14, -28.6, 'x', 0xb8d0b0); auto(-26.8, 5.4, 'z', 0xffffff); auto(-31.5, 20, 'z', 0xa8bce0); auto(29, -7.6, 'x', 0xd0d4c0); auto(-3, -29.6, 'x', 0x9aa8c0);
       for (const [x, z, r] of [[-8.4, -5.2, 0], [9.4, -5.4, 1.57], [-25.8, -4.6, 0.2]]) m.c(x, 0, z, r ? 0.7 : 1.9, 0.95, r > 1 ? 1.9 : 0.7, 'beton', { widok: false }).k('model', { n: 'm_bariera', x, y: 0, z, h: 0.95, ry: r > 1 ? 1.57 : 0 });
       m.rzecz('m_bariera', -29.6, 0, -2.4, 0.75, 0.95, 1.9, {}); m.c(-7.4, 0, -25.2, 1.3, 1.35, 2.2, 'metal', { kolor: 0x3f7a50 }).c(-7.4, 1.35, -25.2, 1.4, 0.1, 2.3, 'metal', { kolor: 0x2c5a3a });
@@ -124,11 +120,11 @@
       m.c(-13, 0, -4.9, 2.2, 2.5, 2, 'deski', { kolor: 0x9cc0a4 }).k('stozek4', { x: -13, y: 2.5, z: -4.9, w: 3, h: 1, d: 2.8, mat: 'gont', kolor: 0x9fc4ac }).b(-13.9, 1, -3.9, -12.1, 1.9, -3.84, 'szyba', NIE);
       latarnia(-7.4, 7.2); latarnia(7.6, 7.2); latarnia(-27.2, -7.6); latarnia(-27.4, 10.4); latarnia(-42.6, -11.4);
       for (const x of [-24.2, -9.8]) m.c(x, 0.05, -6.6, 1.3, 0.5, 0.6, 'deski', { kolor: 0x7a5a3c }).k('krzak', { x, y: 0.45, z: -6.6, r: 0.5 });
-      m.pkt(-17, 0, -13).pkt(-19, 3.25, -14).pkt(-17, 3.25, -8.2).pkt(15.2, 0, -14).pkt(16, 3.25, -17.6).pkt(16, 6.5, -14).pkt(21, 6.5, -20).pkt(0.5, 2.5, -14).pkt(-38, 0, -17).pkt(-34, 0, -29).pkt(-44.6, 0, -29.6).pkt(37.4, 0, -18).pkt(37.4, 0, -31).pkt(0, 0, -26).pkt(-30, 0, 0).pkt(27.4, 0, -20).pkt(-27, 0, -16).pkt(-10, D, 0).pkt(-3, 0, -6.2);
+      m.pkt(-17, 0, -13).pkt(-19, 3.25, -14).pkt(-17, 3.25, -8.2).pkt(15.2, 0, -14).pkt(16, 3.25, -17.6).pkt(16, 6.5, -14).pkt(21, 6.5, -20).pkt(0.5, 2.5, -14).pkt(-38, 0, -17).pkt(-34, 0, -29).pkt(-44.6, 0, -29.6).pkt(37.4, 0, -18).pkt(37.4, 0, -31).pkt(0, 0, -26).pkt(-31, 0, 0).pkt(27.4, 0, -20).pkt(-27, 0, -16).pkt(-10, D, 0).pkt(-3, 0, -6.2);
     });
     m.pkt(0, D, 0);
     return {
-      dno: D, czasRundy: 170, bryly: m.bryly, ksztalty: m.ksztalty, punkty: m.punkty,
+      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty,
       granice: { x0: -48, x1: 48, z0: -34, z1: 34, maxY: 7 },
       starty: { A: [[-44, -3.5], [-44.5, 0], [-44, 3.5]], B: [[44, 3.5], [44.5, 0], [44, -3.5]] },
       niebo: { mgla: 0xd4dce2, mglaOd: 60, mglaDo: 210 },
