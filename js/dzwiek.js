@@ -160,6 +160,15 @@
         case 'odbicie': if (!(o = this.kan(p, 26))) return; this.ton(o, 'triangle', R(900, 1100), 500, 0.35, 0.06); this.sz(o, 'bandpass', 2200, 900, 3, 0.3, 0.04); break;
         case 'gasnica': this.probka('gasnica', p, { g: 1.0, zasieg: 80, echo: 0.6, los: 0.06 }); break;
         case 'wybuch': this.probka('wybuch', p, { g: 1.55, zasieg: 150, echo: 0.85, los: 0.06 }); break;
+        case 'bomba': this.probka('wybuch', p, { g: 2.1, zasieg: 260, echo: 1, los: 0.02 }); if ((o = this.kan(p, 260, 0.8))) { this.ton(o, 'sine', 48, 19, 1.1, 2.6); this.ton(o, 'triangle', 74, 26, 0.7, 1.3, 0.05); this.sz(o, 'lowpass', 700, 60, 0.8, 1.5, 2.4, 0.12); } break;
+        case 'pik': if (!(o = this.kan(p, 62, 0.12))) return; { const f = p.lont < 8 ? 1560 : 1180; this.ton(o, 'square', f, f, 0.17, 0.075); this.ton(o, 'sine', f * 2, f * 2, 0.07, 0.06); } break;
+        case 'robi': if (!(o = this.kan(moj ? null : p, 20))) return; for (let i = 0; i < 4; i++) { const f = [880, 990, 880, 1175][i]; this.ton(o, 'square', f, f, moj ? 0.05 : 0.13, 0.05, 0.35 + i * 0.22); } this.sz(o, 'bandpass', 1800, 900, 2, 0.2, 0.16); break;
+        case 'podlozona': o = this.kan(null, 1, 0.3); this.ton(o, 'triangle', 330, 330, 0.2, 0.2); this.ton(o, 'triangle', 247, 247, 0.22, 0.5, 0.2); break;
+        case 'rozbrojona': o = this.kan(null, 1, 0.2); this.ton(o, 'square', 1180, 420, 0.1, 0.3); this.ton(o, 'triangle', 523, 523, 0.16, 0.2, 0.32); break;
+        case 'bombaLezy': if (!(o = this.kan(moj ? null : p, 24))) return; this.ton(o, 'sine', 120, 58, 0.5, 0.12); this.sz(o, 'bandpass', 1500, 700, 2, 0.35, 0.08); break;
+        case 'bombaWzieta': if (!(o = this.kan(moj ? null : p, 18))) return; this.sz(o, 'bandpass', 900, 2200, 2, 0.3, 0.15); this.ton(o, 'triangle', 660, 880, 0.1, 0.09, 0.06); break;
+        case 'rozkaz': o = this.kan(null); this.ton(o, 'triangle', 700, 700, 0.12, 0.05); this.ton(o, 'triangle', 940, 940, 0.12, 0.07, 0.07); break;
+        case 'odpowiedz': o = this.kan(null); this.sz(o, 'bandpass', 2300, 1700, 6, 0.16, 0.05); this.ton(o, 'triangle', 520, 520, 0.07, 0.05, 0.05); this.ton(o, 'triangle', 640, 640, 0.07, 0.06, 0.12); this.sz(o, 'bandpass', 2100, 1500, 6, 0.12, 0.04, 0.2); break;
         case 'blysk': if (!(o = this.kan(p, 90, 0.8))) return; this.sz(o, 'highpass', 1400, 700, 0.5, 1.2, 0.24); this.ton(o, 'square', 720, 150, 0.35, 0.09); break;
         case 'dzwon': { o = this.c.createGain(); o.connect(this.wyj); const t = p.sila; this.ton(o, 'sine', 3950, 3880, 0.13 * t, 1 + 3.4 * t); const f = this.gluchy.frequency, c = this.c.currentTime; f.cancelScheduledValues(c); f.setValueAtTime(20000 - 19400 * Math.min(1, t * 1.5), c); f.exponentialRampToValueAtTime(20000, c + 1 + 3 * t); break; }
         case 'trafil': o = this.kan(null); this.ton(o, 'triangle', 1500, 1200, 0.16, 0.05); break;

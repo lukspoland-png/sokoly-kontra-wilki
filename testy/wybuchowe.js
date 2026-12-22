@@ -1,7 +1,7 @@
 // Test butli z gazem i gaśnic w Porcie: node testy/wybuchowe.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-miasto', 'mapa-zamek', 'mapa-port', 'mapa-las', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz']) { const p = path.join(__dirname, '..', 'js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: f }); }
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-miasto', 'mapa-zamek', 'mapa-port', 'mapa-las', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) { const p = path.join(__dirname, '..', 'js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: f }); }
 const GRA = globalThis.GRA; let zle = 0; const spr = (co, ok, ...x) => { console.log(ok ? '  ok ' : '  ŹLE', co, ...x); if (!ok) zle++; };
 const nowa = () => { const s = new GRA.Symulacja({ mapa: 'port', doWygranej: 3, ziarno: 3, gracze: ['A', 'A', 'A', 'B', 'B', 'B'].map((d, i) => ({ nazwa: 'g' + i, druzyna: d, bot: true })) }); s.faza = 'walka'; s.licznik = 1e4; s.gracze.forEach((g, i) => { g.x = -48 + i * 0.01; g.z = 30; g.hp = 100; g.kamizelka = 0; }); return s; };
 const krok = (s, t) => { const z = []; for (let i = 0; i < t / GRA.KROK; i++) { s.krok(); z.push(...s.zdarzenia); s.zdarzenia = []; } return z; };

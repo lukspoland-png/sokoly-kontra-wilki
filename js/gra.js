@@ -2,10 +2,10 @@
 (function (G) {
   'use strict';
   const GRA = G.GRA, $ = (i) => document.getElementById(i), D = GRA.dzwiek, KROK = GRA.KROK;
-  const KLUCZ = 'druzyny-3na3-ustawienia', U = Object.assign({ mapa: 'zamek', trudnosc: 'latwy', rundy: 5, czulosc: 1, glos: 0.7, jakosc: 'srednia', imie: 'Gracz' }, (() => { try { return JSON.parse(localStorage.getItem(KLUCZ)) || {}; } catch (e) { return {}; } })());
+  const KLUCZ = 'druzyny-3na3-ustawienia', U = Object.assign({ mapa: 'zamek', tryb: 'bomba', trudnosc: 'latwy', rundy: 5, czulosc: 1, glos: 0.7, jakosc: 'srednia', imie: 'Gracz' }, (() => { try { return JSON.parse(localStorage.getItem(KLUCZ)) || {}; } catch (e) { return {}; } })());
   if (U.wersja !== 2) { U.wersja = 2; U.trudnosc = 'latwy'; } // starsze zapisy miały domyślnie Normalny
   if (!GRA.TRUDNOSC[U.trudnosc]) U.trudnosc = 'latwy';
-  if (!GRA.MAPY[U.mapa]) U.mapa = 'zamek';
+  if (!GRA.TRYBY[U.tryb]) U.tryb = 'bomba'; if (!GRA.MAPY[U.mapa]) U.mapa = 'zamek';
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(U)); } catch (e) { /* tryb prywatny */ } };
   const Q = new URLSearchParams(location.search), AUTO = Q.has('auto'); // ?auto = Twoją postacią też gra bot (testy/pokaz)
 
@@ -14,7 +14,7 @@
   GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; GRA.swiatloMapy && GRA.klebyTekstura(ren);
   const kam = new THREE.PerspectiveCamera(75, 1, 0.05, 700); kam.rotation.order = 'YXZ';
   const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), sklep = new GRA.Sklep(), rece = new GRA.Rece();
-  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0, wraca = false;
+  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0, wraca = false, bom = null, odp = [];
 
   let skala = 1, sumaKl = 0, ileKl = 0;
   const rozmiar = () => { // limit pikseli: płynność na zintegrowanej grafice
@@ -39,14 +39,16 @@
   // ---- przygotowanie świata
   let sceId = '', prosba = 0;
   const komun = (t) => { $('ladowanie').textContent = t; };
+  const bezBomby = () => { if (bom) bom.usun(); bom = null; };
   async function zaladujScene(mapa) {
+    bezBomby();
     const id = mapa.id + U.jakosc;
     if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; scena.userData.ruiny.odbuduj(); efe.koniec(); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); return true; } // ta sama mapa: nie budujemy drugi raz
     const nr = ++prosba; await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI]); if (nr !== prosba) return false; // w międzyczasie wybrano inną mapę
     sceId = id; sprzataj(); scena = GRA.zbudujScene(mapa, U.jakosc, ren); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); ren.shadowMap.needsUpdate = true; return true; }
   let zap = null; const zapasy = (mapa) => { if (zap && zap.sc === scena) zap.usun(); zap = new GRA.Zapasy(scena, mapa.zapasy || [], U.jakosc); };
   function sprzataj() { for (const p of post) if (p) p.usun(scena); post = []; if (scena) GRA.usunScene(scena); scena = null; efe = null; }
-  function podglad() { D.swiat = null; zaladujScene(GRA.MAPY[U.mapa]()).catch(bladDanych); }
+  function podglad() { bezBomby(); D.swiat = null; zaladujScene(GRA.MAPY[U.mapa]()).catch(bladDanych); }
   function bladDanych(e) { console.error(e); $('ladowanie').classList.add('on'); komun('Nie udało się wczytać plików gry. Odśwież stronę (F5).'); }
 
   const IMIONA = ['Borsuk', 'Zgrzyt', 'Iskra', 'Żbik', 'Kilof', 'Mgła', 'Pestka', 'Grom', 'Szyszka', 'Łoś', 'Cegła', 'Wicher'];
@@ -55,9 +57,9 @@
     return new Promise((ok) => setTimeout(async () => { try {
       const im = IMIONA.slice().sort(() => Math.random() - 0.5);
       // Lista graczy: tu w przyszłości trafią też gracze z sieci (bot: false + rozkazy z serwera)
-      sym = new GRA.Symulacja({ mapa: U.mapa, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
+      sym = new GRA.Symulacja({ mapa: U.mapa, tryb: U.tryb, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
       boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo);
-      post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc)); rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
+      post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc)); if (sym.bomba) bom = new GRA.WidokBomby(scena, sym, U.jakosc); odp = []; wej.kogo = hud.kogo = null; rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
       wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); boty.naw.rozgrzej(); efe.rozgrzej(rysujKlatke, sym.mapa.grupy); wszystkoNaKarte(); await hud.rozgrzej(); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
     } catch (e) { bladDanych(e); } }, 40));
   }
@@ -77,16 +79,22 @@
   addEventListener('beforeunload', (e) => { if (stan === 'gra' && !AUTO) { e.preventDefault(); e.returnValue = ''; } }); // ratunek przy przypadkowym Ctrl+W
   addEventListener('keydown', (e) => { if (e.code === 'Tab' && stan === 'gra') tab = true; }); addEventListener('keyup', (e) => { if (e.code === 'Tab') tab = false; });
 
+  // --- rozkazy: komu (wszyscy albo jeden kolega) i odpowiedzi przez radio, każda chwilę po poprzedniej
+  wej.naKogo = () => { const L = [null, ...sym.gracze.filter((w) => w.bot && w.zywy && w !== ja && w.druzyna === ja.druzyna).map((w) => w.id)]; wej.kogo = hud.kogo = L[(L.indexOf(wej.kogo) + 1) % L.length]; D.graj('klik'); };
+  const MOWI = { zaMna: ['Idę za tobą', 'Jestem tuż za tobą', 'Dobra, prowadź'], pilnuj: ['Pilnuję tego miejsca', 'Zajmuję pozycję', 'Stąd nikt nie przejdzie'], odwolaj: ['Działam dalej po swojemu', 'Przyjęte, ruszam'], droga: ['Nie dojdę tam'], czas: ['Kończy się czas, idę podłożyć!'], bomba: ['Bomba podłożona, lecimy rozbroić!'] };
+  const powie = (id, co, za) => { const L = MOWI[co]; if (L) odp.push({ t: zegar + za, id, tekst: L[(Math.random() * L.length) | 0] }); };
+  const rola = () => { const at = ja.druzyna === sym.atak, M = sym.miejsca.map((m) => `${m.nr} (${m.nazwa})`).join(' albo '); return at ? [`Atakujesz`, sym.maBombe(ja) ? `Masz bombę. Zanieś ją na miejsce ${M} i przytrzymaj E` : `Idź z kolegami na miejsce ${M}. Bombę niesie ${sym.gracze[sym.bomba.kto] ? sym.gracze[sym.bomba.kto].nazwa : 'kolega'}`] : ['Bronisz', `Pilnuj miejsca ${M}. Gdy podłożą bombę, rozbrój ją klawiszem E`]; };
+
   // ---- zdarzenia symulacji -> obraz i dźwięk
   function zdarzenie(z) {
     const moj = z.id === ja.id;
     switch (z.typ) {
-      case 'runda': obs = -1; camY = null; zgon = 0; wej.yaw = ja.yaw; wej.pitch = 0; wej.pusc(); efe.czysc(); scena.userData.ruiny.odbuduj(); hud.odbuduj(); post.forEach((p) => (p.pad = 0)); popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); hud.bol = 0; sklep.gotow = false; otworzSklep(); if (z.nr > 1 && !sklep.otwarty) { const w = sym.wynik, r = sym.doWygranej; hud.komunikat(`Runda ${z.nr}`, w.A === r - 1 || w.B === r - 1 ? 'Runda meczowa!' : 'Przygotuj się', '', 2.8); } break;
+      case 'runda': obs = -1; camY = null; zgon = 0; odp = []; wej.kogo = hud.kogo = null; $('sklepCel').innerHTML = sym.bomba ? `${z.zmiana ? '<b>Zamiana stron!</b> ' : ''}<b>${rola()[0]}.</b> ${rola()[1]}.` : 'Kup sprzęt na tę rundę. Kto przeżyje, zachowa go na następną.'; wej.yaw = ja.yaw; wej.pitch = 0; wej.pusc(); efe.czysc(); scena.userData.ruiny.odbuduj(); hud.odbuduj(); post.forEach((p) => (p.pad = 0)); popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); hud.bol = 0; sklep.gotow = false; otworzSklep(); if (z.nr > 1 && !sklep.otwarty) { const w = sym.wynik, r = sym.doWygranej; if (z.zmiana) hud.komunikat('Zamiana stron', ja.druzyna === sym.atak ? 'Teraz atakujecie' : 'Teraz bronicie', '', 2.8); else hud.komunikat(`Runda ${z.nr}`, w.A === r - 1 || w.B === r - 1 ? 'Runda meczowa!' : 'Przygotuj się', '', 2.8); } break;
       case 'kasa': if (moj) hud.wplata(z.ile, z.za); break;
       case 'zakup': case 'zwrot': case 'zakupNie': if (moj) D.graj(z.typ); break;
       case 'cios': if (moj) rece.cios(z.mocny); D.graj('cios', z, moj); break;
       case 'ciosTraf': D.graj('ciosTraf', z, moj); if (z.cel < 0 && z.n) efe.strzal({ x: z.x + z.n.x * 0.3, y: z.y + z.n.y * 0.3, z: z.z + z.n.z * 0.3 }, z, z.n, z.mat, false); else if (z.cel >= 0) efe.strzal({ x: ja.x, y: z.y, z: ja.z }, z, null, null, true); break;
-      case 'start': if (sklep.otwarty) zamknijSklep(); hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
+      case 'start': if (sklep.otwarty) zamknijSklep(); if (sym.bomba) hud.komunikat(...rola(), 'zadanie', 6); else hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
       case 'strzal': {
         const wid = moj && ja.zywy; let od = z.o; if (wid) { rece.strzal(z.bron); const d = GRA.kierunek(ja.yaw, ja.pitch), r = { x: Math.cos(ja.yaw), z: -Math.sin(ja.yaw) }, s = ja.celuje ? 0 : 0.14; od = { x: z.o.x + d.x * 0.8 + r.x * s, y: z.o.y + d.y * 0.8 - 0.1, z: z.o.z + d.z * 0.8 + r.z * s }; }
         else { const g = sym.gracze[z.id], d = GRA.kierunek(g.yaw, g.pitch), w = post[z.id].wylot; od = g.zywy && w ? { x: w.x, y: w.y, z: w.z } : { x: z.o.x + d.x * 0.95, y: z.o.y - 0.16 + d.y * 0.8, z: z.o.z + d.z * 0.95 }; post[z.id].kick = 1; efe.cz(od.x, od.y, od.z, 0, 0, 0, 0.55, 0.3, 0.06, [1, 0.8, 0.4], 1, 0); }
@@ -97,10 +105,19 @@
       case 'trafienie': post[z.id].trafiony(); if (z.kto === ja.id && !moj) { hud.trafienie(z); D.graj(z.glowa ? 'glowa' : 'trafil'); } if (moj) { hud.rana(ja, z.kto >= 0 && z.kto !== ja.id ? sym.gracze[z.kto] : null, z.ile); D.graj('bol'); wstrzas = Math.min(1, wstrzas + 0.25); } break;
       case 'smierc': {
         hud.zabojstwo(sym, z, ja.id); D.graj('padl', z); const g = sym.gracze[z.id], a = Math.atan2(-(z.odX - z.x), -(z.odZ - z.z)); post[z.id].kierPad = Math.cos(GRA.katRoznica(a, g.yaw)) > 0 ? 1 : -1;
-        if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${(GRA.BRONIE[z.czym] || GRA.WYBUCHOWE[z.czym] || { nazwa: '' }).nazwa}` : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
+        if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${(GRA.BRONIE[z.czym] || GRA.WYBUCHOWE[z.czym] || { nazwa: '' }).nazwa}` : z.czym === 'bomba' ? 'wybuch bomby' : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
       }
-      case 'wybuch': { if (z.rodzaj === 'gasnica') { efe.kol.push(() => efe.proszek(z)); D.graj('gasnica', z); wstrzas = Math.max(wstrzas, 0.6 * (1 - Math.hypot(z.x - kam.position.x, z.z - kam.position.z) / 14)); break; } efe.wybuch(z); efe.kol.push(() => slad(z)); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
+      case 'wybuch': { if (z.rodzaj === 'gasnica') { efe.kol.push(() => efe.proszek(z)); D.graj('gasnica', z); wstrzas = Math.max(wstrzas, 0.6 * (1 - Math.hypot(z.x - kam.position.x, z.z - kam.position.z) / 14)); break; } if (z.rodzaj === 'bomba') { wielki(z); break; } efe.wybuch(z); efe.kol.push(() => slad(z)); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
       case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; /* obraz o klatkę później niż sam wybuch: praca się rozkłada, a błysk i tak zasłania */ efe.kol.push(() => { scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); }, () => efe.zburz(g, z.od)); if (!GRA.WYBUCHOWE[z.rodzaj]) D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (GRA.WYBUCHOWE[z.rodzaj]) break; if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
+      case 'pik': if (bom) bom.pik(); D.graj('pik', z); break;
+      case 'robi': D.graj('robi', z, moj); break;
+      case 'podlozona': D.graj('podlozona'); hud.komunikat('Bomba podłożona!', ja.druzyna === sym.atak ? `Miejsce ${z.nr}. Pilnuj jej do wybuchu` : `Miejsce ${z.nr}. Masz ${Math.round(sym.bomba.lont)} sekund, żeby ją rozbroić`, ja.druzyna === sym.atak ? 'dobrze' : 'zle', 4); break;
+      case 'rozbrojona': D.graj('rozbrojona'); break;
+      case 'bombaLezy': D.graj('bombaLezy', z, moj); break;
+      case 'bombaWzieta': D.graj('bombaWzieta', z, moj); if (moj) hud.komunikat('Masz bombę', 'Zanieś ją na miejsce podłożenia', 'male', 2.4); break;
+      case 'rozkaz': if (moj) { D.graj('rozkaz'); z.komu.forEach((id, i) => powie(id, z.co, 0.35 + i * 0.55)); } break;
+      case 'rozkazNie': if (moj) { D.graj('zakupNie'); hud.komunikat('', z.powod, 'male', 2.2); } break;
+      case 'rozkazKoniec': if (sym.gracze[z.id].druzyna === ja.druzyna && !odp.some((o) => o.tekst === MOWI[z.powod])) powie(z.id, z.powod, 0.3 + odp.length * 0.4); break;
       case 'szklo': scena.userData.ruiny.stlucz(z.nr); efe.szyba(sym.mapa.szyby[z.nr], z, z.d); D.graj('szklo', z); break;
       case 'skrzynka': D.graj('skrzynka', z, moj); if (moj) hud.komunikat('', `${z.co}${z.rodzaj === 'bron' ? (ja.znal ? ' · klawisz 6' : '') : ''}`, 'male', 2.2); break;
       case 'butelka': efe.butelka(z); D.graj('butelka', z); if (!z.gasnie) D.graj('zaplon', z); break;
@@ -111,14 +128,19 @@
       case 'skok': case 'ladowanie': case 'przeladowanie': case 'zamach': D.graj(z.typ, z, moj); break;
       case 'odbicie': D.graj('odbicie', z); break;
       case 'zmiana': case 'pusty': if (moj) D.graj(z.typ); break;
-      case 'koniecRundy': { const w = z.kto === ja.druzyna; hud.komunikat(!z.kto ? 'Remis' : w ? 'Runda wygrana!' : 'Runda przegrana', `${GRA.DRUZYNY.A.nazwa} ${sym.wynik.A} : ${sym.wynik.B} ${GRA.DRUZYNY.B.nazwa}${z.powod === 'czas' ? ' · koniec czasu' : ''}`, w ? 'dobrze' : z.kto ? 'zle' : '', 4); D.graj(w ? 'wygrana' : 'przegrana'); break; }
+      case 'koniecRundy': { const w = z.kto === ja.druzyna; hud.komunikat(!z.kto ? 'Remis' : w ? 'Runda wygrana!' : 'Runda przegrana', `${GRA.DRUZYNY.A.nazwa} ${sym.wynik.A} : ${sym.wynik.B} ${GRA.DRUZYNY.B.nazwa}${{ czas: sym.bomba ? ' · czas minął, bomby nie podłożono' : ' · koniec czasu', wybuch: ' · bomba wybuchła', rozbrojenie: ' · bomba rozbrojona' }[z.powod] || ''}`, w ? 'dobrze' : z.kto ? 'zle' : '', 4); D.graj(w ? 'wygrana' : 'przegrana'); break; }
       case 'mecz': koniec(z.kto); break;
     }
+  }
+  // bomba: jeden wielki wybuch i kilka mniejszych dookoła, każdy klatkę-dwie później, żeby obraz nie stanął
+  function wielki(z) {
+    const w = sym.swiat, d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); efe.wybuch(Object.assign({ wiel: 2.2 }, z)); D.graj('bomba', z); wstrzas = Math.max(wstrzas, 2.6 * (1 - d / 70)); hud.blask = Math.max(0, 1 - d / 45); efe.kol.push(() => slad(Object.assign({ duzy: true }, z)));
+    const o = Math.random() * 6; for (let i = 0; i < 3; i++) { const a = o + i * 2.094, k = { x: Math.cos(a), y: 0.12, z: Math.sin(a) }, h = w.promien({ x: z.x, y: z.y + 0.7, z: z.z }, k, 5, 'kule'), r = (h ? h.t - 0.6 : 5); if (r < 1) continue; const p = { x: z.x + k.x * r, y: w.podloga(z.x + k.x * r, z.y + 1, z.z + k.z * r), z: z.z + k.z * r }; efe.kol.push(() => 0, () => 0, () => efe.wybuch(p)); }
   }
   // lej w podłodze pod wybuchem i wyrwa w najbliższej ścianie (jeśli jeszcze stoi)
   function slad(z) {
     const w = sym.swiat, P = { x: z.x, y: z.y + 0.2, z: z.z }, W = sym.mapa.woda, h = w.promien(P, { x: 0, y: -1, z: 0 }, 0.9, 'kule');
-    if (h && !(W && P.y - h.t < W.y)) { const y = P.y - h.t; let r = 1.1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = w.promien({ x: P.x + a * 0.95, y: P.y, z: P.z + b * 0.95 }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'); if (!q || Math.abs(q.t - h.t) > (W || w.teren ? 0.5 : 0.08)) r = 0.5; } const blach = h.b && ['metal', 'stal', 'blacha', 'kontener', 'lakier', 'karoseria', 'rdza', 'szyba'].includes(h.b.mat); /* stal się nie wykopie: tylko osmalenie */ if (blach) efe.plama({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, r * 4); else if (!h.b || h.b.kr === undefined) efe.lej({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, h.b ? h.b.mat : 'trawa', r); }
+    if (h && !(W && P.y - h.t < W.y)) { const y = P.y - h.t; let r = 1.1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = w.promien({ x: P.x + a * 0.95, y: P.y, z: P.z + b * 0.95 }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'); if (!q || Math.abs(q.t - h.t) > (W || w.teren ? 0.5 : 0.08)) r = 0.5; } if (z.duzy && r > 1) r = 1.75; const blach = h.b && ['metal', 'stal', 'blacha', 'kontener', 'lakier', 'karoseria', 'rdza', 'szyba'].includes(h.b.mat); /* stal się nie wykopie: tylko osmalenie */ if (blach) efe.plama({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, r * 4); else if (!h.b || h.b.kr === undefined) efe.lej({ x: P.x, y, z: P.z }, { x: h.nx, y: h.ny, z: h.nz }, h.b ? h.b.mat : 'trawa', r); }
     let n = null; for (let i = 0; i < 8; i++) { const a = i * 0.7854, d = { x: Math.cos(a), y: 0, z: Math.sin(a) }, q = w.promien({ x: P.x, y: P.y + 0.35, z: P.z }, d, 2.3, 'kule'); if (q && q.b && Math.abs(q.ny) < 0.1 && (!n || q.t < n.t)) { n = q; n.p = { x: P.x + d.x * q.t, y: P.y + 0.35, z: P.z + d.z * q.t }; } }
     if (n && n.t > 1.25) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 3.4 - n.t * 0.5); else if (n && n.b.kr === undefined && n.b.y1 - n.b.y0 > 1.2 && Math.max(n.b.x1 - n.b.x0, n.b.z1 - n.b.z0) > 1.4 && !['metal', 'stal', 'kontener', 'blacha', 'lakier', 'karoseria', 'kora'].includes(n.b.mat)) { n.p.y = GRA.clamp(n.p.y, n.b.y0 + 0.6, n.b.y1 - 0.6); efe.lej(n.p, { x: n.nx, y: 0, z: n.nz }, n.b.mat, 0.72); } else if (n) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 2.2);
   }
@@ -155,12 +177,12 @@
     }
     D.uszy = { x: kam.position.x, y: kam.position.y, z: kam.position.z, yaw: kyaw };
     sym.gracze.forEach((g, i) => { post[i].ukryty = g === ja && ja.zywy; post[i].aktualizuj(g, poz[i].x, poz[i].y, poz[i].z, dt, kam, sym.swiat); });
-    efe.aktualizuj(dt, sym.granaty, (ren.domElement.height * skala) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position, kam); zap.aktualizuj(sym.skrzynki, dt); D.ogien(sym.ognie);
-    const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null; hud.podpowiedz(sk ? `<kbd>E</kbd> Otwórz: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
+    efe.aktualizuj(dt, sym.granaty, (ren.domElement.height * skala) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position, kam); zap.aktualizuj(sym.skrzynki, dt); if (bom) bom.aktualizuj(post, poz, ja.zywy ? ja : null, dt); D.ogien(sym.ognie);
+    const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null, zB = ja.zywy && !AUTO && !ja.robi && sym.coZBomba ? sym.coZBomba(ja) : null; hud.podpowiedz(zB ? `<kbd>E</kbd> Przytrzymaj, żeby ${zB === 'podklada' ? 'podłożyć' : 'rozbroić'} bombę` : sk ? `<kbd>E</kbd> Otwórz: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
     rece.aktualizuj(ja, dt, wej.mx, wej.my, kam.aspect); wej.mx = wej.my = 0;
     let pr = 0; for (const c of sym.chmury) { const d = Math.hypot(c.x - kam.position.x, c.y - kam.position.y, c.z - kam.position.z) / c.r; if (d < 1.05) pr = Math.max(pr, 0.8 * GRA.gestosc(c) * Math.min(1, (1.05 - d) * 2.5)); } hud.proszek = pr; // głowa w chmurze proszku
     if (luneta) { const o = sym.rozrzut(ja) > 0.006; if (hud.lunN !== o) { hud.lunN = o; $('luneta').classList.toggle('drga', o); } } else hud.lunN = null; sklep.aktualizuj(sym, ja);
-    hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
+    while (odp.length && odp[0].t <= zegar) { const o = odp.shift(), w = sym.gracze[o.id]; if (w.zywy) { hud.radio(w.nazwa, o.tekst); D.graj('odpowiedz'); } } if (wej.kogo !== null && !sym.gracze[wej.kogo].zywy) wej.kogo = hud.kogo = null; kam.updateMatrixWorld(); hud.znaczniki(sym, ja, kam); hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)
   function noweCienie() { const r = scena.userData.ruiny; if (r.cienie) { r.cienie = false; r.obszar = null; wycinekCieni(scena, null); ren.shadowMap.needsUpdate = true; } else if (r.obszar && --r.zaIle <= 0) { wycinekCieni(scena, r.obszar); r.obszar = null; ren.shadowMap.needsUpdate = true; } }
@@ -185,12 +207,13 @@
   function menu() {
     $('mapy').innerHTML = ''; for (const m of GRA.LISTA_MAP) { const b = document.createElement('button'); b.className = 'mapa'; b.dataset.id = m.id; b.append(GRA.rysujMape(document.createElement('canvas'), GRA.MAPY[m.id](), 3)); b.insertAdjacentHTML('beforeend', `<b>${m.nazwa}</b><span>${m.opis}</span>`); b.onclick = () => { D.start(); D.graj('klik'); if (U.mapa === m.id) return; U.mapa = m.id; zapisz(); zazn(); setTimeout(() => { if (stan === 'menu' && !sym && sceId !== m.id + U.jakosc) podglad(); }, 60); }; $('mapy').append(b); }
     const zazn = () => { for (const b of $('mapy').children) { b.classList.toggle('on', b.dataset.id === U.mapa); b.setAttribute('aria-pressed', b.dataset.id === U.mapa); } }; zazn();
+    const tryby = () => { for (const b of $('tryby').children) { b.classList.toggle('on', b.dataset.id === U.tryb); b.setAttribute('aria-pressed', b.dataset.id === U.tryb); } }; for (const b of $('tryby').children) b.onclick = () => { D.start(); D.graj('klik'); U.tryb = b.dataset.id; zapisz(); tryby(); }; tryby();
     const pole = (id, k, f) => { for (const e of document.querySelectorAll(`[data-u="${k}"]`)) { e.value = U[k]; e.addEventListener('input', () => { U[k] = e.type === 'range' ? +e.value : e.value; for (const q of document.querySelectorAll(`[data-u="${k}"]`)) if (q !== e) q.value = U[k]; zapisz(); if (f) f(); }); } };
     pole(0, 'trudnosc'); pole(0, 'rundy'); pole(0, 'imie'); pole(0, 'czulosc', () => (wej.czulosc = U.czulosc)); pole(0, 'glos', () => D.glosnosc(U.glos)); pole(0, 'jakosc', () => { skala = 1; rozmiar(); if (stan === 'menu') podglad(); });
     wej.czulosc = U.czulosc; D.glosnosc(U.glos);
     $('btnGraj').onclick = graj; $('btnWznow').onclick = wznow; $('btnMenu').onclick = doMenu; $('btnMenu2').onclick = doMenu; $('btnJeszcze').onclick = graj;
   }
-  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, rece, wej, kam, ren, sklep, rysujKlatke,
+  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, get bom() { return bom; }, hud, rece, wej, kam, ren, sklep, rysujKlatke,
     // test: n kroków gry i jedna klatka; wid = [x,y,z,yaw,pitch,fov] albo null (z oczu gracza)
     test(n, wid) { for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (skala !== 1) { skala = 1; ostrosc(); } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy && !luneta) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } return ren.domElement.toDataURL('image/jpeg', 0.92); },
     graj, wznow, doMenu };

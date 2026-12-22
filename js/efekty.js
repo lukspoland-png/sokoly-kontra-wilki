@@ -88,7 +88,7 @@
       sc.sort((a, b) => a[2] - b[2]); const p = [0, -1e4, 0, -1e4]; sc.slice(0, 2).forEach((q, i) => { p[i * 2] = q[0]; p[i * 2 + 1] = q[1]; }); return { od, sc: p, ile: (a) => od[(Math.round(a / 0.7854) + 8) % 8] };
     }
     wybuch(p) {
-      const y = p.y + 0.35, K = this.kl, w = this.swiat, D = this.dookola(p.x, p.y + 0.6, p.z), h = w && w.promien({ x: p.x, y: p.y + 0.3, z: p.z }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'), dno = h ? p.y + 0.3 - h.t : p.y - 9, o = { dno, sc: D.sc }, unos = (u) => ({ dno, sc: D.sc, unos: u }), zi = h ? GRA.rodzajLeja(h.b ? h.b.mat : 'trawa', true) : null;
+      const y = p.y + 0.35, W_ = p.wiel || 1, K = W_ === 1 ? this.kl : { daj: (t, X, Y, Z_, vx, vy, vz, a, b, T, ...r) => this.kl.daj(t, X, Y, Z_, vx * W_, vy * W_, vz * W_, a * W_, b * W_, T * (0.6 + W_ * 0.4), ...r) } /* wiel: ile razy większy wybuch niż granat (bomba) */, w = this.swiat, D = this.dookola(p.x, p.y + 0.6, p.z), h = w && w.promien({ x: p.x, y: p.y + 0.3, z: p.z }, { x: 0, y: -1, z: 0 }, 1.2, 'kule'), dno = h ? p.y + 0.3 - h.t : p.y - 9, o = { dno, sc: D.sc }, unos = (u) => ({ dno, sc: D.sc, unos: u }), zi = h ? GRA.rodzajLeja(h.b ? h.b.mat : 'trawa', true) : null;
       const pyl = { trawa: [0.23, 0.165, 0.105], bruk: [0.46, 0.42, 0.36], asfalt: [0.30, 0.285, 0.265], beton: [0.56, 0.54, 0.50], deski: [0.42, 0.34, 0.26] }[zi] || [0.45, 0.43, 0.4], bieg = (a, s, op) => Math.min(s, Math.max(0.3, D.ile(a) - 0.7) * op); // kłąb zatrzymuje się przed ścianą
       K.daj(3, p.x, y + 0.35, p.z, 0, 0, 0, 6.5, 8.5, 0.16, [1, 0.74, 0.36], 1, 0, 0, 0, o); K.daj(3, p.x, y + 0.2, p.z, 0, 0, 0, 3.2, 4.4, 0.30, [1, 0.56, 0.18], 0.9, 0, 0, 0, o);
       // kula ognia: kłęby najpierw się żarzą, potem te same kłęby stygną w ciemny dym

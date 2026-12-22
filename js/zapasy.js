@@ -11,6 +11,7 @@
     const N = (n, w, h, mx) => { const q = new THREE.PlaneGeometry(w, h), g = GRA.grafika(n), a = q.attributes.uv; for (let i = 0; i < 4; i++) a.setXY(i, g[0] + a.getX(i) * (g[2] - g[0]), g[1] + a.getY(i) * (g[3] - g[1])); s.dodaj(q, mx, 0xffffff); };
     return { B, N };
   }
+  GRA.malowane = malowane; // korzysta z tego też bomba (js/widok-bomby.js)
   const OL = 0x4d5642, OLC = 0x3a4132, CZ = 0x17191a, ST = 0x9aa09c;
   function korpus(typ) {
     const s = new GRA.Siatka(), { B, N } = malowane(s), K = GRA.KOLORY_ZAPASOW[typ], w = W / 2, d = D / 2, g = 0.03;
@@ -31,7 +32,7 @@
   const PG = {};
   const geo = (typ) => { if (!PG[typ]) { PG[typ] = { k: korpus(typ), w: wieko(typ) }; PG[typ].k.userData.stale = PG[typ].w.userData.stale = true; } return PG[typ]; };
   // ten sam materiał, ale lekko świecący własną barwą: skrzynki widać też w ciemnych kątach
-  const JM = {}; const jasny = (j) => { if (JM[j]) return JM[j]; const o = GRA.materialSceny('grafika', j), m = o.clone(), a = o.onBeforeCompile, k = o.customProgramCacheKey(); m.onBeforeCompile = (q, r) => { a.call(m, q, r); q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.30;'); }; m.customProgramCacheKey = () => k + 'zap'; return (JM[j] = m); };
+  const JM = {}; const jasny = (j) => { if (JM[j]) return JM[j]; const o = GRA.materialSceny('grafika', j), m = o.clone(), a = o.onBeforeCompile, k = o.customProgramCacheKey(); m.onBeforeCompile = (q, r) => { a.call(m, q, r); q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.30;'); }; m.customProgramCacheKey = () => k + 'zap'; return (JM[j] = m); }; GRA.materialSkrzynek = jasny;
   GRA.Zapasy = class {
     constructor(sc, lista, jakosc) {
       this.sc = sc; this.l = lista; const mat = jasny(jakosc), s = new GRA.Siatka(); this.w = [];

@@ -105,6 +105,16 @@
     };
     m.customProgramCacheKey = () => 'dlon' + d; return (pamD[d] = m);
   }
+  function cazki() { // szczypce do przewodów: dwa ramiona na sworzniu
+    const g = new THREE.Group(), st = new THREE.MeshStandardMaterial({ color: 0x9aa0a4, roughness: 0.35, metalness: 0.85 }), gu = new THREE.MeshStandardMaterial({ color: 0xc8372a, roughness: 0.7 }); for (const z of [1, -1]) { const r = new THREE.Group(), a = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.008, 0.055), st), b = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0075, 0.11, 10), gu); a.position.set(z * 0.0055, 0, -0.03); b.rotation.x = Math.PI / 2; b.rotation.z = z * -0.12; b.position.set(z * 0.014, 0, 0.055); r.add(a, b); g.add(r); if (z > 0) g.a = r; else g.d = r; } const s = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.012, 12), st); g.add(s); return g;
+  }
+  // rękaw zwężony ku łokciowi: przy nożu przedramię jest blisko oczu i w pełnej grubości wyglądało jak nadmuchane
+  function chudyRekaw(g0) {
+    const g = g0.clone(), p = g.attributes.position, st = g.attributes.strefa, L = []; for (let i = 0; i < p.count; i++) if (st.getX(i) < 0.5) L.push(i); let z0 = 9, z1 = -9; for (const i of L) { z0 = Math.min(z0, p.getZ(i)); z1 = Math.max(z1, p.getZ(i)); }
+    const sr = (f) => { const c = v3(); let n = 0; for (const i of L) if (f(p.getZ(i))) { c.x += p.getX(i); c.y += p.getY(i); c.z += p.getZ(i); n++; } return c.divideScalar(n || 1); }, A = sr((z) => z < z0 + 0.05), B = sr((z) => z > z1 - 0.05), D = B.clone().sub(A), l = D.length(); D.divideScalar(l); const q = v3(), o = v3();
+    for (const i of L) { q.fromBufferAttribute(p, i); const t = o.copy(q).sub(A).dot(D), k = lerp(0.9, 0.56, GRA.clamp(t / l + 0.1, 0, 1)); o.copy(A).addScaledVector(D, t); q.sub(o).multiplyScalar(k).add(o); p.setXYZ(i, q.x, q.y, q.z); }
+    p.needsUpdate = true; g.computeBoundingSphere(); return g;
+  }
   const DL_ = v3(-0.02, -0.06, 0.17);
   const plyn = (t, a, b) => { t = GRA.clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   GRA.Rece = class {
@@ -114,7 +124,9 @@
     }
     przygotuj() { // raz, gdy modele są już wczytane
       if (this.g) return; this.g = new THREE.Group(); this.sc.add(this.g); this.m = {}; this.dl = []; const dlon = (b, n) => { const g = Z.geo('m_dlonie', n); g.computeBoundingSphere(); const m = new THREE.Mesh(g); m.name = n; m.frustumCulled = false; b.add(m); this.dl.push(m); return m; };
-      for (const n of GRA.KOLEJNOSC) { const b = (this.m[n] = new THREE.Group()), br = GRA.bronModel(n); b.br = br; b.add(br); b.visible = false; for (const k of ['magazynek', 'zamek', 'czolenko']) b[k] = br.getObjectByName(k); if (DLUGA[n]) { b.p = dlon(b, 'kar_p'); b.l = dlon(b, 'kar_l'); b.mg = dlon(b, 'kar_m'); b.mg.visible = false; } else if (n === 'pistolet') { b.p = dlon(b, 'pis_p'); b.l = dlon(b, 'pis_l'); } else if (n === 'noz') b.p = dlon(b, 'kar_p'); else b.p = dlon(b, 'gra_p'); this.g.add(b); }
+      for (const n of GRA.KOLEJNOSC) { const b = (this.m[n] = new THREE.Group()), br = GRA.bronModel(n); b.br = br; b.add(br); b.visible = false; for (const k of ['magazynek', 'zamek', 'czolenko']) b[k] = br.getObjectByName(k); if (DLUGA[n]) { b.p = dlon(b, 'kar_p'); b.l = dlon(b, 'kar_l'); b.mg = dlon(b, 'kar_m'); b.mg.visible = false; } else if (n === 'pistolet') { b.p = dlon(b, 'pis_p'); b.l = dlon(b, 'pis_l'); } else if (n === 'noz') { b.p = dlon(b, 'kar_p'); b.p.geometry = chudyRekaw(b.p.geometry); } else b.p = dlon(b, 'gra_p'); this.g.add(b); }
+      // bomba w dłoniach (podkładanie) i cążki (rozbrajanie)
+      if (GRA.modelBomby) { const b = (this.mb = new THREE.Group()); b.b = GRA.modelBomby(); b.b.zegar('--:--'); b.add(b.b); b.l = dlon(b, 'kar_l'); b.p = dlon(b, 'gra_p'); b.c = cazki(); b.add(b.c); b.visible = false; this.g.add(b); }
       this.ogien = new THREE.Sprite(new THREE.SpriteMaterial({ map: gwiazda(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); this.ogien.visible = false; this.g.add(this.ogien);
       // czerwona kropka i lekko zabarwione szkło
       const kc = document.createElement('canvas'); kc.width = kc.height = 64; const q = kc.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,170,1)'); gr.addColorStop(0.2, 'rgba(255,50,30,1)'); gr.addColorStop(0.34, 'rgba(255,20,10,.55)'); gr.addColorStop(1, 'rgba(255,0,0,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
@@ -131,6 +143,12 @@
     }
     ustaw(druzyna) { this.przygotuj(); this.s = true; const m = matDloni(druzyna); for (const d of this.dl) d.material = m; this.pop = ''; this.po = 0; this.rz = null; }
     cios(mocny) { this.ct = 0; this.cm = mocny; this.strona = mocny ? 1 : -(this.strona || -1); } // kolejne szybkie cięcia na przemian z prawej i z lewej
+    _bomba(r, dt) { // podkładanie: dłonie trzymają skrzynkę i wstukują kod; rozbrajanie: cążki przecinają kolejne przewody
+      const m = this.mb, k = plyn(this.bo, 0.5, 1); m.visible = this.bo > 0.5 && !!r; if (!m.visible) return; const t = (this.boT = (this.boT || 0) + dt), po = r.co === 'podklada', u = r.t / r.ile; m.b.visible = po; m.l.visible = true; m.c.visible = !po;
+      m.position.set(0, -0.17 - (1 - k) * 0.3 - (po ? plyn(u, 0.75, 1) * 0.07 : 0), -0.46); m.rotation.set(po ? 0.42 : 0.12, 0, 0);
+      if (po) { m.b.position.set(-0.01, 0.0, 0); m.b.scale.setScalar(0.56); const s = Math.abs(Math.sin(t * 7)) * 0.012; m.l.position.set(-0.085, 0.045, 0.19); m.l.rotation.set(0, -0.35, 0.1); m.p.position.set(0.040, 0.105 - s, 0.075); m.p.rotation.set(-0.55, 0.25, 0.1); }
+      else { const c = Math.sin(t * 2.6), sc = plyn(Math.max(0, Math.sin(t * 2.6)), 0.55, 1); m.p.position.set(0.045 + c * 0.012, -0.005, 0.05 + Math.cos(t * 1.3) * 0.012); m.p.rotation.set(-0.5, 0.35, 0.1); m.l.position.set(-0.115, -0.03, 0.20); m.l.rotation.set(0.1, -0.15, 0.2); m.c.scale.setScalar(1.35); m.c.position.set(0.030 + c * 0.012, 0.055, -0.045 + Math.cos(t * 1.3) * 0.012); m.c.rotation.set(0.25, 0.42, 0.2); m.c.a.rotation.y = 0.05 + (1 - sc) * 0.16; m.c.d.rotation.y = -0.05 - (1 - sc) * 0.16; }
+    }
     strzal(b) { this.kick = Math.min(1.6, this.kick + (b === 'strzelba' || b === 'snajperka' ? 1.5 : b === 'tur' ? 0.75 : 1)); this.pompa = b === 'strzelba' ? 0.62 : b === 'snajperka' ? ZAMEK : 0; this.og = 0.045; this.bok = (Math.random() - 0.5) * 2; this.ogien.material.rotation = Math.random() * 6; }
     aktualizuj(g, dt, mx, my, aspekt) {
       if (!this.s) return; if (this.kam.aspect !== aspekt) { this.kam.aspect = aspekt; this.kam.updateProjectionMatrix(); }
@@ -138,6 +156,7 @@
       if (g.rzut) this.rz = g.bron; else if (this.rz) { this.po = 0.3; this.poB = this.rz; this.rz = null; } this.po = Math.max(0, this.po - dt); const zam0 = this.po > 0 && g.zywy;
       const n = zam0 ? this.poB : g.bron, kar = !!DLUGA[n], st = n === 'strzelba', snaj = n === 'snajperka', B = GRA.BRONIE[n], U = UCHWYT[n], b = this.m[n], W = WIDOK[n], brak = B.granat && !zam0 && g.ammo[n].mag === 0;
       for (const k in this.m) this.m[k].visible = k === n && !brak; b.br.visible = !zam0;
+      { const r = g.robi && this.mb; this.bo = GRA.clamp((this.bo || 0) + (r ? dt : -dt) * 5, 0, 1); if (r) this.boR = g.robi; if (this.mb) this._bomba(this.boR, dt); if (this.bo > 0.5) b.visible = false; this.zm = Math.max(this.zm, this.bo > 0.5 ? 1 : this.bo * 2); }
       if (this.pop !== n) { this.pop = n; this.zm = 1; if (KOLIM[n]) b.add(this.kolim); this.pompa = 0; } if (zam0) this.zm = 0; this.zm = Math.max(0, this.zm - dt * 3.2);
       const cel = g.celuje && !(g.przel > 0) ? 1 : 0; this.cel += (cel - this.cel) * (1 - Math.exp(-dt * 14)); const c = this.cel, e = 1 - c;
       this.x += (GRA.clamp(-mx * 0.0007, -0.05, 0.05) - this.x) * Math.min(1, dt * 9); this.y += (GRA.clamp(my * 0.0007, -0.05, 0.05) - this.y) * Math.min(1, dt * 9);
@@ -153,7 +172,7 @@
       }
       if (n === 'noz') { // cięcie po łuku albo pchnięcie
         const T = this.cm ? 0.62 : 0.36; this.ct = this.ct === undefined ? 9 : this.ct + dt; const t = this.ct / T; rx += 0.06; ry += 0.40; rz += 0.52; let wb = -0.12;
-        if (t < 1) { if (this.cm) { const c0 = plyn(t, 0, 0.30) * (1 - plyn(t, 0.30, 0.46)), u = plyn(t, 0.30, 0.46) * (1 - plyn(t, 0.60, 1)); z += c0 * 0.08 - u * 0.20; x += c0 * 0.02 - u * 0.12; y += c0 * 0.02 + u * 0.055; rx -= u * 0.18; rz -= u * 0.12; wb -= u * 0.62; } else { const a0 = Math.sin(Math.min(1, t * 1.05) * Math.PI), u = (plyn(t, 0.05, 0.5) - 0.5) * 2, s = this.strona; z -= a0 * 0.12; x += a0 * (-0.10 - s * u * 0.19); y += a0 * (0.065 - u * 0.05); rz += a0 * (0.40 + s * u * 0.40); ry += a0 * 0.15; rx += a0 * 0.10; wb -= a0 * 0.25; } }
+        if (t < 1) { if (this.cm) { const c0 = plyn(t, 0, 0.30) * (1 - plyn(t, 0.30, 0.46)), u = plyn(t, 0.30, 0.46) * (1 - plyn(t, 0.60, 1)); z += c0 * 0.08 - u * 0.20; x += c0 * 0.02 - u * 0.12; y += c0 * 0.02 + u * 0.055; rx -= u * 0.18; rz -= u * 0.12; wb -= u * 0.62; } else { const a0 = Math.sin(Math.min(1, t * 1.05) * Math.PI), u = (plyn(t, 0.05, 0.5) - 0.5) * 2, s = this.strona; z -= a0 * 0.13; x += a0 * (-0.075 - s * u * 0.17); y += a0 * (0.035 - u * 0.045); rz += a0 * (0.05 + s * u * 0.34); ry += a0 * (0.02 + s * u * 0.10); rx += a0 * 0.16; wb -= a0 * (0.42 + u * 0.25); } }
         b.br.rotation.x = wb; b.br.position.set(0, -0.065 + 0.065 * Math.cos(wb) + 0.1 * Math.sin(wb), 0.1 - 0.1 * Math.cos(wb) + 0.065 * Math.sin(wb)); // nadgarstek: nóż obraca się w garści
       }
       if (b.l) { b.l.position.set(0, 0, 0); b.l.rotation.set(0, 0, 0); b.l.visible = true; } if (b.mg) b.mg.visible = false;

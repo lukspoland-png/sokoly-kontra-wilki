@@ -25,6 +25,7 @@
     _wyplataRundy(kto) {
       const K = GRA.KASA; for (const d of ['A', 'B']) {
         let ile = K.remis, za = 'remis'; if (kto === d) { ile = K.wygrana; za = 'wygrana'; this.pasmoStrat[d] = 0; } else if (kto) { ile = Math.min(K.przegranaMaks, K.przegrana + K.seria * this.pasmoStrat[d]++); za = 'przegrana'; }
+        if (kto && kto !== d && this.bomba && d === this.atak && this.bomba.miejsce) for (const g of this.gracze) if (g.druzyna === d) this._wyplac(g, GRA.KASA.zaBombe, 'zaBombe'); // przegrali, ale bomba była podłożona
         for (const g of this.gracze) if (g.druzyna === d) this._wyplac(g, ile * (g.wyplata || 1), za); // na Łatwym człowiek dostaje za rundę o jedną czwartą więcej
       }
     },

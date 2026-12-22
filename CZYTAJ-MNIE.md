@@ -8,7 +8,7 @@ Z dysku:
 
 1. Otwórz folder `CS` na pulpicie (`Desktop\Cloude\CS`).
 2. Kliknij dwa razy **`index.html`**. Gra otworzy się w przeglądarce (najlepiej Chrome albo Edge).
-3. Wybierz mapę i kliknij **Graj**. Kursor zniknie — myszą się teraz rozglądasz.
+3. Wybierz tryb (**Bomba** albo **Wybij wszystkich**) i mapę, potem kliknij **Graj**. Kursor zniknie — myszą się teraz rozglądasz.
 4. **Esc** = pauza i odzyskanie kursora.
 
 Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj czarnego okna podczas grania.
@@ -32,7 +32,12 @@ Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie 
 | Prawy przycisk myszy | przybliżenie, luneta / lekki, bliski rzut / mocny cios nożem |
 | Spacja, C, Shift | skok, kucanie, cichy chód |
 | R | przeładowanie |
-| **E** | otwarcie skrzynki z zaopatrzeniem |
+| **E** | naciśnij: otwarcie skrzynki z zaopatrzeniem; przytrzymaj: podłożenie albo rozbrojenie bomby |
+| **G** | odłożenie bomby na ziemię |
+| **Z** | rozkaz „Za mną” |
+| **X** | rozkaz „Pilnuj tu” (miejsce, na które patrzysz) |
+| **T** | odwołanie rozkazu |
+| **F** | komu wydajesz rozkaz: wszystkim albo jednemu koledze |
 | **B** | sklep (tylko przed rundą) |
 | 1 2 3 4 lub kółko | broń główna, pistolet, granat odłamkowy, granat oślepiający |
 | **5** | koktajl Mołotowa |
@@ -41,6 +46,33 @@ Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie 
 | Q, Tab, Esc | poprzednia broń, tabela wyników, pauza |
 
 Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
+
+## Tryb z bombą
+
+Domyślny. Jedna drużyna podkłada bombę, druga jej w tym przeszkadza. Na początku każdej rundy gra pisze, co masz zrobić i gdzie iść. Zaczynasz w ataku, a role zamieniają się raz w meczu: po 2, 4 albo 7 rundach, zależnie od tego, do ilu wygranych gracie. Na każdej mapie są dwa miejsca podłożenia: żółte koła z numerem na ziemi, słupki z tabliczką, znaczniki na ekranie i na minimapie.
+
+- **Atak:** bombę niesie jeden z was. Wejdź z nią w koło i trzymaj **E** przez 3,5 sekundy. Puszczenie klawisza albo ruch przerywa. Gdy niosący zginie, bomba leży na ziemi i podnosi ją każdy z atakujących, kto na nią wejdzie.
+- **Obrona:** pilnujcie obu miejsc. Podłożoną bombę rozbrajasz, trzymając **E** przez 5 sekund.
+- Na podłożenie jest 120 sekund (na Łatwym 140). Bomba wybucha po 45 sekundach (na Łatwym po 60). Pika coraz szybciej, a na końcu robi duży wybuch, który rani obie drużyny.
+
+| Co się stało | Kto wygrywa rundę |
+|---|---|
+| bomba wybuchła | atak |
+| bomba rozbrojona | obrona |
+| czas minął, a bomby nie podłożono | obrona |
+| zginęli wszyscy obrońcy | atak |
+| zginęli wszyscy atakujący przed podłożeniem | obrona |
+| zginęli wszyscy atakujący po podłożeniu | nikt od razu: obrona musi jeszcze zdążyć rozbroić |
+
+Remisów w tym trybie nie ma. Podkładanie zaczęte przed końcem czasu można dokończyć.
+
+## Rozkazy dla kolegów
+
+**Z** „Za mną”, **X** „Pilnuj tu”, **T** odwołanie. Domyślnie słuchają wszyscy; **F** przełącza na jednego kolegę. Koledzy odpowiadają napisem i krótkim sygnałem, lista po lewej pokazuje, kto co robi, a pilnowane miejsce ma znacznik na ekranie i minimapie. Z rozkazem nadal strzelają, uciekają z ognia i ustępują Ci drogi.
+
+- Rozkaz znika, gdy kolega zginie, i na początku nowej rundy. „Za mną” znika też po Twojej śmierci, „Pilnuj tu” zostaje.
+- Gdy wróg podłoży bombę, obrońcy porzucają rozkazy i idą rozbrajać. Możesz wydać im nowe.
+- Kolega z bombą idzie za Tobą, ale gdy zostaje mało czasu, sam rusza ją podłożyć.
 
 ## Kasa i sklep
 
@@ -66,7 +98,10 @@ Przed każdą rundą masz 20 sekund na zakupy. Sklep otwiera się sam. Kupujesz 
 | asysta | 100 zł |
 | wygrana runda | 1400 zł (na Łatwym Ty: 1750 zł) |
 | przegrana runda | 900 zł, za każdą kolejną z rzędu o 300 zł więcej, do 1800 zł (na Łatwym Ty o jedną czwartą więcej) |
-| remis | 1000 zł (na Łatwym Ty: 1250 zł) |
+| podłożenie bomby | 300 zł |
+| rozbrojenie bomby | 400 zł |
+| przegrany atak, ale z podłożoną bombą | 250 zł dodatkowo dla każdego w drużynie |
+| remis (tylko „Wybij wszystkich”) | 1000 zł (na Łatwym Ty: 1250 zł) |
 
 - **Przeżyjesz rundę** — zostają broń, granaty i to, co zostało z kamizelki. Zdrowie i naboje są uzupełniane za darmo.
 - **Zginiesz** — sprzęt przepada, pieniądze zostają. Zaczynasz z „Kosem”, pistoletem i nożem.
@@ -91,7 +126,7 @@ Przed każdą rundą masz 20 sekund na zakupy. Sklep otwiera się sam. Kupujesz 
 
 ## Mapy
 
-| Mapa | Co na niej jest | Czas rundy |
+| Mapa | Co na niej jest | Czas rundy („Wybij wszystkich”) |
 |---|---|---|
 | Zamek | dziedziniec, chodnik na murach, stołp i baszta, lochy | do 170 s |
 | Las | jar, rzeka z mostem i kładkami, chaty, tartak, ambony | do 170 s |
@@ -102,7 +137,7 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 ## Stan gry (22.12.2026)
 
-**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
+**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, cztery mapy, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
 | Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
 |---|---|---|---|---|
@@ -111,12 +146,15 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 | Port | 59–60 | 59–60 | 52–56 | 26–39 ms (było 122) |
 | Las | 56–57 | 52–58 | 48–54 | 29–39 ms (było 76) |
 
-Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
+Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej. Tabela pochodzi sprzed dodania bomby. Potem obie wersje porównano obok siebie w tych samych miejscach map, przy włączonym w tle programie do projektowania, i klatka liczyła się tak samo długo.
 
-**Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
+**Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na telefonie i padzie.
 
 **Znane słabości:**
 
+- W trybie z bombą boty często wybijają się nawzajem, zanim ktoś podłoży bombę. Wybuch bomby widać więc rzadziej, niż by się chciało.
+- W meczach botów na Normalnym atak wygrywa w Porcie ok. 60% rund, na pozostałych mapach 41–54%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
+- Boty nie udają podkładania, nie rzucają dymu i nie ustalają między sobą planu.
 - Ceny i zarobki są dobrane na podstawie meczów botów, nie prawdziwych graczy. Mogą wymagać poprawek.
 - Luneta ma jedno przybliżenie. Kółko myszy zmienia wtedy broń, a nie powiększenie.
 - Żołnierz ze snajperką nie rusza zamkiem po strzale, gdy patrzysz na niego z boku. Widać to tylko we własnych rękach.
@@ -142,7 +180,8 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Three.js r188 w `lib/`. Wszystkie ścieżki są względne, więc folder działa też na GitHub Pages.
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
-- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice; `js/ekonomia.js` — kasa, ceny, zarobki, zakupy; `js/noz.js` — nóż (wszystkie działają w Node).
+- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice; `js/ekonomia.js` — kasa, ceny, zarobki, zakupy; `js/noz.js` — nóż; `js/bomba.js` — tryb z bombą, miejsca podłożenia i zasady wygranej; `js/rozkazy.js` — rozkazy; `js/zadania.js` — co boty robią z bombą i rozkazami (wszystkie działają w Node).
+- `js/widok-bomby.js` — model bomby, koła na ziemi i tabliczki.
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/pojazdy.js` — ciężarówka i wózek widłowy w Porcie razem z kolizjami; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
@@ -158,6 +197,9 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/zejscia.js [mapa]` — zwykły gracz schodzi i wchodzi każdymi schodami, także po granacie i po resecie rundy.
 - `testy/wybuchowe.js` — butle i gaśnice: strzał, granat, ogień, łańcuch, zaliczenie zabójstwa, zasłona, nowa runda.
 - `testy/sklep.js` — kasa, zakupy, wypłaty, nóż od tyłu, snajperka i zakupy botów.
+- `testy/bomba.js [mapa]` — każde zakończenie rundy, upuszczenie, przerwanie, zamiana stron, zniszczenia przy bombie.
+- `testy/rozkazy.js [mapa]` — chodzenie za graczem po schodach i przez drzwi, pilnowanie, odwołanie.
+- `testy/bomba-mecze.js [mapa] [mecze] [poziom] [ziarno]` — mecze botów z bombą: kto wygrywa i czym kończą się rundy.
 - `testy/mecz-botow.js` — pełny mecz botów bez przeglądarki.
 - `index.html?auto` — pokaz: Twoją postacią też gra bot.
 

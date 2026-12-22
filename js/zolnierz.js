@@ -138,7 +138,7 @@
       if (nl < 2) this.nogi(g, dt, swiat, V, y, ku);
       // --- tułów: ustawienie do celu niezależne od nóg, z zachowaną resztką kołysania z animacji
       const n = g.bron, kar = !!DLUGA[n], srt = n === 'strzelba', pis = n === 'pistolet', gr = !kar && !pis, poch = g.pitch, pr = A7.set(c, 0, -s).clone(); if (this.cel !== n || !this.bron[n].visible) { if (this.cel !== n) this.zmiana = 1; this.cel = n; for (const q in this.bron) { const b = this.bron[q]; b.visible = q === n; if (q !== n) this.grupa.remove(b); else if (b.parent !== this.grupa) this.grupa.add(b); } } /* w scenie zostaje tylko broń trzymana w ręku: niewidoczne też kosztują */ this.zmiana = Math.max(0, this.zmiana - dt * 3.4);
-      const skr = kar ? -0.55 : pis ? -0.08 : 0.2, prz = -0.10 - V * 0.012 - ku * 0.16, rz = this.rzutFaza(g, dt), SP = ['spine_01', 'spine_02', 'spine_03'];
+      const skr = kar ? -0.55 : pis ? -0.08 : 0.2, prz = -0.10 - V * 0.012 - ku * 0.16 - (g.robi ? 0.34 : 0), rz = this.rzutFaza(g, dt), SP = ['spine_01', 'spine_02', 'spine_03'];
       SP.forEach((k, i) => { const wa = [0.45, 0.75, 1][i], b = K[k]; b.getWorldQuaternion(Q1); Q2.setFromAxisAngle(OY, g.yaw + (skr + rz.skr) * wa); Q2.multiply(A_q.setFromAxisAngle(OX, prz * [0.6, 0.9, 1][i] + poch * [0.18, 0.36, 0.55][i] - this.bol * 0.18 * wa)); Q1.slerp(Q2, [0.55, 0.8, 0.9][i]); this.swiat(b, Q1); });
       Q2.setFromAxisAngle(OY, g.yaw + skr * 0.25); Q2.multiply(A_q.setFromAxisAngle(OX, poch * 0.75 - 0.06)); Q2.multiply(A_q.setFromAxisAngle(OZ, kar ? -0.16 : 0)); K.neck_01.getWorldQuaternion(Q1).slerp(Q2, 0.6); this.swiat(K.neck_01, Q1); Q2.setFromAxisAngle(OY, g.yaw).multiply(A_q.setFromAxisAngle(OX, poch * 0.95 - 0.05)).multiply(A_q.setFromAxisAngle(OZ, kar ? -0.13 : 0)); this.swiat(K.head, Q2);
       for (const q of ['l', 'r']) { K['clavicle_' + q].quaternion.identity(); K['clavicle_' + q].updateMatrixWorld(true); }
@@ -150,6 +150,10 @@
       // --- ręce
       const H = U[n], X = b.matrixWorld, naS = (o, q) => q.copy(o).transformDirection(X), LP = B1.set(c * 0.62 + s * 0.35, -0.95, -s * 0.62 + c * 0.35), LL = B2.set(-c * 0.5, -1, s * 0.5);
       if (rz.puszcz) { G3.localToWorld(B3.copy(b.position)); this.dlonNa('r', naS(H.p.F, B4), naS(H.p.P, B5), B3, LP, 0.25); } else this.dlonNa('r', naS(H.p.F, B4), naS(H.p.P, B5), B3.copy(H.p.t).applyMatrix4(X), LP, H.p.z, H.p.spust); b.visible = !rz.puszcz && !(gr && n !== 'noz' && g.ammo && g.ammo[n].mag === 0);
+      if (g.robi) { // przy bombie: broń na bok, obie dłonie nad skrzynką
+        b.visible = false; const q = Math.sin(this.t * 6) * 0.025; for (const [z, st] of [[1, 'r'], [-1, 'l']]) { B4.set(-z * 0.25, -0.45, -0.85).transformDirection(G3.matrixWorld); B5.set(-z * 0.55, -0.8, 0.1).transformDirection(G3.matrixWorld); this.dlonNa(st, B4, B5, G3.localToWorld(B3.set(z * 0.11, 0.30 + z * q, -0.52)), z > 0 ? LP : LL, 0.35); }
+        this.cien.visible = !!g.naZiemi && !this.ukryty; if (this.znak) this.znak.visible = true; this.zapamietaj(); return;
+      }
       if (b.mag) { b.mag.position.set(0, 0, 0); b.mag.visible = true; }
       let pom = 0; if (b.czo) { if (this.kick > 0.95) this.pompa = 0.62; this.pompa = Math.max(0, (this.pompa || 0) - dt); if (this.pompa > 0) { const t = 1 - this.pompa / 0.62; pom = plyn(t, 0.28, 0.52) * (1 - plyn(t, 0.58, 0.86)) * 0.085; } b.czo.position.z = pom; }
       if (gr) { G3.localToWorld(B3.set(-0.2 - rz.l * 0.12, bark.y - 0.38 + rz.l * 0.42, -0.24 - rz.l * 0.22)); B4.copy(LUZNA.F).transformDirection(G3.matrixWorld); B5.copy(LUZNA.P).transformDirection(G3.matrixWorld); this.dlonNa('l', B4, B5, B3, LL, LUZNA.z); }
