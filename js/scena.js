@@ -138,11 +138,11 @@
   };
   GRA.KSZT = { S, DETAL, plyta, belka };
   // własny model z js/rekwizyty.js: budowany wokół zera, potem przesunięty i obrócony na miejsce
-  function rekwizyt(gr, k) { const l = {}, g = (m) => l[m] || (l[m] = new Siatka()); GRA.REKWIZYTY[k.n](g, k); const M = new THREE.Matrix4().makeRotationY(k.ry || 0).setPosition(k.x, k.y || 0, k.z); for (const m in l) if (l[m].p.length) gr(m).dodaj(l[m].geo(), M); }
+  function rekwizyt(gr, k) { const l = {}, g = (m) => l[m] || (l[m] = new Siatka()); GRA.REKWIZYTY[k.n](g, k); const M = new THREE.Matrix4().makeRotationY(k.ry || 0).setPosition(k.x, k.y || 0, k.z); for (const m in l) if (l[m].p.length) gr(m).dodaj(l[m].geo(), M); if (k.celny) GRA.celneDodaj(l, M); }
   // ---------------------------------------------------------------- materiały
   // Docelowa średnia barwa powierzchni: tekstury z różnych źródeł są wyrównywane do wspólnej jasności
   const BARWA = { kamien: 0x9b958a, bruk: 0x7f796e, tynk: 0xdcd6cc, cegla: 0xb49a8a, trawa: 0x6a7048, ziemia: 0x69583f, asfalt: 0x5c5d60, chodnik: 0x98948c, lupek: 0x656a75, dachowka: 0xa2664a, deski: 0x94806a, bale: 0x8c6e4e, beton: 0xb4b0a6, kora: 0x7c6852, skala: 0x86847a, siano: 0xb89c5e, gont: 0x857a6c, kontener: 0xd8d8d8, blacha: 0xb4bcc0, stal: 0xb0b2b4, rdza: 0x8a6250 };
-  const POLYSK = { kontener: [0.7, 0.25], blacha: [0.6, 0.4], stal: [0.6, 0.45], metal: [0.55, 0.45], lakier: [0.35, 0.1], szyba: [0.12, 0.2], okno: [0.28, 0], guma: [0.9, 0], tkanina: [0.95, 0], drzwi: [0.6, 0], okiennica: [0.7, 0], szyldy: [0.6, 0], grafika: [0.5, 0] };
+  const POLYSK = { kontener: [0.7, 0.25], blacha: [0.6, 0.4], stal: [0.6, 0.45], metal: [0.55, 0.45], lakier: [0.35, 0.1], karoseria: [0.28, 0.12], szyba: [0.12, 0.2], okno: [0.28, 0], guma: [0.9, 0], tkanina: [0.95, 0], drzwi: [0.6, 0], okiennica: [0.7, 0], szyldy: [0.6, 0], grafika: [0.5, 0] };
   const MOD_BARWA = { m_beczka2: [3, 3, 3], m_auto: [4.4, 4.3, 4.1], m_glaz: [1.5, 1.5, 1.42] };
   const ZIEL = { mat: null, gl: null, trawa: null }, CZAS = { value: 0 }, PAM = {};
   const Z = GRA.zasoby;
@@ -173,7 +173,7 @@
   }
   GRA.materialSceny = material;
   // odbicie nieba bez pełnego PBR: [siła, rozmycie]
-  const BLASK = { szyba: [0.22, 1], okno: [0.16, 2], lakier: [0.10, 3], metal: [0.08, 4], kontener: [0.04, 5], stal: [0.05, 5], blacha: [0.06, 5], m_auto: [0.06, 3] };
+  const BLASK = { szyba: [0.22, 1], okno: [0.16, 2], lakier: [0.10, 3], karoseria: [0.10, 1.5], metal: [0.08, 4], kontener: [0.04, 5], stal: [0.05, 5], blacha: [0.06, 5], m_auto: [0.06, 3] };
   // zbyt kontrastowe zdjęcia przybliżamy do średniej barwy
   const KONTRAST = { stal: 0.7, kamien: 0.5, bruk: 0.8, dachowka: 0.75, cegla: 0.8, siano: 0.8 };
   function zlagodz(m, mat) {
@@ -286,8 +286,8 @@
   const matKsztaltu = (k) => (k.typ === 'teren' ? 'trawa' : k.typ === 'luk' ? 'beton' : k.typ === 'model' ? k.n : k.typ === 'skala' ? 'm_glaz' : k.typ === 'szyld' ? 'szyldy' : k.typ === 'plachta' ? 'tkanina' : k.typ === 'posag' ? 'kamien' : k.mat === 'skrzynia' ? 'deski' : k.mat);
   // lista plików potrzebnych danej mapie
   GRA.zasobyMapy = (mapa) => { const s = new Set(['niebo_' + mapa.id]); for (const k of mapa.ksztalty) { if (R[k.typ]) { s.add('zielen'); if (k.typ === 'drzewo') s.add('kora'); continue; } if (k.typ === 'pochodnia') { s.add('deski'); continue; } if (k.typ === 'lampa' || k.typ === 'maszt') continue; if (k.typ === 'stopnie') { for (const q of k.mat === 'beton' ? ['beton'] : k.mat === 'deski' ? ['deski', 'bale'] : ['stal']) s.add(q); continue; } if (k.typ === 'rek') { for (const q of GRA.REKWIZYTY[k.n].mat) s.add(q); continue; } if (k.typ === 'woz') { s.add('deski').add('siano'); continue; } if (k.mat === 'gont') s.add('deski'); if (k.typ === 'flaga') { s.add('bale'); continue; } const m = matKsztaltu(k); if (BARWA[m] !== undefined || m.startsWith('m_')) s.add(m); if (m === 'trawa') s.add('ziemia'); if (m === 'tynk') s.add('cegla'); } if (mapa.kepki) s.add('zielen'); return [...s]; };
-  GRA.zbudujScene = (mapa, jakosc, ren) => {
-    const sc = new THREE.Scene(), gr = {}, DZIEL = { zielen: 1, kora: 1, tynk: 1, beton: 1, okno: 1, cegla: 1, metal: 1, m_glaz: 1, m_auto: 1, m_pien2: 1, m_pniak: 1 }; let sek = ''; const grupa = (m) => { const id = DZIEL[m] ? m + sek : m; if (!gr[id]) { gr[id] = new Siatka(); gr[id].mat = m; } return gr[id]; }, pochodnie = [], flagi = [], lampy = [], KR = []; let pop = null; // KR: które trójkąty należą do części mapy, którą można zburzyć
+  GRA.zbudujScene = (mapa, jakosc, ren) => { GRA.celneOd();
+    const sc = new THREE.Scene(), gr = {}, DZIEL = { zielen: 1, kora: 1, tynk: 1, beton: 1, okno: 1, cegla: 1, metal: 1, karoseria: 1, guma: 1, stal: 1, m_glaz: 1, m_auto: 1, m_pien2: 1, m_pniak: 1 }; let sek = ''; const grupa = (m) => { const id = DZIEL[m] ? m + sek : m; if (!gr[id]) { gr[id] = new Siatka(); gr[id].mat = m; } return gr[id]; }, pochodnie = [], flagi = [], lampy = [], KR = []; let pop = null; // KR: które trójkąty należą do części mapy, którą można zburzyć
     const domknij = () => { if (!pop) return; const t = KR[pop.kr] || (KR[pop.kr] = []); for (const id in gr) { const a = pop.l[id] || 0, b = gr[id].i.length; if (b > a) t.push([id, a, b - a]); } pop = null; };
     for (const k of mapa.ksztalty) {
       domknij(); if (k.kr !== undefined) { pop = { kr: k.kr, l: {} }; for (const id in gr) pop.l[id] = gr[id].i.length; }

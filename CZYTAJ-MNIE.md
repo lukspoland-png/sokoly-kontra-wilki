@@ -81,6 +81,7 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 
 - Boty wchodzą na piętra, dachy i do podziemi dużo częściej niż wcześniej, ale do ładowni statku w Porcie nadal rzadko (w co trzeciej–szóstej rundzie).
 - Zniszczyć można tylko wybrane miejsca. Rozwalona ściana znika kawałkiem w całości, a nie w dowolnym kształcie.
+- Ciężarówka i wózek w Porcie stoją w miejscu: nie da się nimi jeździć ani ich zniszczyć. Pękają tylko szyby ciężarówki, a opony i światła wytrzymują ostrzał. Kabina ciężarówki jest zamknięta także po wybiciu szyb.
 - Chmura z gaśnicy przy ścianie lub suficie bywa ucięta prostą krawędzią, a na ziemi widać pod nią prześwit. Słabego wybuchu gaśnicy prawie nigdy nie wystarczy, żeby kogoś zabić.
 - Boty rzadko celują w butle: kilka razy na mecz na Normalnym i Trudnym, prawie nigdy na Łatwym. Większość butli wybucha od zabłąkanych kul.
 - Leje to złudzenie głębi: nie da się do nich wejść ani w nich schować. Naraz widać najwyżej 12, najstarsze znikają. Z bardzo bliska i pod ostrym kątem widać, że dno jest płaskie.
@@ -100,7 +101,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
 - `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice (wszystkie działają w Node).
-- `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/zapasy.js` — skrzynki z zaopatrzeniem.
+- `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/pojazdy.js` — ciężarówka i wózek widłowy w Porcie razem z kolizjami; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).

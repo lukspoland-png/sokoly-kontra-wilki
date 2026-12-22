@@ -11,10 +11,10 @@
   function siatkaSzyb(lista) {
     const p = [], n = [], s = [], cale = [], rozb = [], zak = [], los = GRA.losowy(17);
     for (const b of lista) {
-      const osX = b.x1 - b.x0 > b.z1 - b.z0, W = osX ? b.x1 - b.x0 : b.z1 - b.z0, H = b.y1 - b.y0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-      const w = (u, v, br, t) => { p.push(osX ? b.x0 + u : cx, b.y0 + v, osX ? cz : b.z0 + u); n.push(osX ? 0 : 1, 0, osX ? 1 : 0); s.push(u + b.x0 + b.z0, v, br, t); return p.length / 3 - 1; };
-      const a = cale.length, M = Math.min(0.2, W / 3, H / 3), z = [w(0, 0, 0, 0), w(W, 0, 0, 0), w(W, H, 0, 0), w(0, H, 0, 0)], q = [w(M, M, M, 0), w(W - M, M, M, 0), w(W - M, H - M, M, 0), w(M, H - M, M, 0)];
-      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; cale.push(z[i], z[j], q[j], z[i], q[j], q[i]); } cale.push(q[0], q[1], q[2], q[0], q[2], q[3]);
+      const osX = b.x1 - b.x0 > b.z1 - b.z0, W = b.siat ? b.siat.W : osX ? b.x1 - b.x0 : b.z1 - b.z0, H = b.siat ? b.siat.H : b.y1 - b.y0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+      const G = b.siat, w = G ? (u, v, br, t) => { const q = G.f(u, v); p.push(q[0], q[1], q[2]); n.push(q[3], q[4], q[5]); s.push(u + b.x0 + b.z0, v, br, t); return p.length / 3 - 1; } : (u, v, br, t) => { p.push(osX ? b.x0 + u : cx, b.y0 + v, osX ? cz : b.z0 + u); n.push(osX ? 0 : 1, 0, osX ? 1 : 0); s.push(u + b.x0 + b.z0, v, br, t); return p.length / 3 - 1; };
+      const a = cale.length, M = Math.min(0.2, W / 3, H / 3); if (G) { /* wygięta szyba pojazdu: siatka zamiast jednej płytki */ const K = []; for (let j = 0; j <= G.nv; j++) for (let i = 0; i <= G.nu; i++) { const u = (W * i) / G.nu, v = (H * j) / G.nv; K.push(w(u, v, Math.min(u, v, W - u, H - v, M), 0)); } for (let j = 0; j < G.nv; j++) for (let i = 0; i < G.nu; i++) { const q = j * (G.nu + 1) + i, r = q + G.nu + 1; cale.push(K[q], K[q + 1], K[r + 1], K[q], K[r + 1], K[r]); } } const z = G ? null : [w(0, 0, 0, 0), w(W, 0, 0, 0), w(W, H, 0, 0), w(0, H, 0, 0)], q = G ? null : [w(M, M, M, 0), w(W - M, M, M, 0), w(W - M, H - M, M, 0), w(M, H - M, M, 0)];
+      if (!G) { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; cale.push(z[i], z[j], q[j], z[i], q[j], q[i]); } cale.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
       const c = rozb.length; // ostre resztki wzdłuż całej ramy
       const bok = (L, f) => { let t = 0; while (t < L - 0.02) { const d = Math.min(L - t, 0.07 + los() * 0.17), h = los() < 0.16 ? 0.02 : (0.04 + los() * los() * 0.3) * Math.min(1, Math.min(W, H) * 0.8), m = t + d * (0.15 + los() * 0.7); rozb.push(w(...f(t, 0), 0, 1), w(...f(t + d, 0), 0, 1), w(...f(m, h), 0.03 + h * 0.2, 1)); t += d; } };
       bok(W, (t, h) => [t, h]); bok(W, (t, h) => [t, H - h]); bok(H, (t, h) => [h, t]); bok(H, (t, h) => [W - h, t]); zak.push([a, cale.length - a, c, rozb.length - c]);

@@ -1,6 +1,6 @@
 // Jak często boty bywają na piętrach, dachach, w podziemiach i w ładowni: node testy/pietra.js [mapa] [mecze] [poziom] [katalog innej wersji gry]
 const fs = require('fs'), vm = require('vm'), path = require('path'), K = process.argv[5] || path.join(__dirname, '..');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'wybuchowe']) if (fs.existsSync(path.join(K, 'js', f + '.js'))) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe']) if (fs.existsSync(path.join(K, 'js', f + '.js'))) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
 const nazwa = process.argv[2] || 'zamek', ile = +(process.argv[3] || 4), poziom = process.argv[4] || 'latwy';
 const MIEJSCA = {
   zamek: { 'mury, dachy, taras': (g) => g.y >= 3.5 && g.y < 7, 'szczyt baszty': (g) => g.y >= 7, lochy: (g) => g.y < -2.5 },

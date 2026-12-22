@@ -1,7 +1,7 @@
 // Kontrola map bez przeglądarki: node testy/mapy.js [mapa] [liczba meczów] [poziom]
 // Sprawdza, czy wszystkie punkty patrolowe są osiągalne, czy boty się nie zacinają, nie wypadają z mapy i czy mecze się kończą.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'wybuchowe']) { const p = path.join(__dirname, '../js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), f); }
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe']) { const p = path.join(__dirname, '../js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), f); }
 const nazwa = process.argv[2] || 'zamek', ile = +(process.argv[3] || 4), poziom = process.argv[4] || 'normalny';
 const mapa = GRA.MAPY[nazwa](), G = mapa.granice, t0 = Date.now(), naw = new GRA.Nawigacja(new GRA.Swiat(mapa), G); let zle = 0;
 console.log(`${nazwa}: brył ${mapa.bryly.length}, kształtów ${mapa.ksztalty.length}, węzłów ${naw.w.length}, połączonych ${naw.ile} (${Math.round((100 * naw.ile) / naw.w.length)}%), nawigacja ${Date.now() - t0} ms`);

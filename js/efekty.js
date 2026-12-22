@@ -71,11 +71,12 @@
     // błysk światła na ścianach i ludziach: siła gaśnie w czasie t
     swiec(x, y, z, r, moc, kol, t) { this.bly.push({ x, y, z, r, moc, kol, t, z0: t }); if (this.bly.length > 6) this.bly.shift(); }
     strzal(od, k, n, mat, krew) {
+      const cel = !krew && n ? GRA.celnePunkt(od, k) : undefined; if (cel) { k = cel.k; n = cel.n; } // obłe pojazdy: ślad ląduje na prawdziwej blasze
       const m = this.smugi[(this.nS = (this.nS + 1) % SM)], v = V.set(k.x - od.x, k.y - od.y, k.z - od.z), L = v.length();
       if (L > 2) { m.visible = true; m.userData.t = 0.07; m.position.set((od.x + k.x) / 2, (od.y + k.y) / 2, (od.z + k.z) / 2); m.lookAt(k.x, k.y, k.z); m.scale.z = L; }
       if (krew) { for (let i = 0; i < 7; i++) this.cz(k.x, k.y, k.z, R(2), R(2) + 0.6, R(2), 0.07, 0.16, 0.35, [0.5, 0.07, 0.05], 0.8, 5); return; }
-      if (!n) return;
-      const zie = mat === null || mat === 'trawa', dr = DREWNO.includes(mat), me = mat === 'metal' || mat === 'lakier' || mat === 'stal' || mat === 'blacha' || mat === 'kontener', c = dr ? [0.62, 0.46, 0.28] : zie ? [0.5, 0.45, 0.36] : [0.75, 0.72, 0.66];
+      if (!n || cel === null) return;
+      const zie = mat === null || mat === 'trawa', dr = DREWNO.includes(mat), me = mat === 'metal' || mat === 'lakier' || mat === 'karoseria' || mat === 'stal' || mat === 'blacha' || mat === 'kontener', c = dr ? [0.62, 0.46, 0.28] : zie ? [0.5, 0.45, 0.36] : [0.75, 0.72, 0.66];
       for (let i = 0; i < 6; i++) this.cz(k.x + n.x * 0.03, k.y + n.y * 0.03, k.z + n.z * 0.03, n.x * 2 + R(2.4), n.y * 2 + R(2.4) + 0.6, n.z * 2 + R(2.4), 0.05, 0.03, 0.4, me ? [1, 0.85, 0.4] : c, 1, 9);
       this.cz(k.x + n.x * 0.08, k.y + n.y * 0.08, k.z + n.z * 0.08, n.x * 0.5, 0.3, n.z * 0.5, 0.12, 0.5, 0.6, c, 0.4, 0, 2);
       Q.setFromUnitVectors(OZ, V.set(n.x, n.y, n.z)); this.nL = (this.nL + 1) % SL; this.sl[this.nL] = { x: k.x - n.x * 0.03, y: k.y - n.y * 0.03, z: k.z - n.z * 0.03 }; this.slady.setMatrixAt(this.nL, M4.compose(V.set(k.x + n.x * 0.012, k.y + n.y * 0.012, k.z + n.z * 0.012), Q, W.set(1, 1, 1))); this.slady.instanceMatrix.needsUpdate = true; this.slady.visible = true;
