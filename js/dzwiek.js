@@ -26,10 +26,20 @@
   // przesterowanie i wyrównanie szczytu
   const nasyc = (d, moc, szczyt) => { let m = 1e-6; for (let i = 0; i < d.length; i++) { d[i] = Math.tanh(d[i] * moc); m = Math.max(m, Math.abs(d[i])); } const n = Math.min(d.length, 400); for (let i = 0; i < d.length; i++) d[i] *= (szczyt / m) * Math.min(1, (d.length - i) / n); };
 
+  // bas słyszalny też na głośnikach laptopa: do niskiego uderzenia dochodzą jego ciche krotności (ucho samo dopowiada sobie dół)
+  const bas = (d, sr, f0, f1, tf, ta, g, od) => { let p = 0; for (let i = ((od || 0) * sr) | 0; i < d.length; i++) { const t = i / sr - (od || 0); if (t > ta * 8) break; p += (TAU * (f1 + (f0 - f1) * Math.exp(-t / tf))) / sr; const e = Math.min(1, t / 0.0015) * Math.exp(-t / ta), h = Math.exp(-t / (ta * 0.55)); d[i] += g * e * (Math.sin(p) + 0.42 * h * Math.sin(2 * p + 0.4) + 0.26 * h * Math.sin(3 * p + 0.9)); } };
   const WZOR = {
-    karabin: [5, 0.6, (d, sr) => { fala(d, sr, 0, R(0.0026, 0.0032), 1.5); szumOpad(d, sr, { od: 0, f0: 14000, f1: 4000, tf: 0.008, ta: 0.012, g: 5.4 }); szumOpad(d, sr, { od: 0.001, f0: R(4300, 5300), f1: 560, tf: 0.034, ta: R(0.05, 0.06), g: 3.6 }); szumOpad(d, sr, { od: 0.012, f0: 1050, f1: 170, tf: 0.1, ta: 0.13, g: 0.8, at: 0.01 }); dol(d, sr, R(300, 345), 125, 0.013, 0.036, 0.75); dol(d, sr, R(112, 128), 42, 0.03, 0.085, 0.78); metal(d, sr, R(0.05, 0.058), [2000, 3150, 4500], 0.009, 0.5); nasyc(d, 1.5, 0.95); }],
-    pistolet: [5, 0.32, (d, sr) => { fala(d, sr, 0, R(0.0011, 0.0014), 1.25); szumOpad(d, sr, { od: 0, f0: 16000, f1: 7000, tf: 0.006, ta: 0.009, g: 6.2 }); szumOpad(d, sr, { od: 0.0005, f0: R(6800, 8000), f1: 1200, tf: 0.017, ta: R(0.025, 0.031), g: 4 }); szumOpad(d, sr, { od: 0.006, f0: 1300, f1: 260, tf: 0.05, ta: 0.06, g: 0.5, at: 0.005 }); dol(d, sr, R(385, 445), 170, 0.011, 0.028, 0.85); dol(d, sr, 150, 62, 0.02, 0.045, 0.3); metal(d, sr, R(0.04, 0.047), [2650, 4000, 5900], 0.007, 0.5); nasyc(d, 1.5, 0.95); }],
-    wybuch: [3, 3.4, (d, sr) => { fala(d, sr, 0, 0.009, 2); szumOpad(d, sr, { od: 0, f0: 10000, f1: 1800, tf: 0.03, ta: 0.06, g: 4.6 }); szumOpad(d, sr, { od: 0.002, f0: 2500, f1: 125, tf: 0.2, ta: 0.46, g: 2.6 }); szumOpad(d, sr, { od: 0.05, f0: 420, f1: 80, tf: 0.6, ta: 0.95, g: 0.9, at: 0.05 }); dol(d, sr, 74, 27, 0.14, 0.55, 1.3); for (let i = 0; i < 26; i++) szumOpad(d.subarray(0, Math.min(d.length, ((0.5 + i * 0.07) * sr) | 0)), sr, { od: 0.25 + i * 0.06 + los() * 0.05, f0: R(1500, 5000), f1: 900, tf: 0.01, ta: R(0.004, 0.014), g: 0.5 * Math.exp(-i / 11) }); nasyc(d, 1.3, 0.98); }],
+    karabin: [5, 0.75, (d, sr) => { fala(d, sr, 0, R(0.0026, 0.0032), 1.5); szumOpad(d, sr, { od: 0, f0: 14000, f1: 4200, tf: 0.008, ta: 0.012, g: 5.6 }); szumOpad(d, sr, { od: 0.001, f0: R(4300, 5300), f1: 520, tf: 0.034, ta: R(0.05, 0.06), g: 4.3 }); szumOpad(d, sr, { od: 0.010, f0: 800, f1: 130, tf: 0.12, ta: 0.17, g: 1.05, at: 0.01 }); bas(d, sr, R(235, 265), 92, 0.02, 0.075, 1.3); dol(d, sr, R(96, 108), 44, 0.035, 0.11, 0.72); metal(d, sr, R(0.05, 0.058), [2000, 3150, 4500], 0.009, 0.42); nasyc(d, 1.35, 0.95); }],
+    pistolet: [5, 0.42, (d, sr) => { fala(d, sr, 0, R(0.0011, 0.0014), 1.25); szumOpad(d, sr, { od: 0, f0: 16000, f1: 7000, tf: 0.006, ta: 0.009, g: 6.2 }); szumOpad(d, sr, { od: 0.0005, f0: R(6300, 7400), f1: 1000, tf: 0.018, ta: R(0.027, 0.033), g: 4.1 }); szumOpad(d, sr, { od: 0.006, f0: 1000, f1: 190, tf: 0.06, ta: 0.085, g: 0.75, at: 0.005 }); bas(d, sr, R(265, 300), 112, 0.014, 0.05, 1.1); dol(d, sr, 128, 58, 0.024, 0.065, 0.5); metal(d, sr, R(0.04, 0.047), [2650, 4000, 5900], 0.007, 0.45); nasyc(d, 1.35, 0.95); }],
+    // strzelba: szeroki, ciężki huk z długim dołem
+    strzelba: [4, 1.0, (d, sr) => { fala(d, sr, 0, R(0.0038, 0.0046), 1.8); szumOpad(d, sr, { od: 0, f0: 12000, f1: 3200, tf: 0.010, ta: 0.018, g: 5.2 }); szumOpad(d, sr, { od: 0.001, f0: R(3300, 3900), f1: 330, tf: 0.05, ta: R(0.085, 0.1), g: 4.2 }); szumOpad(d, sr, { od: 0.012, f0: 620, f1: 95, tf: 0.16, ta: 0.25, g: 1.3, at: 0.012 }); bas(d, sr, R(190, 210), 74, 0.026, 0.11, 1.55); dol(d, sr, 84, 36, 0.05, 0.18, 0.95); nasyc(d, 1.4, 0.97); }],
+    // pistolet maszynowy: krótki, suchy, z wyraźnym stukiem zamka
+    pm: [6, 0.36, (d, sr) => { fala(d, sr, 0, R(0.0013, 0.0016), 1.2); szumOpad(d, sr, { od: 0, f0: 13000, f1: 5200, tf: 0.006, ta: 0.009, g: 5.2 }); szumOpad(d, sr, { od: 0.0005, f0: R(4600, 5400), f1: 760, tf: 0.02, ta: R(0.028, 0.034), g: 3.5 }); bas(d, sr, R(240, 265), 104, 0.014, 0.05, 1.15); dol(d, sr, 112, 54, 0.022, 0.06, 0.45); metal(d, sr, R(0.030, 0.036), [1700, 2900, 4300], 0.008, 0.6); nasyc(d, 1.35, 0.93); }],
+    wybuch: [3, 5.2, (d, sr) => { fala(d, sr, 0, 0.012, 2.2); szumOpad(d, sr, { od: 0, f0: 10000, f1: 1500, tf: 0.03, ta: 0.07, g: 4.4 }); szumOpad(d, sr, { od: 0.002, f0: 2100, f1: 95, tf: 0.24, ta: 0.6, g: 2.5 }); szumOpad(d, sr, { od: 0.06, f0: 300, f1: 52, tf: 0.9, ta: 1.45, g: 1.25, at: 0.06 }); bas(d, sr, 98, 36, 0.12, 0.42, 1.25); dol(d, sr, 60, 22, 0.2, 0.95, 1.5); dol(d, sr, 46, 26, 0.3, 0.8, 0.7, 0.16); for (let i = 0; i < 38; i++) szumOpad(d.subarray(0, Math.min(d.length, ((0.55 + i * 0.085) * sr) | 0)), sr, { od: 0.28 + i * 0.075 + los() * 0.06, f0: R(1200, 4600), f1: 800, tf: 0.01, ta: R(0.004, 0.016), g: 0.42 * Math.exp(-i / 14) }); nasyc(d, 1.25, 0.98); }],
+    // waląca się ściana: tąpnięcie, sypiący się gruz, pojedyncze cegły i szelest pyłu
+    sciana: [3, 2.6, (d, sr) => { bas(d, sr, 88, 40, 0.06, 0.2, 1.1); szumOpad(d, sr, { od: 0, f0: 1500, f1: 180, tf: 0.3, ta: 0.42, g: 1.5, at: 0.03 }); for (let i = 0; i < 46; i++) { const t = 0.05 + Math.pow(los(), 1.5) * 1.7, g = (1 - t / 2) * R(0.25, 1); dol(d.subarray(0, Math.min(d.length, ((t + 0.25) * sr) | 0)), sr, R(150, 420), R(70, 130), 0.012, R(0.012, 0.035), g * 0.7, t); metalik(d, sr, t, R(700, 2600), R(0.006, 0.02), g * 0.8); } szumOpad(d, sr, { od: 0.25, f0: 5200, f1: 1800, tf: 0.8, ta: 0.55, g: 0.22, at: 0.2 }); nasyc(d, 1.2, 0.92); }],
+    // pękające drewno: trzask włókien i spadające deski
+    trzask: [4, 1.3, (d, sr) => { bas(d, sr, 170, 80, 0.02, 0.06, 0.9); for (let i = 0; i < 16; i++) { const t = Math.pow(los(), 2.2) * 0.4; metalik(d, sr, t, R(1200, 5200), R(0.003, 0.014), R(0.5, 1.4) * (1 - t)); } for (let i = 0; i < 9; i++) { const t = 0.22 + los() * 0.7, f = R(240, 620); metal(d, sr, t, [f, f * 2.3, f * 3.9], R(0.012, 0.03), R(0.4, 1) * (1.1 - t)); } nasyc(d, 1.2, 0.88); }],
     // ogień: niski szum i trzaski; 3 s w pętli
     ogien: [1, 3, (d, sr) => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { a += 0.035 * (los() * 2 - 1 - a); b += 0.004 * (los() * 2 - 1 - b); d[i] = (a * 1.5 + b * 5) * (0.75 + 0.25 * Math.sin(i / sr * TAU / 1.5)); } for (let i = 0; i < 95; i++) { const t = los() * 2.9; metalik(d, sr, t, R(900, 5200), R(0.002, 0.012), R(0.05, 0.42)); } for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[d.length - 2000 + i] * (1 - k); } nasyc(d, 1, 0.7); }],
     // tłuczone szkło: trzask i sypiące się odłamki
@@ -68,14 +78,15 @@
       this.gluchy = c.createBiquadFilter(); this.gluchy.type = 'lowpass'; this.gluchy.frequency.value = 20000; this.gluchy.connect(this.wyj);
       const b = (this.szum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       this.pog = c.createConvolver(); this.pogG = c.createGain(); this.pog.connect(this.pogG); this.pogG.connect(this.gluchy); this.miejsce('wiatr');
-      this.nagr = {}; this.ostW = {}; for (const n in WZOR) { const [ile, sek, f] = WZOR[n]; this.nagr[n] = Array.from({ length: ile }, () => bufor(c, sek, 1, f)); }
+      this.nagr = {}; this.ostW = {}; const L = Object.keys(WZOR), dalej = () => { const n = L.shift(); if (!n || this.c !== c) return; this.wez(n); setTimeout(dalej, 30); }; if (!this.test) setTimeout(dalej, 30); // po kolei w tle, żeby kliknięcie „Graj” nie przycięło
       if (this._tlo) this.tlo(this._tlo);
     }
+    wez(n) { return this.nagr[n] || (this.nagr[n] = Array.from({ length: WZOR[n][0] }, () => bufor(this.c, WZOR[n][1], 1, WZOR[n][2]))); }
     glosnosc(v) { this.glos = v; if (this.c) this.wyj.gain.value = v; }
     miejsce(n) { const m = MIEJSCE[n] || MIEJSCE.wiatr; this.irP = this.irP || {}; this.pog.buffer = this.irP[n] = this.irP[n] || poglosBuf(this.c, m); this.pogG.gain.value = m.poz; }
     // Odtwarza gotowy wariant: inny niż poprzednio, z lekko losową wysokością, głośnością i barwą
     probka(n, p, o) {
-      const c = this.c, W = this.nagr[n]; let i = (los() * W.length) | 0; if (i === this.ostW[n]) i = (i + 1) % W.length; this.ostW[n] = i;
+      const c = this.c, W = this.wez(n); let i = (los() * W.length) | 0; if (i === this.ostW[n]) i = (i + 1) % W.length; this.ostW[n] = i;
       const s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(), suchy = c.createGain(); s.buffer = W[i]; s.playbackRate.value = R(1 - o.los, 1 + o.los); b.type = 'lowpass'; let v = o.g * R(0.86, 1.08), f = R(15000, 19000), pan = 0, l = 0, sch = 1;
       if (p) {
         const u = this.uszy, dx = p.x - u.x, dz = p.z - u.z; l = Math.hypot(dx, dz, (p.y || 0) - u.y); const z = Math.max(0, 1 - l / o.zasieg); v *= (z * z * 1.0) / (1 + l * 0.035); if (v < 0.003) return;
@@ -98,14 +109,17 @@
     ton(o, typ, f0, f1, v, a, op) { const c = this.c, t = c.currentTime + (op || 0), s = c.createOscillator(), g = c.createGain(); s.type = typ; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(Math.max(15, f1), t + a); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + a); s.connect(g); g.connect(o); s.start(t); s.stop(t + a + 0.03); }
     graj(n, p, moj) {
       if (!this.c || (this.c.state !== 'running' && !this.test)) return; let o;
+      if (n === 'szklo' || n === 'trzask' || n === 'sciana') { const t = this.c.currentTime, q = (this._tlok = this._tlok || {}); q[n] = (q[n] || []).filter((v) => t - v < 0.12); if (q[n].length > 1) return; q[n].push(t); } // wiele rzeczy naraz: nie nakładamy dziesięciu takich samych trzasków
       switch (n) {
         case 'karabin': this.probka('karabin', moj ? null : p, { g: moj ? 0.95 : 0.8, zasieg: 110, echo: 0.55, los: 0.045 }); break;
         case 'pistolet': this.probka('pistolet', moj ? null : p, { g: moj ? 0.95 : 0.8, zasieg: 95, echo: 0.42, los: 0.05 }); break;
-        case 'strzelba': this.probka(this.nagr.strzelba ? 'strzelba' : 'karabin', moj ? null : p, { g: moj ? 1 : 0.9, zasieg: 115, echo: 0.6, los: 0.04 }); this.probka('pompka', moj ? null : p, { g: 0.32, zasieg: 20, echo: 0.05, los: 0.02 }); break;
-        case 'pm': this.probka(this.nagr.pm ? 'pm' : 'pistolet', moj ? null : p, { g: moj ? 0.85 : 0.75, zasieg: 90, echo: 0.4, los: 0.05 }); break;
+        case 'strzelba': this.probka('strzelba', moj ? null : p, { g: moj ? 1 : 0.9, zasieg: 115, echo: 0.6, los: 0.04 }); this.probka('pompka', moj ? null : p, { g: 0.32, zasieg: 20, echo: 0.05, los: 0.02 }); break;
+        case 'pm': this.probka('pm', moj ? null : p, { g: moj ? 0.85 : 0.75, zasieg: 90, echo: 0.4, los: 0.05 }); break;
         case 'skrzynka': this.probka('skrzynka', moj ? null : p, { g: 0.5, zasieg: 22, echo: 0.1, los: 0.03 }); break;
-        case 'szklo': this.probka('szklo', p, { g: 0.7, zasieg: 55, echo: 0.2, los: 0.09 }); break;
-        case 'butelka': this.probka('szklo', p, { g: 0.8, zasieg: 60, echo: 0.25, los: 0.06 }); break;
+        case 'sciana': this.probka('sciana', p, { g: 1.15, zasieg: 85, echo: 0.35, los: 0.07 }); break;
+        case 'trzask': this.probka('trzask', p, { g: 0.85, zasieg: 65, echo: 0.22, los: 0.1 }); break;
+        case 'szklo': this.probka('szklo', p, { g: 1.5, zasieg: 55, echo: 0.2, los: 0.09 }); break;
+        case 'butelka': this.probka('szklo', p, { g: 1.5, zasieg: 60, echo: 0.25, los: 0.06 }); break;
         case 'zaplon': if (!(o = this.kan(p, 60, 0.25))) return; this.sz(o, 'lowpass', 300, 1500, 0.7, 0.9, 0.5); this.sz(o, 'lowpass', 1400, 160, 0.8, 0.9, 0.9, 0.22); this.ton(o, 'sine', 70, 38, 0.6, 0.4); break;
         case 'krok': if (!(o = this.kan(moj ? null : p, 19))) return; this.sz(o, 'lowpass', R(600, 900), 150, 1, moj ? 0.13 : 0.55, 0.09); this.ton(o, 'sine', R(85, 105), 50, moj ? 0.08 : 0.3, 0.06); break;
         case 'skok': if (!(o = this.kan(moj ? null : p, 16))) return; this.sz(o, 'bandpass', 500, 1100, 1, 0.14, 0.13); break;
@@ -115,7 +129,7 @@
         case 'pusty': o = this.kan(null); this.sz(o, 'bandpass', 3000, 2400, 7, 0.4, 0.03); break;
         case 'zamach': if (!(o = this.kan(moj ? null : p, 12))) return; this.ton(o, 'triangle', 2600, 2100, 0.12, 0.06); this.sz(o, 'bandpass', 700, 1600, 1.2, 0.22, 0.2, 0.2); break;
         case 'odbicie': if (!(o = this.kan(p, 26))) return; this.ton(o, 'triangle', R(900, 1100), 500, 0.35, 0.06); this.sz(o, 'bandpass', 2200, 900, 3, 0.3, 0.04); break;
-        case 'wybuch': this.probka('wybuch', p, { g: 1.5, zasieg: 140, echo: 0.8, los: 0.06 }); break;
+        case 'wybuch': this.probka('wybuch', p, { g: 1.55, zasieg: 150, echo: 0.85, los: 0.06 }); break;
         case 'blysk': if (!(o = this.kan(p, 90, 0.8))) return; this.sz(o, 'highpass', 1400, 700, 0.5, 1.2, 0.24); this.ton(o, 'square', 720, 150, 0.35, 0.09); break;
         case 'dzwon': { o = this.c.createGain(); o.connect(this.wyj); const t = p.sila; this.ton(o, 'sine', 3950, 3880, 0.13 * t, 1 + 3.4 * t); const f = this.gluchy.frequency, c = this.c.currentTime; f.cancelScheduledValues(c); f.setValueAtTime(20000 - 19400 * Math.min(1, t * 1.5), c); f.exponentialRampToValueAtTime(20000, c + 1 + 3 * t); break; }
         case 'trafil': o = this.kan(null); this.ton(o, 'triangle', 1500, 1200, 0.16, 0.05); break;
@@ -134,7 +148,7 @@
     // zapętlony odgłos każdej płonącej plamy, z głośnością i kierunkiem zależnymi od miejsca słuchacza
     ogien(lista) {
       if (!this.c || this.c.state !== 'running') return; this.og = this.og || new Map(); const c = this.c, t = c.currentTime, zyje = new Set();
-      for (const o of lista) { zyje.add(o.id); let q = this.og.get(o.id); if (!q) { const s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(), w = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = this.nagr.ogien[0]; s.loop = true; s.playbackRate.value = R(0.92, 1.08); b.type = 'lowpass'; g.gain.value = 0; s.connect(b); b.connect(g); if (w) { g.connect(w); w.connect(this.gluchy); } else g.connect(this.gluchy); s.start(0, los() * 2.5); q = { s, g, b, w }; this.og.set(o.id, q); }
+      for (const o of lista) { zyje.add(o.id); let q = this.og.get(o.id); if (!q) { const s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(), w = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = this.wez('ogien')[0]; s.loop = true; s.playbackRate.value = R(0.92, 1.08); b.type = 'lowpass'; g.gain.value = 0; s.connect(b); b.connect(g); if (w) { g.connect(w); w.connect(this.gluchy); } else g.connect(this.gluchy); s.start(0, los() * 2.5); q = { s, g, b, w }; this.og.set(o.id, q); }
         const u = this.uszy, dx = o.x - u.x, dz = o.z - u.z, l = Math.hypot(dx, dz, o.y - u.y), k = Math.max(0, 1 - l / 26); q.g.gain.setTargetAtTime(k * k * 0.75 * Math.min(1, o.t), t, 0.08); q.b.frequency.setTargetAtTime(9000 / (1 + l * 0.2), t, 0.1); if (q.w) q.w.pan.setTargetAtTime(l > 0.6 ? GRA.clamp((dx * Math.cos(u.yaw) - dz * Math.sin(u.yaw)) / l, -1, 1) * 0.7 : 0, t, 0.05); }
       for (const [i, q] of this.og) if (!zyje.has(i)) { q.g.gain.setTargetAtTime(0, t, 0.12); q.s.stop(t + 0.6); this.og.delete(i); }
     }
