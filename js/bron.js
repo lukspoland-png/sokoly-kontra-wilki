@@ -60,9 +60,10 @@
   let PUNKT = null; Model.prototype.kolekZ = function (f, y, x, r, kol) { this.s.dodaj(new THREE.CircleGeometry(r, 10), M4(x, y, -f + 0.0001), kol); return this; };
 
   // wspólny chwyt pistoletowy i spust długiej broni (te same miejsca co w karabinie, żeby pasowały dłonie)
-  function chwyt(k) {
-    k.prof([[-0.070, -0.005], [-0.124, -0.005], [-0.126, -0.020, 0.008], [-0.112, -0.034, 0.012], [-0.123, -0.080, 0.02], [-0.138, -0.118, 0.004], [-0.100, -0.128, 0.004], [-0.090, -0.098, 0.012], [-0.081, -0.060, 0.01], [-0.066, -0.028, 0.008]], 0.0275, POL, { f: 0.0055, sf: 3, seg: 5, kat: 0.8 });
-    obie((s) => { for (let i = 0; i < 9; i++) k.klocek(-0.1005 - i * 0.0027, -0.046 - i * 0.0072, s * 0.0137, 0.022, 0.0030, 0.0014, POLJ, 0.3); });
+  function chwyt(k, kol, jas) {
+    kol = kol || POL; jas = jas || POLJ;
+    k.prof([[-0.070, -0.005], [-0.124, -0.005], [-0.126, -0.020, 0.008], [-0.112, -0.034, 0.012], [-0.123, -0.080, 0.02], [-0.138, -0.118, 0.004], [-0.100, -0.128, 0.004], [-0.090, -0.098, 0.012], [-0.081, -0.060, 0.01], [-0.066, -0.028, 0.008]], 0.0275, kol, { f: 0.0055, sf: 3, seg: 5, kat: 0.8 });
+    obie((s) => { for (let i = 0; i < 9; i++) k.klocek(-0.1005 - i * 0.0027, -0.046 - i * 0.0072, s * 0.0137, 0.022, 0.0030, 0.0014, jas, 0.3); });
     k.prof([[-0.012, -0.006], [-0.014, -0.030], [-0.026, -0.0405], [-0.060, -0.0405], [-0.072, -0.030], [-0.072, -0.006]], 0.011, POL, { r: 0.007, f: 0.0012, otwory: [[[-0.017, -0.009], [-0.0185, -0.028], [-0.028, -0.036], [-0.058, -0.036], [-0.067, -0.028], [-0.067, -0.009]]], ro: 0.006 }); k.prof([[-0.040, -0.008], [-0.045, -0.008], [-0.0445, -0.020], [-0.040, -0.031], [-0.0365, -0.0305], [-0.0395, -0.019]], 0.0068, STALJ, { r: 0.0018, f: 0.0008 });
   }
   const szyna = (k, a, b, y, w) => { k.klocek((a + b) / 2, y, 0, Math.abs(b - a), 0.0044, w || 0.0155, STAL); const n = Math.floor(Math.abs(b - a) / 0.0102); for (let i = 0; i < n; i++) k.klocek(a + (i + 0.5) * 0.0102, y + 0.0038, 0, 0.0056, 0.0046, (w || 0.0155) + 0.0052, STAL); };
@@ -117,5 +118,5 @@
   }
   const TW = { pistolet, strzelba, pm, molotow }, PAM = {};
   GRA.modelWlasny = (n) => { if (!PUNKT) { PUNKT = new THREE.ConeGeometry(0.00165, 0.0014, 4, 1); PUNKT.rotateZ(-Math.PI / 2); } return PAM[n] || (PAM[n] = TW[n]()); };
-  GRA.wygladz = wygladz; GRA.ksztaltR = ksztalt; GRA.ModelBroni = Model;
+  GRA.wygladz = wygladz; GRA.ksztaltR = ksztalt; GRA.ModelBroni = Model; GRA.bronCzesci = { TW, chwyt, szyna, obie, M4 }; // korzysta z tego arsenal.js
 })(window);

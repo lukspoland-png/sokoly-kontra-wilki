@@ -8,7 +8,7 @@
       this.lpm = this.ppm = false; this.yaw = 0; this.pitch = 0; this.czulosc = 1; this.mx = this.my = 0; this.bron = null; this.aktywne = false; this.zoom = 1; this.naUtrate = null; this.naKlik = null;
       addEventListener('keydown', (e) => {
         if (!this.aktywne) return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code) || e.code.startsWith('Digit')) e.preventDefault(); if (e.ctrlKey && e.code !== 'ControlLeft') e.preventDefault();
-        if (e.repeat) return; this.k.add(e.code); this.stuk.add(e.code); const n = +e.code.replace('Digit', ''); if (e.code.startsWith('Digit') && n >= 1 && n <= 6) this.bron = n === 6 ? 'znaleziona' : GRA.KOLEJNOSC[n - 1]; if (e.code === 'KeyQ') this.bron = 'poprzednia';
+        if (e.repeat) return; this.k.add(e.code); this.stuk.add(e.code); const n = +e.code.replace('Digit', ''); if (e.code.startsWith('Digit') && n >= 1 && n <= 7) this.bron = ['glowna', 'pistolet', 'odlamkowy', 'blysk', 'molotow', 'znaleziona', 'noz'][n - 1]; if (e.code === 'KeyV') this.bron = 'noz'; if (e.code === 'KeyQ') this.bron = 'poprzednia';
       });
       addEventListener('keyup', (e) => this.k.delete(e.code)); addEventListener('blur', () => this.pusc());
       addEventListener('mousedown', (e) => { if (!this.aktywne) return; if (e.button === 0) { this.lpm = true; this.stuk.add('LPM'); if (this.naKlik) this.naKlik(); } if (e.button === 2) { this.ppm = true; this.stuk.add('PPM'); } });
@@ -36,8 +36,8 @@
       const k = this.k, w = (...t) => t.some((q) => k.has(q) || this.stuk.has(q)); r.przod = (w('KeyW', 'ArrowUp') ? 1 : 0) - (w('KeyS', 'ArrowDown') ? 1 : 0); r.bok = (w('KeyD', 'ArrowRight') ? 1 : 0) - (w('KeyA', 'ArrowLeft') ? 1 : 0);
       r.yaw = this.yaw; r.pitch = this.pitch; r.skok = w('Space'); r.kuc = w('KeyC', 'ControlLeft'); r.cicho = w('ShiftLeft', 'ShiftRight'); r.strzal = this.lpm || this.stuk.has('LPM'); r.celuj = this.ppm || this.stuk.has('PPM'); r.przeladuj = w('KeyR'); r.uzyj = w('KeyE'); r.bron = null; this.stuk.clear();
       if (this.bron) {
-        let b = this.bron; this.bron = null; const jest = (n) => (GRA.BRONIE[n].znal ? g.znal === n : !GRA.BRONIE[n].granat || g.ammo[n].mag > 0), L = GRA.KOLEJNOSC.filter(jest);
-        if (b === 'znaleziona') b = g.znal; else if (b === 'poprzednia') b = g.poprz && jest(g.poprz) ? g.poprz : g.bron === 'karabin' ? 'pistolet' : 'karabin'; else if (b === 'nastepna' || b === 'wczesniejsza') b = L[(Math.max(0, L.indexOf(g.bron)) + (b === 'nastepna' ? 1 : L.length - 1)) % L.length];
+        let b = this.bron; this.bron = null; const jest = (n) => GRA.maBron(g, n), L = GRA.sloty(g).map((q) => q[1]).filter(jest);
+        if (b === 'znaleziona') b = g.znal; else if (b === 'glowna') b = g.glowna; else if (b === 'poprzednia') b = g.poprz && jest(g.poprz) ? g.poprz : g.bron === g.glowna ? 'pistolet' : g.glowna; else if (b === 'nastepna' || b === 'wczesniejsza') b = L[(Math.max(0, L.indexOf(g.bron)) + (b === 'nastepna' ? 1 : L.length - 1)) % L.length];
         r.bron = b;
       }
     }

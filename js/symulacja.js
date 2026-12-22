@@ -6,28 +6,35 @@
   const GRA = G.GRA, { R, H_STOI, H_KUCA } = GRA.POSTAC;
 
   GRA.BRONIE = {
-    karabin: { id: 'karabin', nazwa: 'Karabin „Bielik”', slot: 1, magazynek: 30, zapas: 90, obrazenia: 29, glowa: 3.6, nogi: 0.75, odstep: 0.1, auto: true, przeladowanie: 2.3, rozrzut: 0.0035, ruch: 0.05, seria: 0.0045, odrzut: 0.0125, spadek: 0.0045, szybkosc: 4.9, celowanie: 0.55 },
+    karabin: { id: 'karabin', nazwa: 'Karabin „Bielik”', slot: 1, glowna: true, magazynek: 30, zapas: 90, obrazenia: 29, glowa: 3.6, nogi: 0.75, odstep: 0.1, auto: true, przeladowanie: 2.3, rozrzut: 0.0035, ruch: 0.05, seria: 0.0045, odrzut: 0.0125, spadek: 0.0045, szybkosc: 4.9, celowanie: 0.55 },
     pistolet: { id: 'pistolet', nazwa: 'Pistolet „Wrona”', slot: 2, magazynek: 12, zapas: 60, obrazenia: 27, glowa: 3.4, nogi: 0.75, odstep: 0.16, auto: false, przeladowanie: 1.6, rozrzut: 0.005, ruch: 0.025, seria: 0.011, odrzut: 0.018, spadek: 0.011, szybkosc: 5.4, celowanie: 0.6 },
     odlamkowy: { id: 'odlamkowy', nazwa: 'Granat odłamkowy', slot: 3, granat: true, ile: 1, zapalnik: 1.9, szybkosc: 5.3 },
     blysk: { id: 'blysk', nazwa: 'Granat oślepiający', slot: 4, granat: true, ile: 2, zapalnik: 1.6, szybkosc: 5.3 },
     molotow: { id: 'molotow', nazwa: 'Koktajl Mołotowa', slot: 5, granat: true, ile: 1, zapalnik: 5, szybkosc: 5.3 },
-    // broń do znalezienia w skrzynkach (znal): w plecaku mieści się jedna
-    strzelba: { id: 'strzelba', nazwa: 'Strzelba „Żubr”', slot: 6, znal: true, magazynek: 6, zapas: 18, obrazenia: 15, srut: 8, stozek: 0.042, glowa: 1.5, nogi: 0.8, odstep: 0.85, auto: false, przeladowanie: 0.55, poJednym: true, rozrzut: 0.004, ruch: 0.012, seria: 0, odrzut: 0.05, spadek: 0.036, szybkosc: 5.1, celowanie: 0.6 },
-    pm: { id: 'pm', nazwa: 'Pistolet maszynowy „Osa”', slot: 6, znal: true, magazynek: 32, zapas: 96, obrazenia: 20, glowa: 2.6, nogi: 0.8, odstep: 0.072, auto: true, przeladowanie: 1.9, rozrzut: 0.006, ruch: 0.026, seria: 0.004, odrzut: 0.0085, spadek: 0.013, szybkosc: 5.4, celowanie: 0.6 },
+    // glowna: broń długa. Jedna z zakupów (albo darmowy Kos) i najwyżej jedna znaleziona w skrzynce
+    kos: { id: 'kos', nazwa: 'Karabinek „Kos”', slot: 1, glowna: true, magazynek: 15, zapas: 60, obrazenia: 25, glowa: 3.4, nogi: 0.75, odstep: 0.19, auto: false, przeladowanie: 2.1, rozrzut: 0.0035, ruch: 0.035, seria: 0.006, odrzut: 0.0145, spadek: 0.007, szybkosc: 5.1, celowanie: 0.5 },
+    snajperka: { id: 'snajperka', nazwa: 'Karabin snajperski „Puszczyk”', slot: 1, glowna: true, luneta: true, magazynek: 5, zapas: 20, obrazenia: 115, glowa: 3, nogi: 0.7, przebija: 0.4, odstep: 1.45, auto: false, przeladowanie: 3, rozrzut: 0.0004, zBiodra: 0.05, ruch: 0.05, seria: 0, odrzut: 0.045, spadek: 0, szybkosc: 4.5, celowanie: 1 },
+    tur: { id: 'tur', nazwa: 'Karabin maszynowy „Tur”', slot: 1, glowna: true, magazynek: 75, zapas: 150, obrazenia: 27, glowa: 3.2, nogi: 0.75, odstep: 0.088, auto: true, przeladowanie: 4.2, rozrzut: 0.0065, ruch: 0.075, seria: 0.0032, odrzut: 0.0095, spadek: 0.0045, szybkosc: 4.1, celowanie: 0.6 },
+    strzelba: { id: 'strzelba', nazwa: 'Strzelba „Żubr”', slot: 6, glowna: true, magazynek: 6, zapas: 18, obrazenia: 15, srut: 8, stozek: 0.042, glowa: 1.5, nogi: 0.8, odstep: 0.85, auto: false, przeladowanie: 0.55, poJednym: true, rozrzut: 0.004, ruch: 0.012, seria: 0, odrzut: 0.05, spadek: 0.036, szybkosc: 5.1, celowanie: 0.6 },
+    pm: { id: 'pm', nazwa: 'Pistolet maszynowy „Osa”', slot: 6, glowna: true, magazynek: 32, zapas: 96, obrazenia: 20, glowa: 2.6, nogi: 0.8, odstep: 0.072, auto: true, przeladowanie: 1.9, rozrzut: 0.006, ruch: 0.026, seria: 0.004, odrzut: 0.0085, spadek: 0.013, szybkosc: 5.4, celowanie: 0.6 },
+    noz: { id: 'noz', nazwa: 'Nóż', slot: 7, bialy: true, szybkosc: 5.6 },
   };
-  GRA.KOLEJNOSC = ['karabin', 'pistolet', 'odlamkowy', 'blysk', 'molotow', 'strzelba', 'pm'];
+  GRA.KOLEJNOSC = ['karabin', 'pistolet', 'odlamkowy', 'blysk', 'molotow', 'strzelba', 'pm', 'kos', 'snajperka', 'tur', 'noz'];
+  // co postać ma przy sobie: [klawisz, broń]
+  GRA.sloty = (g) => [[1, g.glowna], [2, 'pistolet'], [3, 'odlamkowy'], [4, 'blysk'], [5, 'molotow'], ...(g.znal ? [[6, g.znal]] : []), [7, 'noz']];
+  GRA.maBron = (g, n) => { const B = GRA.BRONIE[n]; return !!B && (B.glowna ? g.glowna === n || g.znal === n : !B.granat || g.ammo[n].mag > 0); };
   GRA.ZAPASY = { bron: { nazwa: 'broń' }, amunicja: { nazwa: 'amunicja' }, granaty: { nazwa: 'granaty' }, kamizelka: { nazwa: 'kamizelka' } }; // skrzynki z zaopatrzeniem
-  const MAKS = { odlamkowy: 2, blysk: 3, molotow: 2 }, OGIEN = (GRA.OGIEN = { r: 2.3, czas: 6.5, rany: 15 }), ZASIEG_E = 2;
+  const MAKS = (GRA.MAKS = { odlamkowy: 2, blysk: 3, molotow: 2 }), OGIEN = (GRA.OGIEN = { r: 2.3, czas: 6.5, rany: 15 }), ZASIEG_E = 2;
   GRA.DRUZYNY = { A: { nazwa: 'Sokoły', kolor: '#5aa9ff' }, B: { nazwa: 'Wilki', kolor: '#ff8a4a' } };
   // Rozkaz: jedyny sposób sterowania postacią. Mały i prosty = łatwy do wysłania przez sieć.
-  GRA.pustyRozkaz = () => ({ przod: 0, bok: 0, yaw: 0, pitch: 0, skok: false, kuc: false, cicho: false, strzal: false, celuj: false, przeladuj: false, uzyj: false, bron: null });
+  GRA.pustyRozkaz = () => ({ przod: 0, bok: 0, yaw: 0, pitch: 0, skok: false, kuc: false, cicho: false, strzal: false, celuj: false, przeladuj: false, uzyj: false, bron: null, zakup: null, gotow: false });
 
   const RZUT = 15.5, RZUT_LEKKI = 8;
   GRA.predkoscRzutu = (g, lekki) => {
     const d = GRA.kierunek(g.yaw, Math.min(1.45, g.pitch + 0.12)), v = lekki ? RZUT_LEKKI : RZUT;
     return { vx: d.x * v + g.vx * 0.5, vy: d.y * v + Math.max(0, g.vy) * 0.3, vz: d.z * v + g.vz * 0.5 };
   };
-  GRA.CZAS = { przygotowanie: 3, runda: 120, koniec: 4.5 };
+  GRA.CZAS = { przygotowanie: 3, zakupy: 20, runda: 120, koniec: 4.5 };
 
   class Symulacja {
     // opcje: {mapa, gracze:[{nazwa, druzyna, bot}], doWygranej, ziarno}
@@ -40,22 +47,25 @@
       this.runda = 0; this.czas = 0; this.zdarzenia = []; this.granaty = []; this.ognie = []; this.nrG = 0; if (this._zerujWybuchowe) this._zerujWybuchowe();
       this.gracze = o.gracze.map((g, i) => ({
         id: i, nazwa: g.nazwa, druzyna: g.druzyna, bot: !!g.bot, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, h: H_STOI, yaw: 0, pitch: 0, naZiemi: true,
-        zywy: true, hp: 100, pancerz: 0, znal: null, bron: 'karabin', ammo: {}, zabicia: 0, smierci: 0, asysty: 0, rozkaz: GRA.pustyRozkaz(),
+        zywy: false, hp: 100, pancerz: 0, glowna: 'kos', znal: null, bron: 'kos', ammo: {}, kasa: GRA.KASA.start, zarobil: 0, stos: [], gotow: false, zabicia: 0, smierci: 0, asysty: 0, rozkaz: GRA.pustyRozkaz(),
       }));
       this.skrzynki = (this.mapa.zapasy || []).map((z, i) => Object.assign({ id: i, otwarta: false }, z));
+      this.ludzie = this.gracze.some((g) => !g.bot); this.pasmoStrat = { A: 0, B: 0 };
       this.nowaRunda();
     }
     zd(typ, d) { this.zdarzenia.push(Object.assign({ typ, czas: this.czas }, d)); }
     nowaRunda() {
-      this.runda++; this.faza = 'przygotowanie'; this.licznik = GRA.CZAS.przygotowanie; this.granaty.length = 0; this.ognie.length = 0; if (this._zerujWybuchowe) this._zerujWybuchowe();
+      this.runda++; this.faza = 'przygotowanie'; this.licznik = this.ludzie ? GRA.CZAS.zakupy : GRA.CZAS.przygotowanie; this.granaty.length = 0; this.ognie.length = 0; if (this._zerujWybuchowe) this._zerujWybuchowe();
       if (this.swiat.odbuduj) this.swiat.odbuduj(); // zburzone ściany i szyby wracają
       const zn = this.los() < 0.5; for (const k of this.skrzynki) { k.otwarta = false; if (k.typ === 'bron') k.bron = (k.nr % 2 === 0) === zn ? 'strzelba' : 'pm'; } // obie połowy mapy dostają to samo
       const nr = { A: 0, B: 0 };
       for (const g of this.gracze) {
         const lista = this.mapa.starty[g.druzyna], s = lista[(nr[g.druzyna]++ + this.runda) % lista.length];
-        Object.assign(g, { x: s[0], z: s[1], y: this.swiat.podloga(s[0], 3, s[1]), vx: 0, vy: 0, vz: 0, h: H_STOI, naZiemi: true, yaw: g.druzyna === 'A' ? -Math.PI / 2 : Math.PI / 2, pitch: 0, zywy: true, hp: 100, pancerz: 0, znal: null, uzyjPop: false, wOgniu: 0, bron: 'karabin', nast: 0, przel: 0, zmiana: 0, seria: 0, punch: 0, oslep: 0, oslepMax: 0, spustPop: false, skokPop: false, rzut: null, krok: 0, zranili: {}, widziany: -99 });
+        // kto przeżył, zachowuje broń, granaty i resztę kamizelki; kto zginął, zaczyna z darmowym Kosem, pistoletem i nożem
+        if (!g.zywy) { g.glowna = 'kos'; g.znal = null; g.pancerz = 0; for (const n in MAKS) g.ammo[n] = { mag: 0, zapas: 0 }; } const gran = {}; for (const n in MAKS) gran[n] = g.ammo[n].mag;
+        Object.assign(g, { x: s[0], z: s[1], y: this.swiat.podloga(s[0], 3, s[1]), vx: 0, vy: 0, vz: 0, h: H_STOI, naZiemi: true, yaw: g.druzyna === 'A' ? -Math.PI / 2 : Math.PI / 2, pitch: 0, zywy: true, hp: 100, uzyjPop: false, wOgniu: 0, bron: g.glowna, poprz: 'pistolet', cios: null, celT: 0, celuje: false, stos: [], gotow: false, nast: 0, przel: 0, zmiana: 0, seria: 0, punch: 0, oslep: 0, oslepMax: 0, spustPop: false, skokPop: false, rzut: null, krok: 0, zranili: {}, widziany: -99 });
         g.ammo = {};
-        for (const k in GRA.BRONIE) { const b = GRA.BRONIE[k]; g.ammo[k] = b.znal ? { mag: 0, zapas: 0 } : b.granat ? { mag: b.ile, zapas: 0 } : { mag: b.magazynek, zapas: b.zapas }; }
+        for (const k in GRA.BRONIE) { const b = GRA.BRONIE[k]; g.ammo[k] = b.granat ? { mag: gran[k], zapas: 0 } : b.bialy || (b.glowna && k !== g.glowna && k !== g.znal) ? { mag: 0, zapas: 0 } : { mag: b.magazynek, zapas: b.zapas }; }
       }
       this.zd('runda', { nr: this.runda });
     }
@@ -68,6 +78,7 @@
       this.czas += dt; this.licznik -= dt;
       if (this.faza === 'mecz') return;
       for (const g of this.gracze) if (g.zywy) this._gracz(g, dt);
+      if (this.faza === 'przygotowanie' && this.ludzie && this.licznik > 1.5 && this.gracze.every((g) => g.bot || g.gotow)) this.licznik = 1.5; // wszyscy ludzie gotowi: zaraz zaczynamy
       this._rozsun(dt);
       this._granaty(dt); this._ognie(dt); if (this._wybuchowe) this._wybuchowe(dt);
       if (this.faza === 'przygotowanie' && this.licznik <= 0) { this.faza = 'walka'; this.licznik = this.mapa.czasRundy || GRA.CZAS.runda; this.zd('start', {}); }
@@ -80,10 +91,11 @@
         else this.nowaRunda();
       }
     }
-    _koniecRundy(kto, powod) { if (kto) this.wynik[kto]++; this.faza = 'koniec'; this.licznik = GRA.CZAS.koniec; this.zd('koniecRundy', { kto, powod }); }
+    _koniecRundy(kto, powod) { if (kto) this.wynik[kto]++; this.faza = 'koniec'; this.licznik = GRA.CZAS.koniec; this.zd('koniecRundy', { kto, powod }); this._wyplataRundy(kto); }
 
     _gracz(g, dt) {
       const r = g.rozkaz, stoi = this.faza === 'przygotowanie', B = GRA.BRONIE[g.bron];
+      if (stoi) this._zakupy(g); else r.zakup = null;
       g.yaw = r.yaw; g.pitch = GRA.clamp(r.pitch, -1.5, 1.5);
       g.oslep = Math.max(0, g.oslep - dt); g.nast -= dt; g.zmiana = Math.max(0, g.zmiana - dt);
       g.seria = Math.max(0, g.seria - dt * (g.nast > 0 ? 0 : 9)); g.punch *= Math.exp(-dt * (g.nast > 0 ? 3 : 9));
@@ -91,8 +103,8 @@
       const cel = r.kuc ? H_KUCA : H_STOI;
       if (cel < g.h) g.h = Math.max(cel, g.h - dt * 5);
       else if (cel > g.h) { const n = Math.min(cel, g.h + dt * 5); if (this.swiat.wolne(g.x, g.y, g.z, n)) g.h = n; }
-      g.celuje = !!r.celuj && !B.granat && g.przel <= 0;
-      let v = B.szybkosc; if (g.h < 1.6) v *= 0.45; else if (r.cicho) v *= 0.5; if (g.celuje) v *= 0.6; g.wWodzie = GRA.woda(this.mapa, g.x, g.z) && g.y < this.mapa.woda.y - 0.45; if (g.wWodzie) v *= 0.45;
+      g.celuje = !!r.celuj && !B.granat && !B.bialy && g.przel <= 0 && g.zmiana <= 0.1 && !(B.luneta && g.nast > 0.12 && g.nast < B.odstep - 0.22); g.celT = g.celuje ? g.celT + dt : 0; // przy przeładowaniu zamka oko odrywa się od lunety
+      let v = B.szybkosc; if (g.h < 1.6) v *= 0.45; else if (r.cicho) v *= 0.5; if (g.celuje) v *= B.luneta ? 0.4 : 0.6; g.wWodzie = GRA.woda(this.mapa, g.x, g.z) && g.y < this.mapa.woda.y - 0.45; if (g.wWodzie) v *= 0.45;
       let p = GRA.clamp(r.przod, -1, 1), b = GRA.clamp(r.bok, -1, 1); const l = Math.hypot(p, b); if (l > 1) { p /= l; b /= l; }
       if (stoi) { p = 0; b = 0; }
       const s = Math.sin(g.yaw), c = Math.cos(g.yaw), tx = (-s * p + c * b) * v, tz = (-c * p - s * b) * v, a = 1 - Math.exp(-dt * (g.naZiemi ? 12 : 1.6));
@@ -124,21 +136,22 @@
       k.otwarta = true; const A = g.ammo; let co = '';
       if (k.typ === 'kamizelka') { g.pancerz = 100; co = 'Kamizelka kuloodporna'; }
       else if (k.typ === 'granaty') { for (const n in MAKS) A[n].mag = Math.min(MAKS[n], A[n].mag + 1); co = 'Po jednym granacie i koktajl Mołotowa'; }
-      else if (k.typ === 'amunicja') { for (const n of ['karabin', 'pistolet', g.znal]) if (n) A[n].zapas = GRA.BRONIE[n].zapas + Math.max(0, GRA.BRONIE[n].magazynek - A[n].mag); co = 'Pełny zapas amunicji'; }
+      else if (k.typ === 'amunicja') { for (const n of [g.glowna, 'pistolet', g.znal]) if (n) A[n].zapas = GRA.BRONIE[n].zapas + Math.max(0, GRA.BRONIE[n].magazynek - A[n].mag); co = 'Pełny zapas amunicji'; }
+      else if (k.bron === g.glowna) { const B = GRA.BRONIE[k.bron]; A[k.bron] = { mag: B.magazynek, zapas: B.zapas }; co = 'Pełna amunicja: ' + B.nazwa; }
       else { const B = GRA.BRONIE[k.bron]; if (g.znal && g.znal !== k.bron) A[g.znal] = { mag: 0, zapas: 0 }; g.znal = k.bron; A[k.bron] = { mag: B.magazynek, zapas: B.zapas }; if (!g.rzut) this._zmien(g, k.bron); co = B.nazwa; }
       this.zd('skrzynka', { id: g.id, nr: k.id, rodzaj: k.typ, co, x: k.x, y: k.y, z: k.z });
     }
-    _zmien(g, n) { g.poprz = g.bron; g.bron = n; g.zmiana = 0.45; g.przel = 0; g.seria = 0; this.zd('zmiana', { id: g.id }); }
+    _zmien(g, n) { g.poprz = g.bron; g.bron = n; g.zmiana = 0.45; g.przel = 0; g.seria = 0; g.cios = null; this.zd('zmiana', { id: g.id }); }
     rozrzut(g) {
-      const B = GRA.BRONIE[g.bron]; if (B.granat) return 0.01;
+      const B = GRA.BRONIE[g.bron]; if (B.granat || B.bialy) return 0.01;
+      if (B.luneta) return (g.celuje ? GRA.lerp(B.zBiodra * 0.5, B.rozrzut, GRA.clamp((g.celT - 0.12) / 0.3, 0, 1)) + 0.02 * GRA.clamp((g.vh - 0.6) / 2, 0, 1) : B.zBiodra + B.ruch * GRA.clamp((g.vh - 1.2) / 4, 0, 1)) + (g.naZiemi ? 0 : 0.09);
       let s = B.rozrzut + B.ruch * GRA.clamp((g.vh - 1.2) / 4, 0, 1) + B.seria * Math.min(g.seria, 7);
       if (!g.naZiemi) s += 0.09; if (g.h < 1.6) s *= 0.65; if (g.celuje) s *= B.celowanie;
       return s;
     }
     _bron(g, r, dt, stoi) {
       if (r.bron && r.bron !== g.bron && GRA.BRONIE[r.bron] && !g.rzut) {
-        const n = GRA.BRONIE[r.bron];
-        if (n.znal ? g.znal === r.bron : !n.granat || g.ammo[r.bron].mag > 0) this._zmien(g, r.bron);
+        if (GRA.maBron(g, r.bron)) this._zmien(g, r.bron);
       }
       const B = GRA.BRONIE[g.bron], A = g.ammo[g.bron];
       if (g.rzut) {
@@ -150,6 +163,7 @@
         if ((r.strzal || r.celuj) && !g.spustPop && g.zmiana <= 0 && A.mag > 0 && !stoi) { g.rzut = { t: 0.28, lekki: !r.strzal }; this.zd('zamach', { id: g.id, x: g.x, y: g.y, z: g.z }); }
         g.spustPop = r.strzal || r.celuj; return;
       }
+      if (B.bialy) return this._noz(g, r, dt, stoi);
       if (g.przel > 0) {
         g.przel -= dt; if (B.poJednym && r.strzal && !g.spustPop && A.mag > 0) { g.przel = 0; g.nast = Math.max(g.nast, 0.15); g.spustPop = true; return; } // strzelbę można odpalić w połowie ładowania
         if (g.przel <= 0) { g.przel = 0; const n = Math.min(B.poJednym ? 1 : B.magazynek - A.mag, A.zapas); A.mag += n; A.zapas -= n; if (B.poJednym && A.mag < B.magazynek && A.zapas > 0) { g.przel = B.przeladowanie; this.zd('przeladowanie', { id: g.id, x: g.x, y: g.y, z: g.z, bron: g.bron }); } }
@@ -203,19 +217,21 @@
       const y = o.y + d.y * t - w.y; if (y < 0 || y > w.h - 0.32) return wy;
       return { t, strefa: y < w.h * 0.4 ? 'nogi' : 'tulow' };
     }
-    rana(w, ile, kto, czym, glowa, k) {
+    rana(w, ile, kto, czym, glowa, k, tyl) {
       if (!w.zywy || this.faza === 'mecz' || (this.faza === 'przygotowanie')) return;
-      ile = Math.max(1, Math.round(ile * (w.odpornosc || 1)));
+      ile = tyl ? w.hp : Math.max(1, Math.round(ile * (w.odpornosc || 1))); // cios w plecy omija wszystko
+      const wrog = kto && kto !== w && kto.druzyna !== w.druzyna;
       // kamizelka przejmuje połowę obrażeń tułowia i wybuchów, aż się zużyje; głowa, ogień i upadek ją omijają
-      let pan = 0; if (w.pancerz > 0 && !glowa && czym !== 'upadek' && czym !== 'molotow') { pan = Math.min(w.pancerz, Math.round(ile * (w.kamizelka || 0.5))); w.pancerz -= pan; ile = Math.max(1, ile - pan); }
+      let pan = 0; if (w.pancerz > 0 && !glowa && !tyl && czym !== 'upadek' && czym !== 'molotow') { pan = Math.min(w.pancerz, Math.round(ile * (w.kamizelka || 0.5) * ((GRA.BRONIE[czym] || {}).przebija || 1))); w.pancerz -= pan; ile = Math.max(1, ile - pan); }
+      if (wrog) this._wyplac(kto, Math.min(ile, w.hp), 'trafienie');
       w.hp -= ile;
-      if (kto && kto !== w && kto.druzyna !== w.druzyna) w.zranili[kto.id] = (w.zranili[kto.id] || 0) + ile;
-      this.zd('trafienie', { id: w.id, kto: kto ? kto.id : -1, ile, pan, czym, glowa: !!glowa, k: k || { x: w.x, y: w.y + 1, z: w.z }, smierc: w.hp <= 0 });
+      if (wrog) w.zranili[kto.id] = (w.zranili[kto.id] || 0) + ile;
+      this.zd('trafienie', { id: w.id, kto: kto ? kto.id : -1, ile, pan, czym, glowa: !!glowa, tyl: !!tyl, k: k || { x: w.x, y: w.y + 1, z: w.z }, smierc: w.hp <= 0 });
       if (w.hp > 0) return;
       w.hp = 0; w.zywy = false; w.smierci++; w.smiercCzas = this.czas;
-      if (kto && kto !== w && kto.druzyna !== w.druzyna) kto.zabicia++;
-      for (const i in w.zranili) if ((!kto || +i !== kto.id) && w.zranili[i] >= 40) this.gracze[i].asysty++;
-      this.zd('smierc', { id: w.id, kto: kto ? kto.id : -1, czym, glowa: !!glowa, x: w.x, y: w.y, z: w.z, odX: kto ? kto.x : w.x, odZ: kto ? kto.z : w.z });
+      if (wrog) { kto.zabicia++; this._wyplac(kto, GRA.KASA.zabojstwo, 'zabojstwo'); if (glowa) this._wyplac(kto, GRA.KASA.glowa, 'glowa'); if (czym === 'noz') this._wyplac(kto, GRA.KASA.noz, 'noz'); }
+      for (const i in w.zranili) if ((!kto || +i !== kto.id) && w.zranili[i] >= 40) { this.gracze[i].asysty++; this._wyplac(this.gracze[i], GRA.KASA.asysta, 'asysta'); }
+      this.zd('smierc', { id: w.id, kto: kto ? kto.id : -1, czym, glowa: !!glowa, tyl: !!tyl, x: w.x, y: w.y, z: w.z, odX: kto ? kto.x : w.x, odZ: kto ? kto.z : w.z });
     }
     _rzuc(g, lekki) {
       const o = this.oczy(g), v = GRA.predkoscRzutu(g, lekki), B = GRA.BRONIE[g.bron];
@@ -223,7 +239,7 @@
       this.granaty.push(Object.assign({ id: ++this.nrG, rodzaj: g.bron, kto: g.id, x: o.x, y: o.y, z: o.z, t: B.zapalnik }, v));
       this.zd('rzut', { id: g.id, rodzaj: g.bron, x: g.x, y: g.y, z: g.z });
       const ma = g.ammo[g.bron].mag > 0;
-      if (!ma) { g.bron = g.ammo.karabin.mag + g.ammo.karabin.zapas > 0 ? 'karabin' : 'pistolet'; }
+      if (!ma) { const G1 = g.ammo[g.glowna]; g.bron = G1.mag + G1.zapas > 0 ? g.glowna : 'pistolet'; }
       g.zmiana = 0.5; g.spustPop = true;
     }
     _granaty(dt) {
@@ -293,7 +309,7 @@
     // Zrzut stanu do wysłania przez sieć (przyszły multiplayer: serwer -> klienci)
     migawka() {
       return { czas: this.czas, faza: this.faza, licznik: this.licznik, runda: this.runda, wynik: Object.assign({}, this.wynik),
-        gracze: this.gracze.map((g) => ({ id: g.id, x: g.x, y: g.y, z: g.z, vx: g.vx, vy: g.vy, vz: g.vz, h: g.h, yaw: g.yaw, pitch: g.pitch, hp: g.hp, pancerz: g.pancerz, znal: g.znal, zywy: g.zywy, bron: g.bron, ammo: g.ammo, przel: g.przel, oslep: g.oslep, zabicia: g.zabicia, smierci: g.smierci })),
+        gracze: this.gracze.map((g) => ({ id: g.id, x: g.x, y: g.y, z: g.z, vx: g.vx, vy: g.vy, vz: g.vz, h: g.h, yaw: g.yaw, pitch: g.pitch, hp: g.hp, pancerz: g.pancerz, glowna: g.glowna, znal: g.znal, kasa: g.kasa, zywy: g.zywy, bron: g.bron, ammo: g.ammo, przel: g.przel, oslep: g.oslep, zabicia: g.zabicia, smierci: g.smierci })),
         granaty: this.granaty.map((n) => Object.assign({}, n)), ognie: this.ognie.map((n) => Object.assign({}, n)), chmury: (this.chmury || []).map((n) => Object.assign({}, n)), skrzynki: this.skrzynki.map((k) => k.otwarta), zburzone: [...this.swiat.zburzone], stluczone: [...this.swiat.stluczone] };
     }
   }

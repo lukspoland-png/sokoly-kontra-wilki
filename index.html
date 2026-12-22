@@ -10,6 +10,7 @@
 <body>
 <canvas id="gra" tabindex="-1"></canvas>
 
+<div id="luneta"><i></i><i></i><i></i><i></i><b></b></div>
 <div id="hud">
   <div id="bol"></div><div id="kierunki"></div>
   <div id="celownik"><i></i><i></i><i></i><i></i><b></b></div>
@@ -19,6 +20,7 @@
   <div id="killfeed"></div>
   <div id="komunikat"></div>
   <div id="przelad"><span>Przeładowanie</span><div><i id="przeladP"></i></div></div>
+  <div id="wplaty"></div><div id="kasa"><small>Kasa</small><b id="kasaIle"></b></div>
   <div id="zycie"><small>Zdrowie</small><b id="hp">100</b><div><i id="hpPasek"></i></div><section><small>Kamizelka</small><em id="pancerz">0</em><div><i id="panPasek"></i></div></section></div>
   <div id="podpowiedz"></div>
   <div id="bron"><div id="sloty"></div><div id="amunicja"></div><small id="nazwaBroni"></small></div>
@@ -26,6 +28,14 @@
   <div id="tabela" class="tabele"></div>
 </div>
 <div id="oslepienie"></div>
+
+<div id="sklep" role="dialog" aria-label="Sklep">
+  <header><div><h2>Sklep</h2><p>Kup sprzęt na tę rundę. Kto przeżyje, zachowa go na następną.</p></div><div class="skas"><small>Masz</small><b id="sklepKasa"></b></div><div class="skas"><small>Runda za</small><b id="sklepCzas"></b></div></header>
+  <h3>Broń <small>nosisz jedną, nowa zastępuje starą</small></h3><div id="towaryB"></div>
+  <h3>Dodatki</h3><div id="towaryS"></div>
+  <div id="sklepMasz"></div>
+  <footer><button id="btnZestaw"><kbd>F</kbd> Kup polecany zestaw<small id="zestawOpis"></small></button><button id="btnCofnij"><kbd>Backspace</kbd> Cofnij zakup</button><button id="btnGotowe" class="glowny">Gotowe <kbd>Enter</kbd></button></footer>
+</div>
 
 <main id="menu" class="ekran">
   <header><h1>Sokoły <em>kontra</em> Wilki</h1><p>Taktyczna strzelanka 3 na 3. Ty i dwa boty przeciwko trzem.</p></header>
@@ -39,7 +49,7 @@
     <label>Głośność<input type="range" data-u="glos" min="0" max="1" step="0.05"></label>
   </section>
   <button id="btnGraj" class="glowny">Graj</button>
-  <section class="klaw"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch</span><span><kbd>Mysz</kbd> celowanie</span><span><kbd>Lewy</kbd> strzał / rzut</span><span><kbd>Prawy</kbd> przybliżenie / lekki rzut</span><span><kbd>Spacja</kbd> skok</span><span><kbd>C</kbd> kucanie</span><span><kbd>Shift</kbd> cichy chód</span><span><kbd>R</kbd> przeładowanie</span><span><kbd>E</kbd> otwórz skrzynkę</span><span><kbd>1</kbd> karabin</span><span><kbd>2</kbd> pistolet</span><span><kbd>3</kbd> granat</span><span><kbd>4</kbd> oślepiający</span><span><kbd>5</kbd> koktajl Mołotowa</span><span><kbd>6</kbd> znaleziona broń</span><span><kbd>Q</kbd> poprzednia broń</span><span><kbd>Tab</kbd> wyniki</span><span><kbd>Esc</kbd> pauza</span></section>
+  <section class="klaw"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch</span><span><kbd>Mysz</kbd> celowanie</span><span><kbd>Lewy</kbd> strzał / rzut</span><span><kbd>Prawy</kbd> przybliżenie / lekki rzut / mocny cios</span><span><kbd>Spacja</kbd> skok</span><span><kbd>C</kbd> kucanie</span><span><kbd>Shift</kbd> cichy chód</span><span><kbd>R</kbd> przeładowanie</span><span><kbd>E</kbd> otwórz skrzynkę</span><span><kbd>B</kbd> sklep przed rundą</span><span><kbd>1</kbd> broń główna</span><span><kbd>2</kbd> pistolet</span><span><kbd>3</kbd> granat</span><span><kbd>4</kbd> oślepiający</span><span><kbd>5</kbd> koktajl Mołotowa</span><span><kbd>6</kbd> znaleziona broń</span><span><kbd>7</kbd> lub <kbd>V</kbd> nóż</span><span><kbd>Q</kbd> poprzednia broń</span><span><kbd>Tab</kbd> wyniki</span><span><kbd>Esc</kbd> pauza</span></section>
 </main>
 
 <div id="pauza" class="ekran maly"><h2>Pauza</h2><button id="btnWznow" class="glowny">Wróć do gry</button><p id="pauzaInfo" role="status"></p>
@@ -51,7 +61,7 @@
 <noscript>Ta gra potrzebuje włączonego JavaScriptu.</noscript>
 
 <script src="lib/three.min.js"></script>
-<script src="js/rdzen.js"></script><script src="js/fizyka.js"></script><script src="js/nawigacja.js"></script><script src="js/mapy.js"></script><script src="js/mapa-zamek.js"></script><script src="js/mapa-las.js"></script><script src="js/mapa-miasto.js"></script><script src="js/mapa-port.js"></script><script src="js/symulacja.js"></script><script src="js/boty.js"></script><script src="js/zniszczenia.js"></script><script src="js/wyposazenie.js"></script><script src="js/wybuchowe.js"></script>
-<script src="js/zasoby.js"></script><script src="js/tekstury.js"></script><script src="js/swiatlo.js"></script><script src="js/scena.js"></script><script src="js/ruiny.js"></script><script src="js/bron.js"></script><script src="js/rekwizyty.js"></script><script src="js/pojazdy.js"></script><script src="js/meble.js"></script><script src="js/postacie.js"></script><script src="js/zolnierz.js"></script><script src="js/zapasy.js"></script><script src="js/kleby.js"></script><script src="js/leje.js"></script><script src="js/pozar.js"></script><script src="js/efekty.js"></script><script src="js/dzwiek.js"></script><script src="js/wejscie.js"></script><script src="js/hud.js"></script><script src="js/gra.js"></script>
+<script src="js/rdzen.js"></script><script src="js/fizyka.js"></script><script src="js/nawigacja.js"></script><script src="js/mapy.js"></script><script src="js/mapa-zamek.js"></script><script src="js/mapa-las.js"></script><script src="js/mapa-miasto.js"></script><script src="js/mapa-port.js"></script><script src="js/symulacja.js"></script><script src="js/boty.js"></script><script src="js/zniszczenia.js"></script><script src="js/wyposazenie.js"></script><script src="js/wybuchowe.js"></script><script src="js/ekonomia.js"></script><script src="js/noz.js"></script>
+<script src="js/zasoby.js"></script><script src="js/tekstury.js"></script><script src="js/swiatlo.js"></script><script src="js/scena.js"></script><script src="js/ruiny.js"></script><script src="js/bron.js"></script><script src="js/arsenal.js"></script><script src="js/rekwizyty.js"></script><script src="js/pojazdy.js"></script><script src="js/meble.js"></script><script src="js/postacie.js"></script><script src="js/zolnierz.js"></script><script src="js/zapasy.js"></script><script src="js/kleby.js"></script><script src="js/leje.js"></script><script src="js/pozar.js"></script><script src="js/efekty.js"></script><script src="js/dzwiek.js"></script><script src="js/wejscie.js"></script><script src="js/hud.js"></script><script src="js/sklep.js"></script><script src="js/gra.js"></script>
 </body>
 </html>

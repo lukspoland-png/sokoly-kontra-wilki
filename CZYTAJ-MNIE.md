@@ -13,7 +13,7 @@ Z dysku:
 
 Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj czarnego okna podczas grania.
 
-**Poziom trudności** wybierasz w menu. Na Łatwym (domyślnym) boty wolniej reagują, krócej widzą i częściej pudłują, dostajesz o 40% mniej obrażeń, a gra pomaga celować: celownik robi się czerwony przy wrogu, mysz zwalnia i łatwiej trafić.
+**Poziom trudności** wybierasz w menu. Na Łatwym (domyślnym) boty wolniej reagują, krócej widzą i częściej pudłują, dostajesz o 45% mniej obrażeń, a gra pomaga celować: celownik robi się czerwony przy wrogu, mysz zwalnia i łatwiej trafić. Za rundę dostajesz o jedną czwartą więcej pieniędzy, boty nie kupują snajperki i nie zabijają nożem znienacka.
 
 **Grafika** (w menu):
 
@@ -28,21 +28,59 @@ Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie 
 | Klawisz | Co robi |
 |---|---|
 | W A S D | ruch |
-| Lewy przycisk myszy | strzał / rzut granatem lub koktajlem |
-| Prawy przycisk myszy | przybliżenie / lekki, bliski rzut |
+| Lewy przycisk myszy | strzał / rzut granatem lub koktajlem / szybki cios nożem |
+| Prawy przycisk myszy | przybliżenie, luneta / lekki, bliski rzut / mocny cios nożem |
 | Spacja, C, Shift | skok, kucanie, cichy chód |
 | R | przeładowanie |
 | **E** | otwarcie skrzynki z zaopatrzeniem |
-| 1 2 3 4 lub kółko | karabin, pistolet, granat odłamkowy, granat oślepiający |
+| **B** | sklep (tylko przed rundą) |
+| 1 2 3 4 lub kółko | broń główna, pistolet, granat odłamkowy, granat oślepiający |
 | **5** | koktajl Mołotowa |
-| **6** | broń znaleziona w skrzynce (strzelba „Żubr” albo pistolet maszynowy „Osa”) |
+| **6** | druga broń, znaleziona w skrzynce (strzelba „Żubr” albo pistolet maszynowy „Osa”) |
+| **7** lub **V** | nóż |
 | Q, Tab, Esc | poprzednia broń, tabela wyników, pauza |
 
 Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 
+## Kasa i sklep
+
+Przed każdą rundą masz 20 sekund na zakupy. Sklep otwiera się sam. Kupujesz myszą albo klawiszami 1–9, **F** kupuje polecany zestaw, **Backspace** cofa ostatni zakup, **Enter** lub spacja kończy. **B** zamyka i otwiera sklep, **Esc** to pauza. Możesz nic nie kupić: karabinek „Kos”, pistolet „Wrona” i nóż są zawsze za darmo.
+
+| Klawisz | Towar | Cena |
+|---|---|---|
+| 1 | pistolet maszynowy „Osa” | 900 zł |
+| 2 | strzelba „Żubr” | 1200 zł |
+| 3 | karabin „Bielik” | 1800 zł |
+| 4 | karabin snajperski „Puszczyk” (luneta) | 2800 zł |
+| 5 | karabin maszynowy „Tur” (75 naboi) | 3200 zł |
+| 6 | kamizelka | 600 zł |
+| 7 | granat odłamkowy (najwyżej 2) | 300 zł |
+| 8 | granat oślepiający (najwyżej 3) | 200 zł |
+| 9 | koktajl Mołotowa (najwyżej 2) | 350 zł |
+
+| Za co | Ile |
+|---|---|
+| start meczu | 2000 zł |
+| trafienie | 1 zł za każdy punkt obrażeń |
+| zabójstwo | 200 zł, strzałem w głowę +50 zł, nożem +300 zł |
+| asysta | 100 zł |
+| wygrana runda | 1400 zł (na Łatwym Ty: 1750 zł) |
+| przegrana runda | 900 zł, za każdą kolejną z rzędu o 300 zł więcej, do 1800 zł (na Łatwym Ty o jedną czwartą więcej) |
+| remis | 1000 zł (na Łatwym Ty: 1250 zł) |
+
+- **Przeżyjesz rundę** — zostają broń, granaty i to, co zostało z kamizelki. Zdrowie i naboje są uzupełniane za darmo.
+- **Zginiesz** — sprzęt przepada, pieniądze zostają. Zaczynasz z „Kosem”, pistoletem i nożem.
+- Uzbierasz najwyżej 9000 zł. Nowy mecz zaczyna się znowu od 2000 zł.
+- Kupiona broń zastępuje poprzednią, bez zwrotu pieniędzy. Broń ze skrzynki nosisz jako drugą.
+- Boty zarabiają i kupują według tych samych zasad i cen. Snajperkę ma najwyżej jeden bot w drużynie, i to dopiero od Normalnego.
+
+**Snajperka:** prawy przycisk to luneta. Odczekaj chwilę, aż czerwona kropka przestanie blednąć, i stój w miejscu. Trafienie w tułów zabija wroga bez kamizelki. Bez lunety prawie nie trafia.
+
+**Nóż:** lewy przycisk to szybki cios (35 obrażeń), prawy mocny (70). Cios w plecy zabija od razu, także w kamizelce. Boty nie słyszą ciosu ani cichego chodu (Shift) i kucania (C), za to bieg słyszą.
+
 ## Skrzynki, ogień i zniszczenia
 
-- **Skrzynki z zaopatrzeniem** są zielone, z kolorową tabliczką: broń, amunicja, granaty, kamizelka. Podejdź i naciśnij **E**. Na minimapie to kolorowe kwadraciki. Każda drużyna ma do nich tak samo daleko. Boty też z nich korzystają.
+- **Skrzynki z zaopatrzeniem** są zielone, z kolorową tabliczką: broń, amunicja, granaty, kamizelka. Podejdź i naciśnij **E**. Na minimapie to kolorowe kwadraciki. Każda drużyna ma do nich tak samo daleko. Boty też z nich korzystają. Są za darmo, więc ratują, gdy brakuje pieniędzy. Jeśli w skrzynce jest broń, którą już masz, dostajesz do niej pełną amunicję.
 - **Kamizelka** bierze na siebie część obrażeń i się zużywa. Niebieski pasek pod zdrowiem pokazuje, ile zostało.
 - **Koktajl Mołotowa** rozbija się przy uderzeniu. Ogień pali się kilka sekund i rani każdego, także rzucającego.
 - **Wybuch** robi lej w ziemi (inny w bruku, asfalcie, trawie, betonie i deskach) i rozwala drewno (skrzynie, płoty, meble, deski), murki oraz zamurowane lub zabite deskami przejścia. Grube mury, piętra i granice mapy są niezniszczalne.
@@ -64,7 +102,7 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 ## Stan gry (22.12.2026)
 
-**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, cztery bronie, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
+**Działa i jest sprawdzone:** cztery mapy, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
 | Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
 |---|---|---|---|---|
@@ -75,10 +113,14 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej.
 
-**Czego brakuje:** gry przez internet, sklepu z bronią, noża, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
+**Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na telefonie i padzie. Koledzy z drużyny nie słuchają poleceń.
 
 **Znane słabości:**
 
+- Ceny i zarobki są dobrane na podstawie meczów botów, nie prawdziwych graczy. Mogą wymagać poprawek.
+- Luneta ma jedno przybliżenie. Kółko myszy zmienia wtedy broń, a nie powiększenie.
+- Żołnierz ze snajperką nie rusza zamkiem po strzale, gdy patrzysz na niego z boku. Widać to tylko we własnych rękach.
+- Boty rzadko używają noża, a strzelbą wolą podejść bliżej, więc na otwartym terenie łatwo je trafić.
 - Boty wchodzą na piętra, dachy i do podziemi dużo częściej niż wcześniej, ale do ładowni statku w Porcie nadal rzadko (w co trzeciej–szóstej rundzie).
 - Zniszczyć można tylko wybrane miejsca. Rozwalona ściana znika kawałkiem w całości, a nie w dowolnym kształcie.
 - Ciężarówka i wózek w Porcie stoją w miejscu: nie da się nimi jeździć ani ich zniszczyć. Pękają tylko szyby ciężarówki, a opony i światła wytrzymują ostrzał. Kabina ciężarówki jest zamknięta także po wybiciu szyb.
@@ -100,12 +142,13 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Three.js r188 w `lib/`. Wszystkie ścieżki są względne, więc folder działa też na GitHub Pages.
 
 - `js/symulacja.js`, `fizyka.js`, `nawigacja.js`, `mapy.js` (klocki do budowania), `mapa-*.js` (mapy), `boty.js` — zasady gry, bez grafiki; działają też w Node.
-- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice (wszystkie działają w Node).
+- `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice; `js/ekonomia.js` — kasa, ceny, zarobki, zakupy; `js/noz.js` — nóż (wszystkie działają w Node).
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/pojazdy.js` — ciężarówka i wózek widłowy w Porcie razem z kolizjami; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
+- `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
@@ -114,6 +157,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/wyglad.js [mapa]` — czy nic nie zasłania zejść i czy żadna rzecz nie wisi w powietrzu.
 - `testy/zejscia.js [mapa]` — zwykły gracz schodzi i wchodzi każdymi schodami, także po granacie i po resecie rundy.
 - `testy/wybuchowe.js` — butle i gaśnice: strzał, granat, ogień, łańcuch, zaliczenie zabójstwa, zasłona, nowa runda.
+- `testy/sklep.js` — kasa, zakupy, wypłaty, nóż od tyłu, snajperka i zakupy botów.
 - `testy/mecz-botow.js` — pełny mecz botów bez przeglądarki.
 - `index.html?auto` — pokaz: Twoją postacią też gra bot.
 

@@ -12,6 +12,11 @@
     molotow: '<svg viewBox="0 0 64 22"><path d="M28 8h8l3 5v8H25v-8zM30 4h4v4h-4z"/><path d="M33 4c5-6 9 1 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     strzelba: '<svg viewBox="0 0 64 22"><path d="M2 10l14-3h20V6h26v2.6H36V11h12v2.6H30l-8 .4-3 7h-6l2-7-5 .5-8 3z"/></svg>',
     pm: '<svg viewBox="0 0 64 22"><path d="M4 7h4v5h10V6h24V4h3v2h10v3H45v4h-9l2 8h-6l-2-8h-5l-3 7h-6l2-7h-8v3H4z"/></svg>',
+    kos: '<svg viewBox="0 0 64 22"><path d="M2 9l13-2h22V5h3v2h22v2H44v3H31l1 7h-6l-1-7h-6l-3 4h-4l1-4-9 4H2z"/></svg>',
+    snajperka: '<svg viewBox="0 0 64 22"><path d="M1 10h14l3-1h21V8h24v2.4H40V13h-8l1 5h-6v-5h-6l-3 6h-4l1-6-9 4H1zM19 3h5l1 1h9l1-1h6v5h-6l-1-1h-9l-1 1h-5zM25 7h2v2h-2zM32 7h2v2h-2z"/></svg>',
+    tur: '<svg viewBox="0 0 64 22"><path d="M1 8h14V6h9l2-3h7v2h-5l-1 1h16v1h14V5h4v5h-4v1H43v2h-6v7H26v-7h-4l-3 6h-5l2-6-10 4H1zM44 11l6 9h-2l-7-9z"/></svg>',
+    noz: '<svg viewBox="0 0 64 22"><path d="M25 9h29c4 0 7 2 9 5H25zM22 5h3v13h-3zM3 9h19v6H3z"/></svg>',
+    kamizelka: '<svg viewBox="0 0 64 22"><path d="M22 1h6c1 3 7 3 8 0h6v6c0 2 2 3 4 3v11H18V10c2 0 4-1 4-3zM24 12v5h6v-5zM34 12v5h6v-5z" fill-rule="evenodd"/></svg>',
     butla: '<svg viewBox="0 0 64 22"><path d="M27 21V8c0-2 2-3 3-3V2h5v3c1 0 3 1 3 3v13z"/><path d="M22 6l-6-4M21 12h-8M22 17l-6 4M43 6l6-4M44 12h8M43 17l6 4" stroke="currentColor" stroke-width="2"/></svg>',
     gasnica: '<svg viewBox="0 0 64 22"><path d="M24 21V10c0-2 2-3 3-3V4h-3V2h12v2h-4v3c1 0 3 1 3 3v11z"/><path d="M34 3c5 0 6 3 6 6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="45" cy="13" r="4"/><circle cx="52" cy="10" r="5"/><circle cx="52" cy="17" r="4"/></svg>',
     upadek: '<svg viewBox="0 0 64 22"><path d="M28 2h8v9h7L32 21 21 11h7z"/></svg>',
@@ -26,7 +31,7 @@
   };
   GRA.Hud = class {
     constructor() { this.kom = 0; this.traf = 0; this.bol = 0; this.kier = []; this.pam = {}; this.mm = $('minimapa'); this.mg = this.mm.getContext('2d', RYS); this.cel = $('celownik'); this.mt = 0; $('kierunki').innerHTML = '<i></i>'.repeat(5); this.ki = [...$('kierunki').children]; }
-    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); this.tlo0 = document.createElement('canvas'); this.tlo0.width = this.tlo.width; this.tlo0.height = this.tlo.height; this.tlo0.getContext('2d', RYS).drawImage(this.tlo, 0, 0); this.nar = false; $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
+    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); this.tlo0 = document.createElement('canvas'); this.tlo0.width = this.tlo.width; this.tlo0.height = this.tlo.height; this.tlo0.getContext('2d', RYS).drawImage(this.tlo, 0, 0); this.nar = false; $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; this.wpl = []; $('wplaty').innerHTML = ''; this.kasaW = null; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
     // zburzone rzeczy znikają też z mapki
     zburz(g) { this.nar = true; const c = this.tlo.getContext('2d', RYS), B = this.mapa.granice, s = this.sk; c.fillStyle = this.mapa.mapaTlo; for (const b of g.b) if (b.mapka !== false && b.y0 < 5) c.fillRect((b.x0 - B.x0) * s, (b.z0 - B.z0) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
     odbuduj() { if (this.nar) { this.tlo.getContext('2d', RYS).drawImage(this.tlo0, 0, 0); this.nar = false; } }
@@ -42,23 +47,29 @@
     podpowiedz(t) { if (this.pam.podpowiedz === t) return; this.t('podpowiedz', t); $('podpowiedz').className = t ? 'on' : ''; }
     zabojstwo(s, z, moj) {
       const w = s.gracze[z.id], k = s.gracze[z.kto], e = document.createElement('div'), im = (g) => `<i style="color:${GRA.DRUZYNY[g.druzyna].kolor}">${esc(g.nazwa)}</i>`; e.className = 'kf' + (z.id === moj || z.kto === moj ? ' moj' : '');
-      e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
+      e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : z.tyl ? '<em title="w plecy">↩</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
+    }
+    // kasa: suma i krótko, za co wpłynęło; takie same wpłaty zbierają się w jeden wiersz
+    wplata(ile, za) {
+      const L = this.wpl; let w = L.find((q) => q.za === za && q.t > 0.6); if (!w) { w = { za, ile: 0, n: 0, e: document.createElement('div') }; $('wplaty').append(w.e); L.push(w); if (L.length > 5) L.shift().e.remove(); } w.ile += ile; w.n++; w.t = 4.2; w.e.innerHTML = `<b>+${GRA.zl(w.ile)}</b> ${GRA.ZA_CO[za]}${w.n > 1 && za !== 'trafienie' ? ' ×' + w.n : ''}`; w.e.className = 'on';
     }
     trafienie(z) { this.traf = z.smierc ? 0.4 : 0.2; $('trafienie').className = 'on' + (z.smierc ? ' zab' : z.glowa ? ' gl' : ''); }
     rana(g, kto, ile) { this.bol = Math.min(1, this.bol + 0.25 + ile / 90); if (kto) this.kier.push({ x: kto.x, z: kto.z, t: 1.4 }); }
     aktualizuj(s, ja, patrzy, dt, kamYaw, rozrzut, fov) {
       const zyje = ja.zywy;
-      const m = Math.max(0, Math.ceil(s.licznik)), cz = s.faza === 'walka' ? `${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}` : s.faza === 'przygotowanie' ? `0:0${m}` : '—';
+      const m = Math.max(0, Math.ceil(s.licznik)), cz = s.faza === 'walka' ? `${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}` : s.faza === 'przygotowanie' ? `0:${String(m).padStart(2, '0')}` : '—';
+      if (this.kasaW !== ja.kasa) { const w = this.kasaW === null ? ja.kasa : Math.round(this.kasaW + (ja.kasa - this.kasaW) * Math.min(1, dt * 9)); this.kasaW = Math.abs(w - ja.kasa) < 6 ? ja.kasa : w; this.t('kasaIle', GRA.zl(this.kasaW)); }
+      for (let i = this.wpl.length - 1; i >= 0; i--) { const w = this.wpl[i], p = w.t; w.t -= dt; if (p > 0.4 && w.t <= 0.4) w.e.className = ''; if (w.t <= 0) { w.e.remove(); this.wpl.splice(i, 1); } }
       this.t('czas', cz); $('czas').classList.toggle('malo', s.faza === 'walka' && s.licznik < 15); this.t('wynikA', '' + s.wynik.A); this.t('wynikB', '' + s.wynik.B); this.t('nrRundy', `Runda ${s.runda}`);
       for (const d of ['A', 'B']) this.t('zywi' + d, s.gracze.filter((g) => g.druzyna === d).map((g) => `<u class="${g.zywy ? 'z' : ''}"></u>`).join(''));
       const hp = Math.ceil(patrzy.hp); this.t('hp', '' + hp); if (this.pam._hp !== hp) { this.pam._hp = hp; $('hpPasek').style.width = hp + '%'; $('zycie').classList.toggle('malo', hp < 30); }
       const pan = Math.ceil(patrzy.pancerz || 0); if (this.pam._pan !== pan) { this.pam._pan = pan; this.t('pancerz', '' + pan); $('panPasek').style.width = pan + '%'; $('zycie').classList.toggle('pan', pan > 0); }
-      const B = GRA.BRONIE[patrzy.bron], A = patrzy.ammo[patrzy.bron]; this.t('amunicja', B.granat ? `<b>${A.mag}</b>` : `<b class="${A.mag <= B.magazynek * 0.2 ? 'malo' : ''}">${A.mag}</b><s>/ ${A.zapas}</s>`); this.t('nazwaBroni', B.nazwa);
-      this.t('sloty', GRA.KOLEJNOSC.filter((k) => !GRA.BRONIE[k].znal || patrzy.znal === k).map((k, i) => { const a = patrzy.ammo[k], gr = GRA.BRONIE[k].granat; return `<div class="${k === patrzy.bron ? 'on' : ''} ${gr && !a.mag ? 'brak' : ''}"><kbd>${i + 1}</kbd>${IK[k]}${gr ? `<small>×${a.mag}</small>` : ''}</div>`; }).join(''));
+      const B = GRA.BRONIE[patrzy.bron], A = patrzy.ammo[patrzy.bron]; this.t('amunicja', B.bialy ? '<b>∞</b>' : B.granat ? `<b>${A.mag}</b>` : `<b class="${A.mag <= B.magazynek * 0.2 ? 'malo' : ''}">${A.mag}</b><s>/ ${A.zapas}</s>`); this.t('nazwaBroni', B.nazwa);
+      this.t('sloty', GRA.sloty(patrzy).filter(([, k]) => !GRA.BRONIE[k].granat || patrzy.ammo[k].mag > 0).map(([nr, k]) => { const a = patrzy.ammo[k], gr = GRA.BRONIE[k].granat; return `<div class="${k === patrzy.bron ? 'on' : ''} ${gr && !a.mag ? 'brak' : ''}"><kbd>${nr}</kbd>${IK[k]}${gr ? `<small>×${a.mag}</small>` : ''}</div>`; }).join(''));
       const pr = zyje && ja.przel > 0; $('przelad').style.display = pr ? 'block' : 'none'; if (pr) $('przeladP').style.width = 100 * (1 - ja.przel / B.przeladowanie) + '%';
       this.kom -= dt; if (this.kom <= 0 && this.kom > -1) { $('komunikat').className = ''; this.kom = -2; }
       this.traf -= dt; if (this.traf <= 0 && this.traf > -1) { $('trafienie').className = ''; this.traf = -2; }
-      this.cel.style.display = zyje && !(ja.celuje && ja.bron === 'karabin' && false) ? 'block' : 'none'; const px = 4 + (Math.tan(rozrzut) / Math.tan((fov * Math.PI) / 360)) * innerHeight * 0.5 * 0.9; this._px = GRA.lerp(this._px || px, px, Math.min(1, dt * 18)); this.cel.style.setProperty('--r', this._px.toFixed(1) + 'px'); this.cel.classList.toggle('cel', !!ja.celuje);
+      this.cel.style.display = zyje && !this.luneta && !(B.luneta && ja.zywy) ? 'block' : 'none'; const px = 4 + (Math.tan(rozrzut) / Math.tan((fov * Math.PI) / 360)) * innerHeight * 0.5 * 0.9; this._px = GRA.lerp(this._px || px, px, Math.min(1, dt * 18)); this.cel.style.setProperty('--r', this._px.toFixed(1) + 'px'); this.cel.classList.toggle('cel', !!ja.celuje);
       this.bol = Math.max(0, this.bol - dt * 0.9); $('bol').style.opacity = Math.min(1, this.bol + (zyje && ja.hp < 30 ? 0.35 : 0));
       // oślepienie: pełna biel, potem powolne odsłanianie
       const o = zyje && ja.oslep > 0 ? Math.min(1, (ja.oslep / ja.oslepMax) * 1.7) * Math.min(1, 0.25 + ja.oslepMax / 2.2) : this.proszek || 0; if (this.pam.os !== o) { this.pam.os = o; $('oslepienie').style.opacity = o.toFixed(3); }
@@ -76,7 +87,7 @@
       pkt(p, '#ffffff', 1); g.restore();
     }
     tabela(s, ja) {
-      const t = (d) => `<table><caption style="color:${GRA.DRUZYNY[d].kolor}">${GRA.DRUZYNY[d].nazwa} <b>${s.wynik[d]}</b></caption><tr><th>Gracz</th><th title="Zabicia">Z</th><th title="Asysty">A</th><th title="Śmierci">Ś</th></tr>${s.gracze.filter((g) => g.druzyna === d).sort((a, b) => b.zabicia - a.zabicia || a.smierci - b.smierci).map((g) => `<tr class="${g === ja ? 'ja' : ''} ${g.zywy ? '' : 'martwy'}"><td>${esc(g.nazwa)}${g === ja ? ' (Ty)' : ''}</td><td>${g.zabicia}</td><td>${g.asysty}</td><td>${g.smierci}</td></tr>`).join('')}</table>`; return t('A') + t('B');
+      const t = (d) => `<table><caption style="color:${GRA.DRUZYNY[d].kolor}">${GRA.DRUZYNY[d].nazwa} <b>${s.wynik[d]}</b></caption><tr><th>Gracz</th><th title="Zabicia">Z</th><th title="Asysty">A</th><th title="Śmierci">Ś</th>${d === ja.druzyna ? '<th>Kasa</th>' : ''}</tr>${s.gracze.filter((g) => g.druzyna === d).sort((a, b) => b.zabicia - a.zabicia || a.smierci - b.smierci).map((g) => `<tr class="${g === ja ? 'ja' : ''} ${g.zywy ? '' : 'martwy'}"><td>${esc(g.nazwa)}${g === ja ? ' (Ty)' : ''}</td><td>${g.zabicia}</td><td>${g.asysty}</td><td>${g.smierci}</td>${d === ja.druzyna ? `<td>${GRA.zl(g.kasa)}</td>` : ''}</tr>`).join('')}</table>`; return t('A') + t('B');
     }
   };
 })(window);

@@ -3,11 +3,12 @@
   'use strict';
   const GRA = G.GRA, { katRoznica, clamp } = GRA;
   GRA.TRUDNOSC = {
-    // Łatwy: boty później zauważają, bliżej widzą, mocno rozrzucają strzały; człowiek jest wytrzymalszy i ma pomoc w celowaniu
-    latwy: { nazwa: 'Łatwy', reakcja: [0.75, 1.3], blad: 0.09, skup: 1, minBlad: 0.024, obrot: 4, glowa: 0.03, granaty: 0.2, molotow: 0.25, skrzynki: 0.55, butle: 0.06, kamizelka: 0.3, przerwa: [0.5, 1], wzrok: 45, rozrzut: 0.028, czlowiek: { obrazenia: 0.6, pomoc: 0.1 } },
-    normalny: { nazwa: 'Normalny', reakcja: [0.38, 0.7], blad: 0.058, skup: 1.6, minBlad: 0.016, obrot: 6.5, glowa: 0.2, granaty: 0.7, molotow: 0.7, skrzynki: 0.75, butle: 0.35, przerwa: [0.25, 0.55] },
-    trudny: { nazwa: 'Trudny', reakcja: [0.17, 0.34], blad: 0.036, skup: 3, minBlad: 0.009, obrot: 10, glowa: 0.4, granaty: 1, molotow: 1, skrzynki: 0.9, butle: 0.6, przerwa: [0.14, 0.35] },
+    // Łatwy: boty później zauważają, bliżej widzą, mocno rozrzucają strzały; człowiek jest wytrzymalszy, ma pomoc w celowaniu i o jedną czwartą wyższą wypłatę za rundę
+    latwy: { nazwa: 'Łatwy', reakcja: [0.75, 1.3], blad: 0.09, skup: 1, minBlad: 0.024, obrot: 4, glowa: 0.03, granaty: 0.2, molotow: 0.25, skrzynki: 0.55, butle: 0.06, kamizelka: 0.3, noz: 0, nozTyl: false, zakupy: { bron: { karabin: 6, pm: 3, strzelba: 1, tur: 0.2 }, oszczedza: 0.4, kamizelka: 0.1, granaty: 0.25 }, przerwa: [0.5, 1], wzrok: 45, rozrzut: 0.028, czlowiek: { obrazenia: 0.55, pomoc: 0.1, wyplata: 1.25 } },
+    normalny: { nazwa: 'Normalny', reakcja: [0.38, 0.7], blad: 0.058, skup: 1.6, minBlad: 0.016, obrot: 6.5, glowa: 0.2, granaty: 0.7, molotow: 0.7, skrzynki: 0.75, butle: 0.35, noz: 0.2, zakupy: { bron: { karabin: 6, pm: 2, strzelba: 1.5, tur: 0.6, snajperka: 0.8 }, kamizelka: 0.6, granaty: 0.6 }, przerwa: [0.25, 0.55] },
+    trudny: { nazwa: 'Trudny', reakcja: [0.17, 0.34], blad: 0.036, skup: 3, minBlad: 0.009, obrot: 10, glowa: 0.4, granaty: 1, molotow: 1, skrzynki: 0.9, butle: 0.6, noz: 0.4, zakupy: { bron: { karabin: 7, pm: 1.5, strzelba: 1.5, tur: 1, snajperka: 1.6 }, kamizelka: 0.9, granaty: 0.9 }, przerwa: [0.14, 0.35] },
   };
+  const ZAKUPY = { bron: { karabin: 6, pm: 2, strzelba: 1 }, kamizelka: 0.5, granaty: 0.3 };
   const nadal = (b) => b.s.licznik > (b.s.mapa.czasRundy || GRA.CZAS.runda) - 75; // po ponad minucie boty przyspieszają
   const POLE = Math.cos((62 * Math.PI) / 180);
 
@@ -30,7 +31,7 @@
       // losowe upodobanie tras: każda runda wygląda inaczej
       this.pasmo = this.los.zakres(-1, 1); this.ostrozny = this.los.zakres(0.45, 0.85); this.czekaj = this.los.zakres(0, 1.6); this.rozgl = g.yaw;
       // plan na rundę: część botów zaczyna od piętra, dachu albo podziemi; każdy ma też swoją ochotę na skrzynki i znalezioną broń
-      this.idePo = null; this.skrT = this.los.zakres(1, 5); this.gora = 0; this.woli = this.los() < 0.6; this.sprO = 0; this.celO = null; this.dluzej = false;
+      this.koszyk = null; this.zNozem = null; this.idePo = null; this.skrT = this.los.zakres(1, 5); this.gora = 0; this.woli = this.los() < 0.6; this.sprO = 0; this.celO = null; this.dluzej = false;
       if (this.d) { if (this.d.runda !== this.s.runda) { this.d.runda = this.s.runda; this.d.nowaRunda(); } this.gora = this.d.kol++ === this.s.runda % 3 || this.los() < 0.45 ? 1 : 0; } if (this.p.zwykly) this.gora = 0;
       if (!this.osobne) { this.osobne = {}; const S = this.s.mapa.strefa; if (S) for (const q of this.s.mapa.punkty) { const k = S(q[0], q[1], q[2]); if (k) (this.osobne[k] = this.osobne[k] || []).push(q); } } // piętra, dachy, mury, lochy, ładownia
     }
@@ -41,7 +42,7 @@
         const w = this.s.gracze[z.kto]; if (w.druzyna !== g.druzyna && !this.cel) { this.podejrz(w.x + this.los.zakres(-2, 2), w.y, w.z + this.los.zakres(-2, 2), true); this.droga = null; }
         return;
       }
-      let zas = 0, id = z.id, p = z;
+      let zas = 0, id = z.id, p = z; // ciosu nożem i cichych kroków tu nie ma: bot ich nie słyszy
       if (z.typ === 'strzal') { zas = 48; p = z.o; } else if (z.typ === 'krok' && !z.cichy) zas = 13; else if (z.typ === 'ladowanie') zas = 13; else if (z.typ === 'przeladowanie') zas = 9;
       if (!zas || id === undefined) return;
       const w = this.s.gracze[id]; if (!w || w.druzyna === g.druzyna) return;
@@ -57,7 +58,7 @@
         if (w.druzyna === g.druzyna) continue;
         const v = this.widzi.get(w.id);
         if (!w.zywy) { this.widzi.delete(w.id); continue; }
-        const dx = w.x - g.x, dz = w.z - g.z, d = Math.hypot(dx, dz), wPolu = d < 1.5 || (dx * k.x + dz * k.z) / d > POLE;
+        const dx = w.x - g.x, dz = w.z - g.z, d = Math.hypot(dx, dz), wPolu = (d < 1.5 && (w.vh >= 3.2 || this.cel === w)) || (dx * k.x + dz * k.z) / d > POLE;
         let co = null;
         if (g.oslep < 0.7 && d < (this.p.wzrok || 80) && wPolu) {
           if (s.swiat.widac(o, { x: w.x, y: w.y + w.h * 0.62, z: w.z })) co = 'tulow'; else if (s.swiat.widac(o, { x: w.x, y: w.y + w.h - 0.17, z: w.z })) co = 'glowa';
@@ -114,7 +115,7 @@
       const g = this.g, A = g.ammo; if (this.los() > (szansa || 0)) return false; let naj = null, bw = 0;
       for (const k of this.s.skrzynki) {
         if (k.otwarta) continue; const r = this.d.rez.get(k.id); if (r && r !== this && r.g.zywy) continue; const d = Math.hypot(k.x - g.x, k.z - g.z) + Math.abs(k.y - g.y) * 1.5; if (d > zasieg) continue;
-        const po = k.typ === 'kamizelka' ? 1 - g.pancerz / 60 : k.typ === 'bron' ? (g.znal && A[g.znal].mag + A[g.znal].zapas > 10 ? 0 : 0.8) : k.typ === 'amunicja' ? 1.2 - A.karabin.zapas / 75 : 0.75 - A.odlamkowy.mag * 0.5 - A.molotow.mag * 0.25, w = po * (1.3 - d / zasieg);
+        const po = k.typ === 'kamizelka' ? 1 - g.pancerz / 60 : k.typ === 'bron' ? (g.znal && A[g.znal].mag + A[g.znal].zapas > 10 ? 0 : 0.8) : k.typ === 'amunicja' ? 1.2 * (1 - A[g.glowna].zapas / GRA.BRONIE[g.glowna].zapas) : 0.75 - A.odlamkowy.mag * 0.5 - A.molotow.mag * 0.25, w = po * (1.3 - d / zasieg);
         if (w > bw) { bw = w; naj = k; }
       }
       if (!naj || bw < 0.12 || !this._idz({ x: naj.x, y: naj.y, z: naj.z })) return false;
@@ -139,25 +140,42 @@
       this.szuk = null; if (q0.naj) { this.rzutPlan = { yaw, pitch: q0.naj.pitch, lekki: q0.naj.lekki, rodzaj, t: 0 }; this.rzutPo = this.los.zakres(4, 9); }
     }
 
+    // zakupy: co kupić, bot ustala raz na rundę; potem kupuje po jednej rzeczy, jak człowiek
+    _plan() {
+      const g = this.g, Z = this.p.zakupy || ZAKUPY, los = this.los, C = (n) => GRA.TOWAR[n].cena, L = []; let k = g.kasa;
+      if (g.glowna === 'kos') { // najwyżej jedna snajperka na drużynę
+        const w = []; let s = 0; for (const n in Z.bron) if (C(n) <= k && n !== g.znal && !(n === 'snajperka' && this.s.gracze.some((q) => q !== g && q.druzyna === g.druzyna && (q.glowna === n || q.planuje === n)))) w.push([n, (s += Z.bron[n])]);
+        const zbiera = k < C('karabin') && k + 1000 >= C('karabin') && los() < 0.35, x = los() * s, q = w.find((o) => x < o[1]); g.planuje = q && !zbiera && !(los() < (Z.oszczedza || 0)) ? q[0] : ''; if (g.planuje) { L.push(g.planuje); k -= C(g.planuje); }
+      }
+      if (g.pancerz < 40 && k >= C('kamizelka') && los() < Z.kamizelka) { L.push('kamizelka'); k -= C('kamizelka'); }
+      for (const n of ['odlamkowy', 'molotow', 'blysk']) if (!g.ammo[n].mag && k >= C(n) && los() < Z.granaty) { L.push(n); k -= C(n); }
+      return L;
+    }
+
     krok(dt) {
       const g = this.g, s = this.s, r = g.rozkaz, los = this.los, c = s.czas;
       if (!g.zywy) return;
       r.przod = r.bok = 0; r.skok = r.kuc = r.cicho = r.strzal = r.celuj = r.przeladuj = r.uzyj = false; r.bron = null;
-      if (s.faza === 'przygotowanie') { r.yaw = this.yaw; r.pitch = 0; return; }
+      if (s.faza === 'przygotowanie') { r.yaw = this.yaw; r.pitch = 0; if (!this.koszyk) this.koszyk = this._plan(); r.zakup = this.koszyk.shift() || null; r.gotow = !r.zakup; return; }
+      r.gotow = false;
       this.mysl -= dt; if (this.mysl <= 0) { this.mysl = 0.08; this._wzrok(0.08); }
       const A = g.ammo, bron = GRA.BRONIE[g.bron];
       let chceYaw = this.yaw, chcePitch = 0, szyb = this.p.obrot, idzX = 0, idzZ = 0;
 
-      // --- broń: karabin, a gdy pusty - pistolet
-      let lepsza = A.karabin.mag + A.karabin.zapas > 0 ? 'karabin' : 'pistolet';
+      // --- broń: główna, a gdy pusta - pistolet, na końcu nóż
+      const G1 = g.glowna; let lepsza = A[G1].mag + A[G1].zapas > 0 ? G1 : 'pistolet';
       if (g.znal && A[g.znal].mag + A[g.znal].zapas > 0) { // znaleziona broń: strzelba z bliska, pm chętnie do średniego dystansu
         const d = this.cel ? Math.hypot(this.cel.x - g.x, this.cel.z - g.z) : 99, zn = g.bron === g.znal; if (lepsza === 'pistolet' || (g.znal === 'pm' ? this.woli && (!this.cel || d < (zn ? 30 : 16)) : this.cel ? d < (zn ? 14 : 8) && A.strzelba.mag > 0 : this.woli && Math.abs(g.y) > 2.2)) lepsza = g.znal;
         if (this.cel && zn && lepsza !== g.znal && A[g.znal].mag > 0 && d < 20 && this.p.granaty < 0.5) lepsza = g.znal; // na Łatwym bot nie żongluje bronią
       }
+      if (this.cel && G1 === 'snajperka' && lepsza === G1 && A.pistolet.mag > 0 && Math.hypot(this.cel.x - g.x, this.cel.z - g.z) < (g.bron === G1 ? 8 : 13)) lepsza = 'pistolet'; // luneta z bliska przeszkadza
+      if (lepsza === 'pistolet' && A.pistolet.mag + A.pistolet.zapas <= 0) lepsza = 'noz';
+      // wróg tuż przed botem odwrócony plecami: na wyższych poziomach czasem nóż
+      if (this.cel && this.p.noz) { const w = this.cel; if (this.zNozem !== w) { if (Math.hypot(w.x - g.x, w.z - g.z) < 4.5 && s.zaPlecami(g, w)) { this.zNozem = w; this.nozem = los() < this.p.noz; } } else if (this.nozem) { if (Math.hypot(w.x - g.x, w.z - g.z) < 5 && s.zaPlecami(g, w)) lepsza = 'noz'; else this.nozem = false; } }
       if (!this.rzutPlan && !g.rzut && g.bron !== lepsza) r.bron = lepsza;
       // przy wrogu blisko i pustym karabinie: szybka zmiana na pistolet
-      if (this.cel && g.bron === 'karabin' && A.karabin.mag === 0 && A.pistolet.mag > 0) r.bron = 'pistolet';
-      else if (this.cel && g.bron === 'pistolet' && A.karabin.mag === 0 && A.pistolet.mag > 0) r.bron = null;
+      if (lepsza !== 'noz' && this.cel && g.bron === G1 && !bron.srut && A[G1].mag === 0 && A.pistolet.mag > 0) r.bron = 'pistolet';
+      else if (lepsza !== 'noz' && this.cel && g.bron === 'pistolet' && A[G1].mag === 0 && A.pistolet.mag > 0) r.bron = null;
 
       const oslepiony = g.oslep > 0.7, plonie = s.ognie.length ? s.wOgniu(g.x, g.y, g.z, 0.35) : null;
       // skrzynka pod ręką: spojrzenie i otwarcie
@@ -165,7 +183,7 @@
       if (oslepiony) { // oślepiony: cofa się na boki i czasem strzela na oślep
         this.cel = null; this.widzi.clear(); this.rzutPlan = null;
         idzX = Math.sin(g.yaw) * 0.7 + Math.cos(g.yaw) * (this.pasmo > 0 ? 1 : -1); idzZ = Math.cos(g.yaw) * 0.7 - Math.sin(g.yaw) * (this.pasmo > 0 ? 1 : -1);
-        chceYaw = this.yaw + Math.sin(c * 3 + g.id) * 0.02; r.strzal = this.podejrzany && Math.sin(c * 7 + g.id * 2) > 0.75 && !bron.granat;
+        chceYaw = this.yaw + Math.sin(c * 3 + g.id) * 0.02; r.strzal = this.podejrzany && Math.sin(c * 7 + g.id * 2) > 0.75 && !bron.granat && !bron.bialy;
       } else if (this.rzutPlan) { // rzut granatem
         const q = this.rzutPlan; q.t += dt; chceYaw = q.yaw; chcePitch = q.pitch; szyb = 12;
         if (g.bron !== q.rodzaj && !q.rzucil) r.bron = q.rodzaj;
@@ -179,23 +197,25 @@
         this.bladX += (los.zakres(-1, 1) * 2.2 - this.bladX) * dt * 5; this.bladY += (los.zakres(-1, 1) * 2.2 - this.bladY) * dt * 5;
         chceYaw = k.yaw + this.bladX * this.blad; chcePitch = k.pitch + this.bladY * this.blad * 0.6 - g.punch * 0.95; szyb *= 1.5;
         const celnie = Math.abs(katRoznica(g.yaw, k.yaw)) < Math.max(0.035, 0.5 / Math.max(d, 1)) && Math.abs(g.pitch + g.punch - k.pitch) < Math.max(0.05, 0.7 / Math.max(d, 1));
-        this.przerwa -= dt;
-        if (gotowy && celnie && this.przerwa <= 0 && g.przel <= 0) {
+        this.przerwa -= dt; const lun = !!bron.luneta; if (lun) r.celuj = g.przel <= 0;
+        if (bron.bialy) { if (gotowy && d < 1.55 && g.nast <= 0 && Math.abs(katRoznica(g.yaw, k.yaw)) < 0.5) { if (s.zaPlecami(g, w) || los() < 0.3) r.celuj = true; else r.strzal = true; } }
+        else if (lun && !(g.celuje && g.celT > this.p.reakcja[1] + 0.35)) { /* najpierw spokojnie przez lunetę */ }
+        else if (gotowy && celnie && this.przerwa <= 0 && g.przel <= 0) {
           if (bron.auto) { r.strzal = true; this.seria += dt; if (this.seria > (d < 10 ? 1 : d < 25 ? 0.45 : 0.24)) { this.seria = 0; this.przerwa = los.zakres(this.p.przerwa[0], this.p.przerwa[1]) * (d < 10 ? 0.5 : 1); } }
-          else { r.strzal = !g.spustPop; if (r.strzal) this.przerwa = bron.srut ? 0.1 + this.p.przerwa[0] * 0.7 : 0.12 + los() * 0.2; }
+          else { r.strzal = !g.spustPop; if (r.strzal) this.przerwa = bron.srut ? 0.1 + this.p.przerwa[0] * 0.7 : g.bron === 'kos' ? 0.14 + (0.3 + los()) * this.p.przerwa[0] * 0.8 : 0.12 + los() * 0.2; }
         }
-        if (A[g.bron].mag === 0) r.przeladuj = true;
+        if (A[g.bron].mag === 0 && !bron.bialy) r.przeladuj = true;
         // ruch w walce: krótkie kroki w bok, na dużym dystansie przystaje
         this.strafeT -= dt;
         if (this.strafeT <= 0) { this.strafeT = los.zakres(0.35, 1); const q = los(); this.strafe = d > 22 ? (q < 0.65 ? 0 : q < 0.82 ? 1 : -1) : q < 0.25 ? 0 : q < 0.62 ? 1 : -1; this.kuc = los() < (d > 14 ? 0.3 : 0.12) ? 1 : 0; }
-        const bx = Math.cos(k.yaw), bz = -Math.sin(k.yaw), fx = -Math.sin(k.yaw), fz = -Math.cos(k.yaw), ciag = g.przel > 0 ? -0.8 : d > 30 ? 0.35 : d < 5 ? -0.5 : 0;
-        const st = g.przel > 0 && !this.strafe ? (this.pasmo > 0 ? 1 : -1) : this.strafe;
+        const bx = Math.cos(k.yaw), bz = -Math.sin(k.yaw), fx = -Math.sin(k.yaw), fz = -Math.cos(k.yaw), ciag = bron.bialy ? 1 : g.przel > 0 ? -0.8 : lun ? 0 : bron.srut && d > 13 ? 0.7 : d > 30 ? 0.35 : d < 5 ? -0.5 : 0;
+        const st = bron.bialy || (lun && g.przel <= 0) ? 0 : g.przel > 0 && !this.strafe ? (this.pasmo > 0 ? 1 : -1) : this.strafe;
         idzX = bx * st + fx * ciag; idzZ = bz * st + fz * ciag; r.kuc = !!this.kuc && g.przel <= 0;
         // nie spadaj z murów podczas uników
         const pr = s.swiat.podloga(g.x + idzX * 0.6, g.y + 0.4, g.z + idzZ * 0.6); if (g.y - pr > 1) { idzX = idzZ = 0; this.strafe *= -1; }
         if (!this.strafe && s.mapa.wybuchowe && s.wybuchowePrzy(g.x, g.y, g.z, 3.2, 'butla')) { this.strafe = los() < 0.5 ? 1 : -1; this.kuc = 0; } // nie stoi przy butli podczas strzelaniny
       } else { // brak wroga na oku: marsz i szukanie
-        const maloAmmo = A[g.bron].mag < bron.magazynek * 0.45; if (maloAmmo && !bron.granat && A[g.bron].zapas > 0) r.przeladuj = true;
+        const maloAmmo = A[g.bron].mag < bron.magazynek * 0.45; if (maloAmmo && !bron.granat && !bron.bialy && A[g.bron].zapas > 0) r.przeladuj = true;
         const pod = this.podejrzany && c - this.podejrzany.czas < 6 ? this.podejrzany : null;
         // granat na podejrzane miejsce
         this.rzutPo -= dt;
@@ -263,7 +283,7 @@
     constructor(sym, trudnosc, nawigacja) {
       this.s = sym; this.naw = nawigacja || new GRA.Nawigacja(sym.swiat, sym.mapa.granice);
       const d = { A: new Druzyna(), B: new Druzyna() }, p = GRA.TRUDNOSC[trudnosc] || GRA.TRUDNOSC.normalny;
-      for (const g of sym.gracze) { const c = (!g.bot && p.czlowiek) || {}; g.odpornosc = c.obrazenia || 1; g.kamizelka = g.bot && p.kamizelka ? p.kamizelka : 0.5; g.pomoc = c.pomoc || 0; g.rozrzutPlus = g.bot ? p.rozrzut || 0 : 0; }
+      for (const g of sym.gracze) { const c = (!g.bot && p.czlowiek) || {}; g.odpornosc = c.obrazenia || 1; g.kamizelka = g.bot && p.kamizelka ? p.kamizelka : 0.5; g.nozTyl = g.bot ? p.nozTyl !== false : true; g.pomoc = c.pomoc || 0; g.wyplata = c.wyplata || 1; g.rozrzutPlus = g.bot ? p.rozrzut || 0 : 0; }
       this.lista = sym.gracze.filter((g) => g.bot).map((g) => new Bot(sym, g, this.naw, p, d[g.druzyna]));
     }
     krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !this.lista.includes(t)) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } for (const b of this.lista) b.krok(dt); }

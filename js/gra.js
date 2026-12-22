@@ -9,12 +9,12 @@
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(U)); } catch (e) { /* tryb prywatny */ } };
   const Q = new URLSearchParams(location.search), AUTO = Q.has('auto'); // ?auto = Twoją postacią też gra bot (testy/pokaz)
 
-  let ren;
+  let ren, luneta = false;
   try { ren = new THREE.WebGLRenderer({ canvas: $('gra'), antialias: U.jakosc !== 'niska', powerPreference: 'high-performance' }); } catch (e) { $('blad').style.display = 'flex'; return; }
   GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; GRA.swiatloMapy && GRA.klebyTekstura(ren);
   const kam = new THREE.PerspectiveCamera(75, 1, 0.05, 700); kam.rotation.order = 'YXZ';
-  const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), rece = new GRA.Rece();
-  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0;
+  const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), sklep = new GRA.Sklep(), rece = new GRA.Rece();
+  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0, wraca = false;
 
   let skala = 1, sumaKl = 0, ileKl = 0;
   const rozmiar = () => { // limit pikseli: płynność na zintegrowanej grafice
@@ -61,10 +61,18 @@
       wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); boty.naw.rozgrzej(); efe.rozgrzej(rysujKlatke, sym.mapa.grupy); wszystkoNaKarte(); await hud.rozgrzej(); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
     } catch (e) { bladDanych(e); } }, 40));
   }
-  async function graj() { D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (await mysz) stan = 'gra'; else { stan = 'pauza'; ekran('pauza'); } }
-  async function wznow() { D.start(); $('pauzaInfo').textContent = ''; if (AUTO || (await wej.zlap())) { stan = 'gra'; ekran(null); } else $('pauzaInfo').textContent = 'Przeglądarka jeszcze blokuje mysz — odczekaj sekundę i kliknij ponownie.'; }
-  function doMenu() { wej.pusc_mysz(); D.stopTlo(); D._tlo = null; D.ogien([]); stan = 'menu'; sym = null; boty = null; ekran('menu'); podglad(); }
-  wej.naUtrate = () => { if (stan === 'gra') { stan = 'pauza'; ekran('pauza'); } };
+  async function graj() { D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); sklep.zamknij(); sklep.gotow = false; const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (await mysz) stan = 'gra'; else { stan = 'pauza'; ekran('pauza'); } }
+  async function wznow() { D.start(); $('pauzaInfo').textContent = ''; if (sklep.otwarty) { stan = 'gra'; ekran(null); return; } // wracamy do sklepu: mysz ma zostać wolna
+    if (AUTO || (await wej.zlap())) { stan = 'gra'; ekran(null); } else $('pauzaInfo').textContent = 'Przeglądarka jeszcze blokuje mysz — odczekaj sekundę i kliknij ponownie.'; }
+  function doMenu() { sklep.zamknij(); wej.pusc_mysz(); D.stopTlo(); D._tlo = null; D.ogien([]); stan = 'menu'; sym = null; boty = null; ekran('menu'); podglad(); }
+  const pauza = () => { if (stan === 'gra') { stan = 'pauza'; ekran('pauza'); } };
+  wej.naUtrate = pauza;
+  // --- sklep: kursor wraca przy otwarciu, a po zamknięciu mysz znowu steruje postacią
+  function otworzSklep() { if (AUTO || !sym || sym.faza !== 'przygotowanie' || sym.licznik < 2 || sklep.otwarty || wraca) return; sklep.gotow = false; sklep.otworz(); wej.pusc_mysz(); document.body.classList.add('kursor'); }
+  async function zamknijSklep() { if (!sklep.otwarty || wraca) return; const g = sklep.gotow; if (sklep.kolejka.length) sklep.rozkaz(ja.rozkaz); sklep.zamknij(); sklep.gotow = g; wraca = true; const ok = await wej.zlap(); wraca = false; if (!ok && stan === 'gra') { pauza(); $('pauzaInfo').textContent = 'Kliknij „Wróć do gry”, żeby przejąć mysz.'; } }
+  sklep.naZamknij = zamknijSklep;
+  addEventListener('keydown', (e) => { if (stan !== 'gra' || e.ctrlKey || e.altKey || e.metaKey) return; if (sklep.otwarty) { if (e.code === 'Escape') { e.preventDefault(); pauza(); } else if (!e.repeat && sklep.klawisz(e.code)) e.preventDefault(); else if (e.code === 'Tab') e.preventDefault(); } else if (e.code === 'KeyB' && !e.repeat) otworzSklep(); });
+  addEventListener('blur', () => { if (sklep.otwarty) pauza(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && sklep.otwarty) pauza(); });
   wej.naKlik = () => { if (ja && !ja.zywy) obs++; };
   addEventListener('beforeunload', (e) => { if (stan === 'gra' && !AUTO) { e.preventDefault(); e.returnValue = ''; } }); // ratunek przy przypadkowym Ctrl+W
   addEventListener('keydown', (e) => { if (e.code === 'Tab' && stan === 'gra') tab = true; }); addEventListener('keyup', (e) => { if (e.code === 'Tab') tab = false; });
@@ -73,8 +81,12 @@
   function zdarzenie(z) {
     const moj = z.id === ja.id;
     switch (z.typ) {
-      case 'runda': obs = -1; camY = null; zgon = 0; wej.yaw = ja.yaw; wej.pitch = 0; wej.pusc(); efe.czysc(); scena.userData.ruiny.odbuduj(); hud.odbuduj(); post.forEach((p) => (p.pad = 0)); popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); hud.bol = 0; if (z.nr > 1) { const w = sym.wynik, r = sym.doWygranej; hud.komunikat(`Runda ${z.nr}`, w.A === r - 1 || w.B === r - 1 ? 'Runda meczowa!' : 'Przygotuj się', '', 2.8); } break;
-      case 'start': hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
+      case 'runda': obs = -1; camY = null; zgon = 0; wej.yaw = ja.yaw; wej.pitch = 0; wej.pusc(); efe.czysc(); scena.userData.ruiny.odbuduj(); hud.odbuduj(); post.forEach((p) => (p.pad = 0)); popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); hud.bol = 0; sklep.gotow = false; otworzSklep(); if (z.nr > 1 && !sklep.otwarty) { const w = sym.wynik, r = sym.doWygranej; hud.komunikat(`Runda ${z.nr}`, w.A === r - 1 || w.B === r - 1 ? 'Runda meczowa!' : 'Przygotuj się', '', 2.8); } break;
+      case 'kasa': if (moj) hud.wplata(z.ile, z.za); break;
+      case 'zakup': case 'zwrot': case 'zakupNie': if (moj) D.graj(z.typ); break;
+      case 'cios': if (moj) rece.cios(z.mocny); D.graj('cios', z, moj); break;
+      case 'ciosTraf': D.graj('ciosTraf', z, moj); if (z.cel < 0 && z.n) efe.strzal({ x: z.x + z.n.x * 0.3, y: z.y + z.n.y * 0.3, z: z.z + z.n.z * 0.3 }, z, z.n, z.mat, false); else if (z.cel >= 0) efe.strzal({ x: ja.x, y: z.y, z: ja.z }, z, null, null, true); break;
+      case 'start': if (sklep.otwarty) zamknijSklep(); hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
       case 'strzal': {
         const wid = moj && ja.zywy; let od = z.o; if (wid) { rece.strzal(z.bron); const d = GRA.kierunek(ja.yaw, ja.pitch), r = { x: Math.cos(ja.yaw), z: -Math.sin(ja.yaw) }, s = ja.celuje ? 0 : 0.14; od = { x: z.o.x + d.x * 0.8 + r.x * s, y: z.o.y + d.y * 0.8 - 0.1, z: z.o.z + d.z * 0.8 + r.z * s }; }
         else { const g = sym.gracze[z.id], d = GRA.kierunek(g.yaw, g.pitch), w = post[z.id].wylot; od = g.zywy && w ? { x: w.x, y: w.y, z: w.z } : { x: z.o.x + d.x * 0.95, y: z.o.y - 0.16 + d.y * 0.8, z: z.o.z + d.z * 0.95 }; post[z.id].kick = 1; efe.cz(od.x, od.y, od.z, 0, 0, 0, 0.55, 0.3, 0.06, [1, 0.8, 0.4], 1, 0); }
@@ -90,7 +102,7 @@
       case 'wybuch': { if (z.rodzaj === 'gasnica') { efe.kol.push(() => efe.proszek(z)); D.graj('gasnica', z); wstrzas = Math.max(wstrzas, 0.6 * (1 - Math.hypot(z.x - kam.position.x, z.z - kam.position.z) / 14)); break; } efe.wybuch(z); efe.kol.push(() => slad(z)); D.graj('wybuch', z); const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 1.3 * (1 - d / 26)); break; }
       case 'zniszczenie': { const g = sym.mapa.grupy[z.kr]; /* obraz o klatkę później niż sam wybuch: praca się rozkłada, a błysk i tak zasłania */ efe.kol.push(() => { scena.userData.ruiny.zburz(z.kr); hud.zburz(g); for (const b of g.b) efe.zdejmij(b); }, () => efe.zburz(g, z.od)); if (!GRA.WYBUCHOWE[z.rodzaj]) D.graj(z.rodzaj === 'mur' ? 'sciana' : 'trzask', z); if (GRA.WYBUCHOWE[z.rodzaj]) break; if (z.rodzaj === 'mur') { const d = Math.hypot(z.x - kam.position.x, z.z - kam.position.z); wstrzas = Math.max(wstrzas, 0.9 * (1 - d / 20)); } break; }
       case 'szklo': scena.userData.ruiny.stlucz(z.nr); efe.szyba(sym.mapa.szyby[z.nr], z, z.d); D.graj('szklo', z); break;
-      case 'skrzynka': D.graj('skrzynka', z, moj); if (moj) hud.komunikat('', `${z.co}${z.rodzaj === 'bron' ? ' · klawisz 6' : ''}`, 'male', 2.2); break;
+      case 'skrzynka': D.graj('skrzynka', z, moj); if (moj) hud.komunikat('', `${z.co}${z.rodzaj === 'bron' ? (ja.znal ? ' · klawisz 6' : '') : ''}`, 'male', 2.2); break;
       case 'butelka': efe.butelka(z); D.graj('butelka', z); if (!z.gasnie) D.graj('zaplon', z); break;
       case 'ogien': D.pozar(z); break;
       case 'blysk': efe.blysk(z); D.graj('blysk', z); break;
@@ -111,7 +123,7 @@
     if (n && n.t > 1.25) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 3.4 - n.t * 0.5); else if (n && n.b.kr === undefined && n.b.y1 - n.b.y0 > 1.2 && Math.max(n.b.x1 - n.b.x0, n.b.z1 - n.b.z0) > 1.4 && !['metal', 'stal', 'kontener', 'blacha', 'lakier', 'karoseria', 'kora'].includes(n.b.mat)) { n.p.y = GRA.clamp(n.p.y, n.b.y0 + 0.6, n.b.y1 - 0.6); efe.lej(n.p, { x: n.nx, y: 0, z: n.nz }, n.b.mat, 0.72); } else if (n) efe.plama(n.p, { x: n.nx, y: 0, z: n.nz }, 2.2);
   }
   function koniec(kto) {
-    stan = 'koniec'; wej.pusc_mysz(); const w = kto === ja.druzyna; $('koniecTytul').textContent = w ? 'Zwycięstwo!' : 'Porażka'; $('koniecTytul').className = w ? 'dobrze' : 'zle'; $('koniecOpis').textContent = `${GRA.DRUZYNY[kto].nazwa} wygrywają mecz ${Math.max(sym.wynik.A, sym.wynik.B)} : ${Math.min(sym.wynik.A, sym.wynik.B)}`;
+    stan = 'koniec'; sklep.zamknij(); wej.pusc_mysz(); const w = kto === ja.druzyna; $('koniecTytul').textContent = w ? 'Zwycięstwo!' : 'Porażka'; $('koniecTytul').className = w ? 'dobrze' : 'zle'; $('koniecOpis').textContent = `${GRA.DRUZYNY[kto].nazwa} wygrywają mecz ${Math.max(sym.wynik.A, sym.wynik.B)} : ${Math.min(sym.wynik.A, sym.wynik.B)}`;
     const n = sym.gracze.slice().sort((a, b) => b.zabicia - a.zabicia)[0]; $('mvp').textContent = `Najlepszy na planszy: ${n.nazwa} (${n.zabicia} eliminacji)`; $('koniecTabela').innerHTML = hud.tabela(sym, ja); ekran('koniec'); D.graj(w ? 'wygrana' : 'przegrana');
   }
 
@@ -120,13 +132,13 @@
     akum += Math.min(dt, 0.1); let n = 0;
     while (akum >= KROK && n < 6) {
       akum -= KROK; n++; sym.gracze.forEach((g, i) => { popP[i].x = g.x; popP[i].y = g.y; popP[i].z = g.z; });
-      if (!AUTO) wej.rozkaz(ja.rozkaz, ja); boty.krok(KROK); sym.krok(); const z = sym.zdarzenia; sym.zdarzenia = []; boty.zdarzenia(z); for (const q of z) zdarzenie(q); if (stan !== 'gra' || !sym) return;
+      if (!AUTO) { wej.rozkaz(ja.rozkaz, ja); sklep.rozkaz(ja.rozkaz); if (sklep.otwarty && sym.licznik < 1) zamknijSklep(); } boty.krok(KROK); sym.krok(); const z = sym.zdarzenia; sym.zdarzenia = []; boty.zdarzenia(z); for (const q of z) zdarzenie(q); if (stan !== 'gra' || !sym) return;
     }
     if (n >= 6) akum = 0;
   }
   // Łatwy poziom: gdy celownik jest tuż przy widocznym wrogu, mysz zwalnia, a celownik robi się czerwony
   function celownikNaWrogu() {
-    if (!ja.pomoc || GRA.BRONIE[ja.bron].granat) return false; const o = sym.oczy(ja);
+    if (!ja.pomoc || GRA.BRONIE[ja.bron].granat || GRA.BRONIE[ja.bron].bialy) return false; const o = sym.oczy(ja);
     return sym.gracze.some((w) => { if (!w.zywy || w.druzyna === ja.druzyna) return false; const c = { x: w.x, y: w.y + w.h * 0.6, z: w.z }, l = Math.hypot(c.x - o.x, c.z - o.z), k = GRA.katy(c.x - o.x, c.y - o.y, c.z - o.z), m = 0.012;
       return Math.abs(GRA.katRoznica(k.yaw, wej.yaw)) < Math.atan(0.45 / l) + m && Math.abs(k.pitch - wej.pitch) < Math.atan(0.9 / l) + m && sym.swiat.widac(o, c) && !sym.zaslona(o, c); });
   }
@@ -134,7 +146,7 @@
     const a = GRA.clamp(akum / KROK, 0, 1), poz = sym.gracze.map((g, i) => ({ x: GRA.lerp(popP[i].x, g.x, a), y: GRA.lerp(popP[i].y, g.y, a), z: GRA.lerp(popP[i].z, g.z, a) }));
     let patrzy = ja; const zywi = sym.gracze.filter((g) => g.zywy && g.druzyna === ja.druzyna && g !== ja);
     if (!ja.zywy && zegar - zgon > 1.6 && zywi.length) { if (obs < 0) obs = 0; patrzy = zywi[obs % zywi.length]; }
-    const B = GRA.BRONIE[ja.bron], celF = ja.zywy && ja.celuje ? (ja.bron === 'karabin' ? 48 : ja.bron === 'pm' ? 54 : 58) : 75; fov += (celF - fov) * (1 - Math.exp(-dt * 14)); const naCelu = ja.zywy && celownikNaWrogu(); $('celownik').classList.toggle('wrog', naCelu); wej.zoom = (fov / 75) * (naCelu ? 0.55 : 1); if (Math.abs(kam.fov - fov) > 0.02) { kam.fov = fov; kam.updateProjectionMatrix(); }
+    const B = GRA.BRONIE[ja.bron], celF = ja.zywy && ja.celuje ? (B.luneta ? 20 : ja.bron === 'karabin' || ja.bron === 'tur' ? 48 : ja.bron === 'pm' || ja.bron === 'kos' ? 54 : 58) : 75; fov += (celF - fov) * (1 - Math.exp(-dt * (B.luneta ? 20 : 14))); luneta = ja.zywy && B.luneta && ja.celuje && fov < 42; if (hud.luneta !== luneta) { hud.luneta = luneta; $('luneta').className = luneta ? 'on' : ''; } const naCelu = ja.zywy && celownikNaWrogu(); $('celownik').classList.toggle('wrog', naCelu); wej.zoom = (fov / 75) * (naCelu ? 0.55 : 1); if (Math.abs(kam.fov - fov) > 0.02) { kam.fov = fov; kam.updateProjectionMatrix(); }
     wstrzas = Math.max(0, wstrzas - dt * 2.2); const w = wstrzas * wstrzas * 0.035, sz = () => (Math.random() - 0.5) * 2 * w;
     if (ja.zywy) {
       const p = poz[0]; camY = camY === null || Math.abs(camY - p.y) > 1 || !ja.naZiemi ? p.y : GRA.lerp(camY, p.y, 1 - Math.exp(-dt * 20)); const yaw = AUTO ? ja.yaw : wej.yaw, pit = AUTO ? ja.pitch : wej.pitch; kam.position.set(p.x, camY + ja.h - 0.16, p.z); kam.rotation.set(GRA.clamp(pit + ja.punch, -1.55, 1.55) + sz(), yaw + sz(), sz()); kyaw = yaw;
@@ -147,6 +159,7 @@
     const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null; hud.podpowiedz(sk ? `<kbd>E</kbd> Otwórz: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
     rece.aktualizuj(ja, dt, wej.mx, wej.my, kam.aspect); wej.mx = wej.my = 0;
     let pr = 0; for (const c of sym.chmury) { const d = Math.hypot(c.x - kam.position.x, c.y - kam.position.y, c.z - kam.position.z) / c.r; if (d < 1.05) pr = Math.max(pr, 0.8 * GRA.gestosc(c) * Math.min(1, (1.05 - d) * 2.5)); } hud.proszek = pr; // głowa w chmurze proszku
+    if (luneta) { const o = sym.rozrzut(ja) > 0.006; if (hud.lunN !== o) { hud.lunN = o; $('luneta').classList.toggle('drga', o); } } else hud.lunN = null; sklep.aktualizuj(sym, ja);
     hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)
@@ -165,7 +178,7 @@
     GRA.czasSceny.value = t / 1000; scena.userData.niebo.position.copy(kam.position); GRA.swiatloU.czas.value = (t / 1000) % 3600;
     noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, U.jakosc, kam); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
     ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (U.jakosc === 'wysoka') GRA.poswiata(ren, skala);
-    if (sym && stan !== 'menu' && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
+    if (sym && stan !== 'menu' && ja.zywy && !luneta) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
   }
 
   // ---- menu
@@ -177,9 +190,9 @@
     wej.czulosc = U.czulosc; D.glosnosc(U.glos);
     $('btnGraj').onclick = graj; $('btnWznow').onclick = wznow; $('btnMenu').onclick = doMenu; $('btnMenu2').onclick = doMenu; $('btnJeszcze').onclick = graj;
   }
-  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, rece, wej, kam, ren, rysujKlatke,
+  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, rece, wej, kam, ren, sklep, rysujKlatke,
     // test: n kroków gry i jedna klatka; wid = [x,y,z,yaw,pitch,fov] albo null (z oczu gracza)
-    test(n, wid) { for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (skala !== 1) { skala = 1; ostrosc(); } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } return ren.domElement.toDataURL('image/jpeg', 0.92); },
+    test(n, wid) { for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (skala !== 1) { skala = 1; ostrosc(); } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy && !luneta) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } return ren.domElement.toDataURL('image/jpeg', 0.92); },
     graj, wznow, doMenu };
   rozmiar(); menu(); ekran('menu'); podglad(); requestAnimationFrame(petla);
 })(window);
