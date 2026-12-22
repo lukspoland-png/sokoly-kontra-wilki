@@ -1,0 +1,125 @@
+// DŹWIĘK: w całości syntezowany (Web Audio). Żadnych plików.
+(function (G) {
+  'use strict';
+  const GRA = G.GRA, R = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2, los = Math.random;
+
+  // --- Synteza próbka po próbce. Każdy dźwięk powstaje w kilku wariantach, żeby seria nie brzmiała jak zapętlenie.
+  const bufor = (c, sek, kan, f) => { const b = c.createBuffer(kan, Math.ceil(sek * c.sampleRate), c.sampleRate); for (let k = 0; k < kan; k++) f(b.getChannelData(k), c.sampleRate, k); return b; };
+  // szum przez filtr dolnoprzepustowy (2 bieguny), którego próg opada z czasem - jak gaz uciekający z lufy
+  const szumOpad = (d, sr, o) => {
+    let a = 0, b = 0, k = 0, w = 0; const n0 = (o.od * sr) | 0, KR = 32, N = Math.min(d.length, n0 + ((o.ta * 9 * sr) | 0)), at = o.at || 0.0004;
+    for (let i = n0; i < N; i++) {
+      if ((i - n0) % KR === 0) { const t = (i - n0) / sr, f = o.f1 + (o.f0 - o.f1) * Math.exp(-t / o.tf); k = 1 - Math.exp((-TAU * f) / sr); w = o.g * Math.sqrt(sr / (f * 4)) * Math.exp(-t / o.ta); }
+      a += k * (los() * 2 - 1 - a); b += k * (a - b); const r = (i - n0) / (sr * at); d[i] += b * w * (r < 1 ? r : 1);
+    }
+  };
+  // fala uderzeniowa: skok ciśnienia i podciśnienie zaraz po nim
+  const fala = (d, sr, od, T, g) => { for (let i = (od * sr) | 0; i < d.length; i++) { const t = i / sr - od; if (t > T * 9) break; d[i] += g * (1 - t / T) * Math.exp(-t / T) * Math.min(1, t / 0.00008); } };
+  // niskie uderzenie: sinus zjeżdżający w dół
+  const dol = (d, sr, f0, f1, tf, ta, g, od) => { let p = 0; for (let i = ((od || 0) * sr) | 0; i < d.length; i++) { const t = i / sr - (od || 0); p += (TAU * (f1 + (f0 - f1) * Math.exp(-t / tf))) / sr; d[i] += g * Math.sin(p) * Math.min(1, t / 0.002) * Math.exp(-t / ta); } };
+  // metaliczny klik: krótki stuk + kilka szybko gasnących rezonansów
+  const metal = (d, sr, od, fs, ta, g) => { const n = (od * sr) | 0, m = fs.map((f) => [f * R(0.97, 1.03), R(0.5, 1), los() * TAU]); for (let i = n; i < d.length; i++) { const t = (i - n) / sr; if (t > ta * 8) break; let v = (los() * 2 - 1) * Math.exp(-t / 0.0014) * 1.2; for (const q of m) v += q[1] * Math.sin(TAU * q[0] * t + q[2]) * Math.exp(-t / ta); d[i] += (v * g) / fs.length; } };
+  // szorowanie metalu (magazynek, zamek)
+  const suw = (d, sr, od, dl, f, g) => { let a = 0, b = 0; const n = (od * sr) | 0, N = (dl * sr) | 0, k = Math.min(1.4, (TAU * f) / sr); for (let i = 0; i < N && n + i < d.length; i++) { const x = los() * 2 - 1; a += k * (x - a - b * 0.7); b += k * a; d[n + i] += a * g * Math.sin((Math.PI * i) / N) * (0.6 + 0.4 * Math.sin(i * 0.02)); } };
+  // przesterowanie i wyrównanie szczytu
+  const nasyc = (d, moc, szczyt) => { let m = 1e-6; for (let i = 0; i < d.length; i++) { d[i] = Math.tanh(d[i] * moc); m = Math.max(m, Math.abs(d[i])); } const n = Math.min(d.length, 400); for (let i = 0; i < d.length; i++) d[i] *= (szczyt / m) * Math.min(1, (d.length - i) / n); };
+
+  const WZOR = {
+    karabin: [5, 0.6, (d, sr) => { fala(d, sr, 0, R(0.0022, 0.0028), 1.5); szumOpad(d, sr, { od: 0, f0: 14000, f1: 4000, tf: 0.008, ta: 0.011, g: 4.5 }); szumOpad(d, sr, { od: 0.001, f0: R(5600, 7000), f1: 700, tf: 0.035, ta: R(0.045, 0.055), g: 3.6 }); szumOpad(d, sr, { od: 0.012, f0: 1500, f1: 260, tf: 0.09, ta: 0.12, g: 0.8, at: 0.01 }); dol(d, sr, R(400, 460), 170, 0.012, 0.03, 0.7); dol(d, sr, R(150, 170), 52, 0.028, 0.075, 0.8); metal(d, sr, R(0.05, 0.058), [2350, 3700, 5200], 0.009, 0.5); nasyc(d, 1.5, 0.95); }],
+    pistolet: [5, 0.32, (d, sr) => { fala(d, sr, 0, R(0.0009, 0.0012), 1.2); szumOpad(d, sr, { od: 0, f0: 16000, f1: 7000, tf: 0.006, ta: 0.008, g: 5.5 }); szumOpad(d, sr, { od: 0.0005, f0: R(9000, 10500), f1: 1900, tf: 0.016, ta: R(0.02, 0.025), g: 4 }); dol(d, sr, R(520, 600), 240, 0.01, 0.022, 0.8); metal(d, sr, R(0.04, 0.047), [3100, 4700, 6900], 0.007, 0.5); nasyc(d, 1.5, 0.95); }],
+    wybuch: [3, 3.4, (d, sr) => { fala(d, sr, 0, 0.007, 2); szumOpad(d, sr, { od: 0, f0: 10000, f1: 1800, tf: 0.03, ta: 0.06, g: 4 }); szumOpad(d, sr, { od: 0.002, f0: 3200, f1: 170, tf: 0.2, ta: 0.42, g: 2.6 }); szumOpad(d, sr, { od: 0.05, f0: 420, f1: 80, tf: 0.6, ta: 0.95, g: 0.9, at: 0.05 }); dol(d, sr, 92, 32, 0.13, 0.5, 1.3); for (let i = 0; i < 26; i++) szumOpad(d.subarray(0, Math.min(d.length, ((0.5 + i * 0.07) * sr) | 0)), sr, { od: 0.25 + i * 0.06 + los() * 0.05, f0: R(1500, 5000), f1: 900, tf: 0.01, ta: R(0.004, 0.014), g: 0.5 * Math.exp(-i / 11) }); nasyc(d, 1.3, 0.98); }],
+    // czasy kliknięć zgrane z długością przeładowania w grze (2,3 s i 1,6 s)
+    p_karabin: [2, 2.3, (d, sr) => { metal(d, sr, 0.16, [1900, 3100, 4300], 0.012, 0.7); suw(d, sr, 0.19, 0.17, 2600, 0.22); metal(d, sr, 0.36, [700, 1250], 0.02, 0.4); suw(d, sr, 0.98, 0.15, 2100, 0.24); dol(d, sr, 190, 90, 0.01, 0.022, 0.6, 1.14); metal(d, sr, 1.14, [950, 1700, 2900], 0.017, 0.95); metal(d, sr, 1.3, [1300, 2300], 0.011, 0.4); suw(d, sr, 1.66, 0.12, 3400, 0.32); metal(d, sr, 1.77, [1600, 2800, 4400], 0.012, 0.7); suw(d, sr, 1.88, 0.06, 4000, 0.32); dol(d, sr, 230, 110, 0.008, 0.018, 0.5, 1.94); metal(d, sr, 1.94, [1400, 2500, 3900, 5600], 0.018, 1.2); nasyc(d, 1.1, 0.8); }],
+    p_pistolet: [2, 1.6, (d, sr) => { metal(d, sr, 0.14, [2600, 4100], 0.009, 0.6); suw(d, sr, 0.16, 0.12, 3600, 0.2); suw(d, sr, 0.7, 0.1, 3000, 0.2); dol(d, sr, 260, 130, 0.008, 0.015, 0.4, 0.8); metal(d, sr, 0.8, [1500, 2600, 4200], 0.012, 0.9); suw(d, sr, 1.16, 0.08, 4600, 0.28); metal(d, sr, 1.28, [2100, 3500, 5300, 7000], 0.013, 1.1); nasyc(d, 1.1, 0.7); }],
+  };
+
+  // --- Pogłos zależny od mapy: odpowiedź pomieszczenia/przestrzeni liczona z kodu
+  const MIEJSCE = {
+    // kamienny dziedziniec: gęsty, długi, dość jasny
+    wiatr: { dl: 2.6, poz: 0.5, ogon: { od: 0.012, ta: 0.55, f0: 6500, f1: 900, tf: 0.7, g: 0.5 }, odb: [[0.017, 0.9, 7000], [0.029, 0.75, 6000], [0.041, 0.7, 5500], [0.058, 0.55, 5000], [0.083, 0.45, 4000]] },
+    // las: prawie bez bliskich odbić, miękkie dalekie echo
+    las: { dl: 2.4, poz: 0.36, ogon: { od: 0.09, ta: 0.5, f0: 1500, f1: 350, tf: 0.5, g: 0.2, at: 0.14 }, odb: [[0.24, 0.34, 1300], [0.41, 0.26, 1000], [0.67, 0.17, 750]], miekko: 0.045 },
+    // miasto: wyraźne odbicia od ścian budynków i krótszy ogon
+    miasto: { dl: 1.9, poz: 0.46, ogon: { od: 0.03, ta: 0.28, f0: 4200, f1: 700, tf: 0.4, g: 0.26 }, odb: [[0.052, 1, 5500], [0.094, 0.8, 4500], [0.151, 0.62, 3600], [0.226, 0.44, 2800], [0.335, 0.28, 2000]] },
+  };
+  const poglosBuf = (c, m) => bufor(c, m.dl, 2, (d, sr, k) => { szumOpad(d, sr, m.ogon); for (const [t, g, f] of m.odb) szumOpad(d, sr, { od: t * (k ? 1.07 : 0.96), f0: f, f1: f * 0.5, tf: 0.03, ta: m.miekko || 0.006, g: g * (k ? 0.9 : 1), at: m.miekko ? 0.03 : 0.0005 }); });
+
+  class Dzwiek {
+    constructor() { this.c = null; this.glos = 0.7; this.uszy = { x: 0, y: 0, z: 0, yaw: 0 }; this.swiat = null; }
+    start() { // przeglądarka pozwala włączyć dźwięk dopiero po kliknięciu
+      if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      this.zbuduj(new AC());
+    }
+    // osobno od start(), żeby test mógł podać OfflineAudioContext
+    zbuduj(c) {
+      this.c = c; this.wyj = c.createGain(); this.wyj.gain.value = this.glos; const k = c.createDynamicsCompressor(); k.threshold.value = -9; k.ratio.value = 8; k.attack.value = 0.002; k.release.value = 0.14; this.wyj.connect(k); k.connect(c.destination);
+      this.gluchy = c.createBiquadFilter(); this.gluchy.type = 'lowpass'; this.gluchy.frequency.value = 20000; this.gluchy.connect(this.wyj);
+      const b = (this.szum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      this.pog = c.createConvolver(); this.pogG = c.createGain(); this.pog.connect(this.pogG); this.pogG.connect(this.gluchy); this.miejsce('wiatr');
+      this.nagr = {}; this.ostW = {}; for (const n in WZOR) { const [ile, sek, f] = WZOR[n]; this.nagr[n] = Array.from({ length: ile }, () => bufor(c, sek, 1, f)); }
+      if (this._tlo) this.tlo(this._tlo);
+    }
+    glosnosc(v) { this.glos = v; if (this.c) this.wyj.gain.value = v; }
+    miejsce(n) { const m = MIEJSCE[n] || MIEJSCE.wiatr; this.irP = this.irP || {}; this.pog.buffer = this.irP[n] = this.irP[n] || poglosBuf(this.c, m); this.pogG.gain.value = m.poz; }
+    // Odtwarza gotowy wariant: inny niż poprzednio, z lekko losową wysokością, głośnością i barwą
+    probka(n, p, o) {
+      const c = this.c, W = this.nagr[n]; let i = (los() * W.length) | 0; if (i === this.ostW[n]) i = (i + 1) % W.length; this.ostW[n] = i;
+      const s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(), suchy = c.createGain(); s.buffer = W[i]; s.playbackRate.value = R(1 - o.los, 1 + o.los); b.type = 'lowpass'; let v = o.g * R(0.86, 1.08), f = R(15000, 19000), pan = 0, l = 0, sch = 1;
+      if (p) {
+        const u = this.uszy, dx = p.x - u.x, dz = p.z - u.z; l = Math.hypot(dx, dz, (p.y || 0) - u.y); const z = Math.max(0, 1 - l / o.zasieg); v *= (z * z * 1.0) / (1 + l * 0.035); if (v < 0.003) return;
+        pan = l > 0.5 ? GRA.clamp((dx * Math.cos(u.yaw) - dz * Math.sin(u.yaw)) / l, -1, 1) * 0.85 : 0; f = Math.max(350, 15000 * Math.exp(-l / 17)); // powietrze zjada wysokie tony
+        if (this.swiat && l > 4 && !this.swiat.widac(u, { x: p.x, y: (p.y || 0) + 0.3, z: p.z }, 'kule')) { f = Math.max(260, f * 0.35); v *= 0.7; }
+        sch = 1 / (1 + l * 0.02); // im dalej, tym więcej echa, a mniej dźwięku wprost
+      }
+      b.frequency.value = f; g.gain.value = v; suchy.gain.value = sch; s.connect(b); b.connect(g); g.connect(suchy); let w = suchy; if (c.createStereoPanner) { const q = c.createStereoPanner(); q.pan.value = pan; suchy.connect(q); w = q; } w.connect(this.gluchy);
+      if (o.echo) { const e = c.createGain(); e.gain.value = o.echo; g.connect(e); e.connect(this.pog); }
+      s.start(c.currentTime + l / 340); // dźwięk z daleka dociera chwilę później
+    }
+    // kanał wyjściowy z panoramą i tłumieniem; p = null => dźwięk "w głowie"
+    kan(p, zasieg, echo) {
+      const c = this.c, g = c.createGain(); let v = 1, pan = 0, f = 20000;
+      if (p) { const u = this.uszy, dx = p.x - u.x, dz = p.z - u.z, l = Math.hypot(dx, dz, (p.y || 0) - u.y); v = Math.pow(Math.max(0, 1 - l / zasieg), 2); if (v < 0.004) return null; pan = l > 0.5 ? GRA.clamp((dx * Math.cos(u.yaw) - dz * Math.sin(u.yaw)) / l, -1, 1) * 0.8 : 0; f = 16000 / (1 + l * 0.07); if (this.swiat && l > 4 && l < 45 && !this.swiat.widac(u, { x: p.x, y: (p.y || 0) + 1.2, z: p.z }, 'kule')) { f *= 0.28; v *= 0.75; } }
+      g.gain.value = v; let w = g; if (p) { const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = f; g.connect(b); w = b; } if (c.createStereoPanner) { const s = c.createStereoPanner(); s.pan.value = pan; w.connect(s); w = s; } w.connect(this.gluchy); if (echo) { const e = c.createGain(); e.gain.value = echo; w.connect(e); e.connect(this.pog); }
+      return g;
+    }
+    sz(o, typ, f0, f1, q, v, a, op) { const c = this.c, t = c.currentTime + (op || 0), s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.szum; b.type = typ; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + a); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + a); s.connect(b); b.connect(g); g.connect(o); s.start(t, Math.random() * 1.4, a + 0.05); }
+    ton(o, typ, f0, f1, v, a, op) { const c = this.c, t = c.currentTime + (op || 0), s = c.createOscillator(), g = c.createGain(); s.type = typ; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(Math.max(15, f1), t + a); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + a); s.connect(g); g.connect(o); s.start(t); s.stop(t + a + 0.03); }
+    graj(n, p, moj) {
+      if (!this.c || (this.c.state !== 'running' && !this.test)) return; let o;
+      switch (n) {
+        case 'karabin': this.probka('karabin', moj ? null : p, { g: moj ? 0.95 : 0.8, zasieg: 110, echo: 0.55, los: 0.045 }); break;
+        case 'pistolet': this.probka('pistolet', moj ? null : p, { g: moj ? 0.95 : 0.8, zasieg: 95, echo: 0.42, los: 0.05 }); break;
+        case 'krok': if (!(o = this.kan(moj ? null : p, 19))) return; this.sz(o, 'lowpass', R(600, 900), 150, 1, moj ? 0.13 : 0.55, 0.09); this.ton(o, 'sine', R(85, 105), 50, moj ? 0.08 : 0.3, 0.06); break;
+        case 'skok': if (!(o = this.kan(moj ? null : p, 16))) return; this.sz(o, 'bandpass', 500, 1100, 1, 0.14, 0.13); break;
+        case 'ladowanie': if (!(o = this.kan(moj ? null : p, 20))) return; this.sz(o, 'lowpass', 700, 120, 1, 0.4, 0.14); this.ton(o, 'sine', 90, 40, 0.4, 0.1); break;
+        case 'przeladowanie': this.probka(p.bron === 'pistolet' ? 'p_pistolet' : 'p_karabin', moj ? null : p, { g: moj ? 0.34 : 0.4, zasieg: 18, echo: 0.05, los: 0.02 }); break;
+        case 'zmiana': o = this.kan(null); this.sz(o, 'bandpass', 1500, 2600, 3, 0.18, 0.07); this.sz(o, 'bandpass', 2600, 1900, 5, 0.2, 0.04, 0.14); break;
+        case 'pusty': o = this.kan(null); this.sz(o, 'bandpass', 3000, 2400, 7, 0.4, 0.03); break;
+        case 'zamach': if (!(o = this.kan(moj ? null : p, 12))) return; this.ton(o, 'triangle', 2600, 2100, 0.12, 0.06); this.sz(o, 'bandpass', 700, 1600, 1.2, 0.22, 0.2, 0.2); break;
+        case 'odbicie': if (!(o = this.kan(p, 26))) return; this.ton(o, 'triangle', R(900, 1100), 500, 0.35, 0.06); this.sz(o, 'bandpass', 2200, 900, 3, 0.3, 0.04); break;
+        case 'wybuch': this.probka('wybuch', p, { g: 1.5, zasieg: 140, echo: 0.8, los: 0.06 }); break;
+        case 'blysk': if (!(o = this.kan(p, 90, 0.8))) return; this.sz(o, 'highpass', 1400, 700, 0.5, 1.2, 0.24); this.ton(o, 'square', 720, 150, 0.35, 0.09); break;
+        case 'dzwon': { o = this.c.createGain(); o.connect(this.wyj); const t = p.sila; this.ton(o, 'sine', 3950, 3880, 0.13 * t, 1 + 3.4 * t); const f = this.gluchy.frequency, c = this.c.currentTime; f.cancelScheduledValues(c); f.setValueAtTime(20000 - 19400 * Math.min(1, t * 1.5), c); f.exponentialRampToValueAtTime(20000, c + 1 + 3 * t); break; }
+        case 'trafil': o = this.kan(null); this.ton(o, 'triangle', 1500, 1200, 0.16, 0.05); break;
+        case 'glowa': o = this.kan(null); this.ton(o, 'triangle', 2300, 1900, 0.22, 0.09); this.ton(o, 'sine', 3450, 3000, 0.1, 0.12, 0.01); break;
+        case 'zabil': o = this.kan(null); this.ton(o, 'triangle', 880, 860, 0.18, 0.1); this.ton(o, 'triangle', 1320, 1300, 0.18, 0.16, 0.07); break;
+        case 'bol': o = this.kan(null); this.sz(o, 'lowpass', 900, 200, 1, 0.5, 0.12); this.ton(o, 'sine', 140, 60, 0.4, 0.12); break;
+        case 'padl': if (!(o = this.kan(p, 26))) return; this.sz(o, 'lowpass', 500, 90, 1, 0.6, 0.28, 0.28); this.ton(o, 'sine', 70, 38, 0.5, 0.16, 0.3); break;
+        case 'swist': if (!(o = this.kan(p, 12))) return; this.sz(o, 'bandpass', 3400, 1100, 5, 0.5, 0.11); break;
+        case 'klik': o = this.kan(null); this.ton(o, 'triangle', 620, 820, 0.12, 0.05); break;
+        case 'start': o = this.kan(null); this.ton(o, 'triangle', 392, 392, 0.2, 0.12); this.ton(o, 'triangle', 587, 587, 0.22, 0.28, 0.13); break;
+        case 'wygrana': o = this.kan(null, 1, 0.3); [523, 659, 784, 1047].forEach((f, i) => { this.ton(o, 'triangle', f, f, 0.18, 0.42, i * 0.12); this.ton(o, 'sine', f / 2, f / 2, 0.12, 0.42, i * 0.12); }); break;
+        case 'przegrana': o = this.kan(null, 1, 0.3); [440, 370, 311, 233].forEach((f, i) => this.ton(o, 'triangle', f, f * 0.98, 0.17, 0.5, i * 0.17)); break;
+      }
+    }
+    // cichy podkład otoczenia
+    tlo(n) {
+      this._tlo = n; if (!this.c || !n) return; this.stopTlo(); this.miejsce(n); const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.szum; s.loop = true; b.type = 'lowpass'; b.frequency.value = n === 'miasto' ? 190 : 420; g.gain.value = n === 'miasto' ? 0.09 : 0.035; l.frequency.value = 0.13; lg.gain.value = 0.014; l.connect(lg); lg.connect(g.gain); s.connect(b); b.connect(g); g.connect(this.gluchy); s.start(); l.start(); this._t = [s, l];
+      if (n === 'las') this._pt = setInterval(() => { if (Math.random() < 0.55 && this.c.state === 'running') { const o = this.kan({ x: this.uszy.x + R(-20, 20), y: 6, z: this.uszy.z + R(-20, 20) }, 45); if (!o) return; const f = R(2300, 3900), k = 2 + (Math.random() * 4 | 0); for (let i = 0; i < k; i++) this.ton(o, 'sine', f * R(0.9, 1.2), f * R(0.8, 1.3), 0.05, 0.09, i * 0.13); } }, 1900);
+    }
+    stopTlo() { if (this._t) for (const s of this._t) s.stop(); this._t = null; clearInterval(this._pt); }
+  }
+  GRA.dzwiek = new Dzwiek();
+})(window);

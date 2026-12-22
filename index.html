@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sokoły kontra Wilki — strzelanka 3 na 3</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23171b20'/><circle cx='16' cy='16' r='8' fill='none' stroke='%23ffc857' stroke-width='3'/><path d='M16 3v8M16 21v8M3 16h8M21 16h8' stroke='%23ffc857' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="css/styl.css">
+</head>
+<body>
+<canvas id="gra" tabindex="-1"></canvas>
+
+<div id="hud">
+  <div id="bol"></div><div id="kierunki"></div>
+  <div id="celownik"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="trafienie"><i></i><i></i><i></i><i></i></div>
+  <div id="gora"><div class="druz a"><span>Sokoły</span><div id="zywiA"></div></div><b id="wynikA" class="a">0</b><div class="srodek"><b id="czas">0:00</b><small id="nrRundy"></small></div><b id="wynikB" class="b">0</b><div class="druz b"><div id="zywiB"></div><span>Wilki</span></div></div>
+  <canvas id="minimapa" width="220" height="220"></canvas>
+  <div id="killfeed"></div>
+  <div id="komunikat"></div>
+  <div id="przelad"><span>Przeładowanie</span><div><i id="przeladP"></i></div></div>
+  <div id="zycie"><small>Zdrowie</small><b id="hp">100</b><div><i id="hpPasek"></i></div></div>
+  <div id="bron"><div id="sloty"></div><div id="amunicja"></div><small id="nazwaBroni"></small></div>
+  <div id="obserwacja"></div>
+  <div id="tabela" class="tabele"></div>
+</div>
+<div id="oslepienie"></div>
+
+<main id="menu" class="ekran">
+  <header><h1>Sokoły <em>kontra</em> Wilki</h1><p>Taktyczna strzelanka 3 na 3. Ty i dwa boty przeciwko trzem.</p></header>
+  <section><h2>Wybierz mapę</h2><div id="mapy"></div></section>
+  <section class="opcje">
+    <label>Twoje imię<input data-u="imie" maxlength="14" autocomplete="off"></label>
+    <label>Poziom trudności<select data-u="trudnosc"><option value="latwy">Łatwy</option><option value="normalny">Normalny</option><option value="trudny">Trudny</option></select></label>
+    <label>Gra do<select data-u="rundy"><option value="3">3 wygranych rund</option><option value="5">5 wygranych rund</option><option value="8">8 wygranych rund</option></select></label>
+    <label>Grafika<select data-u="jakosc"><option value="niska">Niska (słaby laptop)</option><option value="srednia">Średnia</option><option value="wysoka">Wysoka</option></select></label>
+    <label>Czułość myszy<input type="range" data-u="czulosc" min="0.2" max="3" step="0.05"></label>
+    <label>Głośność<input type="range" data-u="glos" min="0" max="1" step="0.05"></label>
+  </section>
+  <button id="btnGraj" class="glowny">Graj</button>
+  <section class="klaw"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch</span><span><kbd>Mysz</kbd> celowanie</span><span><kbd>Lewy</kbd> strzał / rzut</span><span><kbd>Prawy</kbd> przybliżenie / lekki rzut</span><span><kbd>Spacja</kbd> skok</span><span><kbd>C</kbd> kucanie</span><span><kbd>Shift</kbd> cichy chód</span><span><kbd>R</kbd> przeładowanie</span><span><kbd>1</kbd>–<kbd>4</kbd> broń</span><span><kbd>Q</kbd> poprzednia broń</span><span><kbd>Tab</kbd> wyniki</span><span><kbd>Esc</kbd> pauza</span></section>
+</main>
+
+<div id="pauza" class="ekran maly"><h2>Pauza</h2><button id="btnWznow" class="glowny">Wróć do gry</button><p id="pauzaInfo" role="status"></p>
+  <div class="opcje"><label>Czułość myszy<input type="range" data-u="czulosc" min="0.2" max="3" step="0.05"></label><label>Głośność<input type="range" data-u="glos" min="0" max="1" step="0.05"></label></div>
+  <button id="btnMenu">Zakończ mecz i wróć do menu</button></div>
+<div id="koniec" class="ekran maly"><h2 id="koniecTytul"></h2><p id="koniecOpis"></p><p id="mvp"></p><div id="koniecTabela" class="tabele on"></div><div class="rzad"><button id="btnJeszcze" class="glowny">Zagraj jeszcze raz</button><button id="btnMenu2">Menu</button></div></div>
+<div id="ladowanie">Buduję mapę…</div>
+<div id="blad"><p>Ta przeglądarka nie potrafi wyświetlić grafiki 3D (WebGL).<br>Otwórz grę w aktualnym Chrome, Edge albo Firefoksie.</p></div>
+<noscript>Ta gra potrzebuje włączonego JavaScriptu.</noscript>
+
+<script src="lib/three.min.js"></script>
+<script src="js/rdzen.js"></script><script src="js/fizyka.js"></script><script src="js/nawigacja.js"></script><script src="js/mapy.js"></script><script src="js/symulacja.js"></script><script src="js/boty.js"></script>
+<script src="js/tekstury.js"></script><script src="js/scena.js"></script><script src="js/postacie.js"></script><script src="js/efekty.js"></script><script src="js/dzwiek.js"></script><script src="js/wejscie.js"></script><script src="js/hud.js"></script><script src="js/gra.js"></script>
+</body>
+</html>

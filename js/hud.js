@@ -1,0 +1,60 @@
+// HUD: wszystko, co widać na ekranie poza światem 3D.
+(function (G) {
+  'use strict';
+  const GRA = G.GRA, $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const IK = { // własne ikonki broni (SVG)
+    karabin: '<svg viewBox="0 0 64 22"><path d="M2 9h12l4-2h20v-2h4v2h14v-1h6v3h-6v1H40v2H30l-3 8h-6l2-8h-5l-3 5h-4l1-5-9 3H2z"/></svg>',
+    pistolet: '<svg viewBox="0 0 64 22"><path d="M16 4h32v6H34l-2 4h-6l-3 7h-8l3-11h-2z"/></svg>',
+    odlamkowy: '<svg viewBox="0 0 64 22"><circle cx="31" cy="14" r="7.5"/><path d="M28 2h9l5 7-3 1-3-5h-8z"/></svg>',
+    blysk: '<svg viewBox="0 0 64 22"><path d="M26 7h12v14H26zM29 3h8l4 6-2 1-3-4h-7z"/><path d="M44 12h7M43 7l5-4M43 17l5 3M20 12h-7M21 7l-5-4M21 17l-5 3" stroke="currentColor" stroke-width="2"/></svg>',
+    upadek: '<svg viewBox="0 0 64 22"><path d="M28 2h8v9h7L32 21 21 11h7z"/></svg>',
+  };
+  GRA.IKONY = IK;
+  GRA.rysujMape = (c, mapa, sk) => { // widok z góry, wspólny dla minimapy i kart w menu
+    const g = c.getContext('2d'), B = mapa.granice, W = B.x1 - B.x0, H = B.z1 - B.z0; c.width = W * sk; c.height = H * sk; g.fillStyle = mapa.mapaTlo; g.fillRect(0, 0, c.width, c.height);
+    if (mapa.teren) for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const x = B.x0 + i / 2, z = B.z0 + j / 2, y = mapa.teren(x, z); g.fillStyle = y < -0.72 ? '#4f8fa0' : `rgba(${y > 0.4 ? '255,255,210' : '0,0,0'},${Math.min(0.4, Math.abs(y - 0.4) * 0.16)})`; g.fillRect((i * sk) / 2, (j * sk) / 2, sk / 2 + 0.5, sk / 2 + 0.5); }
+    for (const b of mapa.bryly.filter((q) => q.mapka !== false && q.y1 > 0.4).sort((p, q) => p.y1 - q.y1)) { if (b.y0 > 5) continue; if (b.y1 - b.y0 < 0.6 && b.y0 > 3.3) continue; const v = Math.min(1, b.y1 / 6); g.fillStyle = b.mapka === 'drzewo' ? '#2f4424' : `rgb(${150 + v * 70},${146 + v * 68},${136 + v * 62})`; if (b.mapka === 'drzewo') { g.beginPath(); g.arc(((b.x0 + b.x1) / 2 - B.x0) * sk, ((b.z0 + b.z1) / 2 - B.z0) * sk, sk * 0.75, 0, 7); g.fill(); } else g.fillRect((b.x0 - B.x0) * sk, (b.z0 - B.z0) * sk, (b.x1 - b.x0) * sk, (b.z1 - b.z0) * sk); }
+    return c;
+  };
+  GRA.Hud = class {
+    constructor() { this.kom = 0; this.traf = 0; this.bol = 0; this.kier = []; this.pam = {}; this.mm = $('minimapa'); this.mg = this.mm.getContext('2d'); this.cel = $('celownik'); this.mt = 0; }
+    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
+    t(id, v) { if (this.pam[id] !== v) { this.pam[id] = v; $(id).innerHTML = v; } }
+    komunikat(a, b, kl, czas) { const e = $('komunikat'); e.innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; e.className = 'on ' + (kl || ''); this.kom = czas || 2.5; }
+    zabojstwo(s, z, moj) {
+      const w = s.gracze[z.id], k = s.gracze[z.kto], e = document.createElement('div'), im = (g) => `<i style="color:${GRA.DRUZYNY[g.druzyna].kolor}">${esc(g.nazwa)}</i>`; e.className = 'kf' + (z.id === moj || z.kto === moj ? ' moj' : '');
+      e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
+    }
+    trafienie(z) { this.traf = z.smierc ? 0.4 : 0.2; $('trafienie').className = 'on' + (z.smierc ? ' zab' : z.glowa ? ' gl' : ''); }
+    rana(g, kto, ile) { this.bol = Math.min(1, this.bol + 0.25 + ile / 90); if (kto) this.kier.push({ x: kto.x, z: kto.z, t: 1.4 }); }
+    aktualizuj(s, ja, patrzy, dt, kamYaw, rozrzut, fov) {
+      const zyje = ja.zywy;
+      const m = Math.max(0, Math.ceil(s.licznik)), cz = s.faza === 'walka' ? `${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}` : s.faza === 'przygotowanie' ? `0:0${m}` : '—';
+      this.t('czas', cz); $('czas').classList.toggle('malo', s.faza === 'walka' && s.licznik < 15); this.t('wynikA', '' + s.wynik.A); this.t('wynikB', '' + s.wynik.B); this.t('nrRundy', `Runda ${s.runda}`);
+      for (const d of ['A', 'B']) this.t('zywi' + d, s.gracze.filter((g) => g.druzyna === d).map((g) => `<u class="${g.zywy ? 'z' : ''}"></u>`).join(''));
+      const hp = Math.ceil(patrzy.hp); this.t('hp', '' + hp); if (this.pam._hp !== hp) { this.pam._hp = hp; $('hpPasek').style.width = hp + '%'; $('zycie').className = hp < 30 ? 'malo' : ''; }
+      const B = GRA.BRONIE[patrzy.bron], A = patrzy.ammo[patrzy.bron]; this.t('amunicja', B.granat ? `<b>${A.mag}</b>` : `<b class="${A.mag <= B.magazynek * 0.2 ? 'malo' : ''}">${A.mag}</b><s>/ ${A.zapas}</s>`); this.t('nazwaBroni', B.nazwa);
+      this.t('sloty', GRA.KOLEJNOSC.map((k, i) => { const a = patrzy.ammo[k], gr = GRA.BRONIE[k].granat; return `<div class="${k === patrzy.bron ? 'on' : ''} ${gr && !a.mag ? 'brak' : ''}"><kbd>${i + 1}</kbd>${IK[k]}${gr ? `<small>×${a.mag}</small>` : ''}</div>`; }).join(''));
+      const pr = zyje && ja.przel > 0; $('przelad').style.display = pr ? 'block' : 'none'; if (pr) $('przeladP').style.width = 100 * (1 - ja.przel / B.przeladowanie) + '%';
+      this.kom -= dt; if (this.kom <= 0 && this.kom > -1) { $('komunikat').className = ''; this.kom = -2; }
+      this.traf -= dt; if (this.traf <= 0 && this.traf > -1) { $('trafienie').className = ''; this.traf = -2; }
+      this.cel.style.display = zyje && !(ja.celuje && ja.bron === 'karabin' && false) ? 'block' : 'none'; const px = 4 + (Math.tan(rozrzut) / Math.tan((fov * Math.PI) / 360)) * innerHeight * 0.5 * 0.9; this._px = GRA.lerp(this._px || px, px, Math.min(1, dt * 18)); this.cel.style.setProperty('--r', this._px.toFixed(1) + 'px'); this.cel.classList.toggle('cel', !!ja.celuje);
+      this.bol = Math.max(0, this.bol - dt * 0.9); $('bol').style.opacity = Math.min(1, this.bol + (zyje && ja.hp < 30 ? 0.35 : 0));
+      // oślepienie: pełna biel, potem powolne odsłanianie
+      const o = zyje && ja.oslep > 0 ? Math.min(1, (ja.oslep / ja.oslepMax) * 1.7) * Math.min(1, 0.25 + ja.oslepMax / 2.2) : 0; if (this.pam.os !== o) { this.pam.os = o; $('oslepienie').style.opacity = o.toFixed(3); }
+      let h = ''; for (const k of this.kier) { k.t -= dt; const a = Math.atan2(-(k.x - ja.x), -(k.z - ja.z)), d = kamYaw - a; h += `<i style="transform:rotate(${d.toFixed(2)}rad);opacity:${Math.max(0, Math.min(1, k.t)).toFixed(2)}"></i>`; } if (this.kier.length || this.pam.kr) $('kierunki').innerHTML = h; this.pam.kr = this.kier.length; this.kier = this.kier.filter((k) => k.t > 0);
+      this.t('obserwacja', zyje ? '' : s.faza === 'mecz' ? '' : patrzy !== ja ? `Obserwujesz: <b>${esc(patrzy.nazwa)}</b> · kliknij, aby zmienić` : 'Nie żyjesz — wrócisz w następnej rundzie');
+      this.mt -= dt; if (this.mt <= 0) { this.mt = 0.033; this.mini(s, ja, patrzy, kamYaw); }
+    }
+    mini(s, ja, p, yaw) {
+      const g = this.mg, W = this.mm.width, q = W / 2, sk = this.sk, B = this.mapa.granice, zo = 0.95; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(q, q, q - 2, 0, 7); g.clip(); g.fillStyle = '#1d2126'; g.fillRect(0, 0, W, W);
+      g.translate(q, q); g.rotate(yaw); g.scale(zo, zo); g.translate(-(p.x - B.x0) * sk, -(p.z - B.z0) * sk); g.drawImage(this.tlo, 0, 0);
+      const pkt = (w, kol, a) => { g.save(); g.globalAlpha = a; g.translate((w.x - B.x0) * sk, (w.z - B.z0) * sk); g.rotate(-w.yaw); g.fillStyle = kol; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.stroke(); g.fill(); g.restore(); };
+      for (const w of s.gracze) { if (w === p) continue; const X = (w.x - B.x0) * sk, Z = (w.z - B.z0) * sk; if (!w.zywy) { if (w.druzyna !== ja.druzyna) continue; g.strokeStyle = GRA.DRUZYNY[w.druzyna].kolor; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X - 4, Z - 4); g.lineTo(X + 4, Z + 4); g.moveTo(X + 4, Z - 4); g.lineTo(X - 4, Z + 4); g.stroke(); continue; } if (w.druzyna === ja.druzyna) pkt(w, GRA.DRUZYNY[w.druzyna].kolor, 1); else { const t = s.czas - w.widziany; if (t < 2) { g.globalAlpha = 1 - t / 2.4; g.fillStyle = '#ff3b30'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Z, 5, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; } } }
+      pkt(p, '#ffffff', 1); g.restore();
+    }
+    tabela(s, ja) {
+      const t = (d) => `<table><caption style="color:${GRA.DRUZYNY[d].kolor}">${GRA.DRUZYNY[d].nazwa} <b>${s.wynik[d]}</b></caption><tr><th>Gracz</th><th title="Zabicia">Z</th><th title="Asysty">A</th><th title="Śmierci">Ś</th></tr>${s.gracze.filter((g) => g.druzyna === d).sort((a, b) => b.zabicia - a.zabicia || a.smierci - b.smierci).map((g) => `<tr class="${g === ja ? 'ja' : ''} ${g.zywy ? '' : 'martwy'}"><td>${esc(g.nazwa)}${g === ja ? ' (Ty)' : ''}</td><td>${g.zabicia}</td><td>${g.asysty}</td><td>${g.smierci}</td></tr>`).join('')}</table>`; return t('A') + t('B');
+    }
+  };
+})(window);
