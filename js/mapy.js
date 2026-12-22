@@ -5,7 +5,7 @@
   const GRA = G.GRA;
 
   class Budowa {
-    constructor(dno) { this.bryly = []; this.ksztalty = []; this.punkty = []; this.szyby = []; this.dno = dno || 0; this.T = null; }
+    constructor(dno) { this.bryly = []; this.ksztalty = []; this.punkty = []; this.szyby = []; this.zapasy = []; this.dno = dno || 0; this.T = null; }
     oba(tryb, f) { this.T = null; f(1); this.T = tryb; f(-1); this.T = null; return this; }
     // Prostopadłościan od (x0,y0,z0) do (x1,y1,z1)
     b(x0, y0, z0, x1, y1, z1, mat, o) {
@@ -76,6 +76,8 @@
     beczka(x, y, z, kolor) { this.c(x, y, z, 0.7, 1.05, 0.7, 'metal', { widok: false }); return this.k('model', { n: kolor ? 'm_beczka2' : 'm_beczka', x, y, z, h: 1.05, ry: x * 7 + z, kolor }); }
     // Model z dopasowanym prostopadłościanem kolizji
     rzecz(n, x, y, z, w, h, d, o) { o = o || {}; this.c(x, y, z, w, h, d, 'metal', { widok: false, mapka: o.mapka, kule: o.kule }); return this.k('model', { n, x, y, z, w: o.luz ? undefined : w, h, d: o.luz ? undefined : d, ry: 0, kolor: o.kolor }); }
+    // skrzynka z zaopatrzeniem (typ: bron, amunicja, granaty, kamizelka); ry = 0: dłuższy bok wzdłuż x, 1: wzdłuż z. Wygląd: js/zapasy.js
+    zaop(x, y, z, typ, ry) { const s = this.T ? -1 : 1, zz = this.T === 'obrot' ? -z : z; this.c(x, y, z, ry ? 0.6 : 1.06, 0.58, ry ? 1.06 : 0.6, 'metal', { widok: false, mapka: false }); this.zapasy.push({ x: x * s, y, z: zz, typ, ry: ry ? Math.PI / 2 : 0, pol: this.T ? 1 : 0, nr: this.zapasy.filter((q) => q.typ === typ && q.pol === (this.T ? 1 : 0)).length }); return this; }
     // szyba w oknie: przepuszcza wzrok i kule (pęka), zatrzymuje ruch, dopóki jest cała
     szyba(x0, y0, z0, x1, y1, z1, o) { if (this.T) { x0 = -x0; x1 = -x1; if (this.T === 'obrot') { z0 = -z0; z1 = -z1; } } this.szyby.push(Object.assign({ x0: Math.min(x0, x1), y0, z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1, z1: Math.max(z0, z1) }, o)); return this; }
     // autobus z otwartymi drzwiami i wnętrzem: przód w +z, drzwi od strony -x (wymiary: js/rekwizyty.js, REK.autobus)

@@ -82,13 +82,14 @@
     return (pamB[id] = w);
   }
   GRA.bronModel = (n, tani) => { const g = new THREE.Group(); for (const [k, geo, m] of czesciBroni(n, tani)) { const s = new THREE.Mesh(geo, m); s.name = k; g.add(s); } return g; };
-  const UCHWYT = { karabin: { wylot: v3(0, 0.022, -0.55) }, pistolet: { wylot: v3(0, 0.063, -0.165) }, odlamkowy: { wylot: v3() }, blysk: { wylot: v3() } };
+  const UCHWYT = { karabin: { wylot: v3(0, 0.022, -0.55) }, strzelba: { wylot: v3(0, 0.0305, -0.56) }, pm: { wylot: v3(0, 0.026, -0.45) }, molotow: { wylot: v3() }, pistolet: { wylot: v3(0, 0.063, -0.165) }, odlamkowy: { wylot: v3() }, blysk: { wylot: v3() } };
 
   // ---------------------------------------------------------------- widok z oczu gracza (osobna scena rysowana na wierzchu)
   function gwiazda() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 64); const r = g.createRadialGradient(0, 0, 0, 0, 0, 60); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(0.18, 'rgba(255,220,130,.95)'); r.addColorStop(0.5, 'rgba(255,140,40,.4)'); r.addColorStop(1, 'rgba(255,90,10,0)'); g.fillStyle = r; const l = GRA.losowy(6); g.beginPath(); for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283, q = i % 2 ? 14 + l() * 10 : 30 + l() * 32; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   const WIDOK = { // położenie broni przy biodrze i przy celowaniu
     karabin: { b: [0.108, -0.158, -0.375], c: [0, -OPT, -0.235] }, pistolet: { b: [0.1, -0.135, -0.37], c: [0, -0.0835, -0.36] }, odlamkowy: { b: [0.13, -0.12, -0.34], c: [0.13, -0.12, -0.34] },
-  }; WIDOK.blysk = WIDOK.odlamkowy;
+    strzelba: { b: [0.108, -0.150, -0.375], c: [0, -0.080, -0.25] }, pm: { b: [0.104, -0.156, -0.345], c: [0, -OPT, -0.235] }, molotow: { b: [0.13, -0.135, -0.34], c: [0.13, -0.135, -0.34] },
+  }; WIDOK.blysk = WIDOK.odlamkowy; const DLUGA = { karabin: 1, strzelba: 1, pm: 1 };
   // rękawice i rękawy: skóra na dłoni, kamuflaż drużyny na rękawie
   const pamD = {};
   // materiał rękawic: tkanina ripstop na wierzchu, wzmocniona siatka włókien, przybrudzenia i fałdki
@@ -103,6 +104,7 @@
     };
     m.customProgramCacheKey = () => 'dlon' + d; return (pamD[d] = m);
   }
+  const DL_ = v3(-0.02, -0.06, 0.17);
   const plyn = (t, a, b) => { t = GRA.clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   GRA.Rece = class {
     constructor() {
@@ -111,14 +113,14 @@
     }
     przygotuj() { // raz, gdy modele są już wczytane
       if (this.g) return; this.g = new THREE.Group(); this.sc.add(this.g); this.m = {}; this.dl = []; const dlon = (b, n) => { const g = Z.geo('m_dlonie', n); g.computeBoundingSphere(); const m = new THREE.Mesh(g); m.name = n; m.frustumCulled = false; b.add(m); this.dl.push(m); return m; };
-      for (const n of GRA.KOLEJNOSC) { const b = (this.m[n] = new THREE.Group()), br = GRA.bronModel(n); b.br = br; b.add(br); b.visible = false; for (const k of ['magazynek', 'zamek']) b[k] = br.getObjectByName(k); if (n === 'karabin') { b.p = dlon(b, 'kar_p'); b.l = dlon(b, 'kar_l'); b.mg = dlon(b, 'kar_m'); b.mg.visible = false; } else if (n === 'pistolet') { b.p = dlon(b, 'pis_p'); b.l = dlon(b, 'pis_l'); } else b.p = dlon(b, 'gra_p'); this.g.add(b); }
+      for (const n of GRA.KOLEJNOSC) { const b = (this.m[n] = new THREE.Group()), br = GRA.bronModel(n); b.br = br; b.add(br); b.visible = false; for (const k of ['magazynek', 'zamek', 'czolenko']) b[k] = br.getObjectByName(k); if (DLUGA[n]) { b.p = dlon(b, 'kar_p'); b.l = dlon(b, 'kar_l'); b.mg = dlon(b, 'kar_m'); b.mg.visible = false; } else if (n === 'pistolet') { b.p = dlon(b, 'pis_p'); b.l = dlon(b, 'pis_l'); } else b.p = dlon(b, 'gra_p'); this.g.add(b); }
       this.ogien = new THREE.Sprite(new THREE.SpriteMaterial({ map: gwiazda(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); this.ogien.visible = false; this.g.add(this.ogien);
       // czerwona kropka i lekko zabarwione szkło
       const kc = document.createElement('canvas'); kc.width = kc.height = 64; const q = kc.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,170,1)'); gr.addColorStop(0.2, 'rgba(255,50,30,1)'); gr.addColorStop(0.34, 'rgba(255,20,10,.55)'); gr.addColorStop(1, 'rgba(255,0,0,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
-      this.kropka = new THREE.Mesh(new THREE.PlaneGeometry(0.0044, 0.0044), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); this.kropka.position.set(0, OPT, SZ.z + 0.003); this.kropka.renderOrder = 3; this.m.karabin.add(this.kropka);
+      this.kropka = new THREE.Mesh(new THREE.PlaneGeometry(0.0044, 0.0044), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); this.kropka.position.set(0, OPT, SZ.z + 0.003); this.kropka.renderOrder = 3;
 // szybka: przezroczysta w środku, z powłoką odbijającą niebo i smugą światła
       const sz = (this.szklo = new THREE.Mesh(new THREE.PlaneGeometry(SZ.w * 2, SZ.h * 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { niebo: { value: new THREE.Color(0.6, 0.75, 1) }, faza: { value: 0 } }, vertexShader: 'varying vec2 u; varying vec3 v; varying vec3 n; void main(){ u = uv * 2.0 - 1.0; vec4 p = modelViewMatrix * vec4(position, 1.0); v = normalize(-p.xyz); n = normalize(normalMatrix * vec3(0.0, 0.16, 1.0)); gl_Position = projectionMatrix * p; }',
-        fragmentShader: 'uniform vec3 niebo; uniform float faza; varying vec2 u; varying vec3 v; varying vec3 n; void main(){ float f = 0.17 + 0.70 * pow(1.0 - abs(dot(v, n)), 2.2); vec3 r = reflect(-v, n); float sm = smoothstep(0.10, 0.0, abs(u.x * 0.9 + u.y * 0.45 - 0.35 + faza + r.x * 0.6)) * 0.22 + smoothstep(0.04, 0.0, abs(u.x * 0.9 + u.y * 0.45 - 0.08 + faza + r.x * 0.6)) * 0.14; float br = smoothstep(0.80, 1.0, max(abs(u.x), abs(u.y))); vec3 pow_ = mix(vec3(0.35, 0.62, 1.0), vec3(1.0, 0.45, 0.30), clamp(0.5 + u.y * 0.6 + r.x, 0.0, 1.0)); vec3 c = niebo * f + pow_ * (f * 0.55 + br * 0.10) + sm; gl_FragColor = vec4(c, clamp(f * 0.9 + sm + br * 0.22, 0.0, 0.85)); }' }))); sz.position.set(0, OPT, SZ.z + 0.002); sz.renderOrder = 2; this.m.karabin.add(sz);
+        fragmentShader: 'uniform vec3 niebo; uniform float faza; varying vec2 u; varying vec3 v; varying vec3 n; void main(){ float f = 0.17 + 0.70 * pow(1.0 - abs(dot(v, n)), 2.2); vec3 r = reflect(-v, n); float sm = smoothstep(0.10, 0.0, abs(u.x * 0.9 + u.y * 0.45 - 0.35 + faza + r.x * 0.6)) * 0.22 + smoothstep(0.04, 0.0, abs(u.x * 0.9 + u.y * 0.45 - 0.08 + faza + r.x * 0.6)) * 0.14; float br = smoothstep(0.80, 1.0, max(abs(u.x), abs(u.y))); vec3 pow_ = mix(vec3(0.35, 0.62, 1.0), vec3(1.0, 0.45, 0.30), clamp(0.5 + u.y * 0.6 + r.x, 0.0, 1.0)); vec3 c = niebo * f + pow_ * (f * 0.55 + br * 0.10) + sm; gl_FragColor = vec4(c, clamp(f * 0.9 + sm + br * 0.22, 0.0, 0.85)); }' }))); sz.position.set(0, OPT, SZ.z + 0.002); sz.renderOrder = 2; this.kolim = new THREE.Group(); this.kolim.add(this.kropka, sz); this.m.karabin.add(this.kolim);
       // odbicia na metalu: proste studio (niebo, horyzont, ziemia) zamiast czerni
       this.oto = {};
     }
@@ -127,14 +129,14 @@
       this.sc.environment = this.oto[id]; this.sc.environmentIntensity = 0.85; this.szklo.material.uniforms.niebo.value.set(sw.gora); this.hemi.intensity = 0.9;
     }
     ustaw(druzyna) { this.przygotuj(); this.s = true; const m = matDloni(druzyna); for (const d of this.dl) d.material = m; this.pop = ''; this.po = 0; this.rz = null; }
-    strzal() { this.kick = Math.min(1.6, this.kick + 1); this.og = 0.045; this.bok = (Math.random() - 0.5) * 2; this.ogien.material.rotation = Math.random() * 6; }
+    strzal(b) { this.kick = Math.min(1.6, this.kick + (b === 'strzelba' ? 1.5 : 1)); this.pompa = b === 'strzelba' ? 0.62 : 0; this.og = 0.045; this.bok = (Math.random() - 0.5) * 2; this.ogien.material.rotation = Math.random() * 6; }
     aktualizuj(g, dt, mx, my, aspekt) {
       if (!this.s) return; if (this.kam.aspect !== aspekt) { this.kam.aspect = aspekt; this.kam.updateProjectionMatrix(); }
       // wyrzucony granat: dłoń kończy zamach, zanim zmieni się broń
       if (g.rzut) this.rz = g.bron; else if (this.rz) { this.po = 0.3; this.poB = this.rz; this.rz = null; } this.po = Math.max(0, this.po - dt); const zam0 = this.po > 0 && g.zywy;
-      const n = zam0 ? this.poB : g.bron, kar = n === 'karabin', B = GRA.BRONIE[n], U = UCHWYT[n], b = this.m[n], W = WIDOK[n], brak = B.granat && !zam0 && g.ammo[n].mag === 0;
+      const n = zam0 ? this.poB : g.bron, kar = !!DLUGA[n], st = n === 'strzelba', B = GRA.BRONIE[n], U = UCHWYT[n], b = this.m[n], W = WIDOK[n], brak = B.granat && !zam0 && g.ammo[n].mag === 0;
       for (const k in this.m) this.m[k].visible = k === n && !brak; b.br.visible = !zam0;
-      if (this.pop !== n) { this.pop = n; this.zm = 1; } if (zam0) this.zm = 0; this.zm = Math.max(0, this.zm - dt * 3.2);
+      if (this.pop !== n) { this.pop = n; this.zm = 1; if (n === 'karabin' || n === 'pm') b.add(this.kolim); this.pompa = 0; } if (zam0) this.zm = 0; this.zm = Math.max(0, this.zm - dt * 3.2);
       const cel = g.celuje && !(g.przel > 0) ? 1 : 0; this.cel += (cel - this.cel) * (1 - Math.exp(-dt * 14)); const c = this.cel, e = 1 - c;
       this.x += (GRA.clamp(-mx * 0.0007, -0.05, 0.05) - this.x) * Math.min(1, dt * 9); this.y += (GRA.clamp(my * 0.0007, -0.05, 0.05) - this.y) * Math.min(1, dt * 9);
       this.kick *= Math.exp(-dt * 13); this.faza += (g.vh || 0) * dt * 1.75; this.odd = (this.odd || 0) + dt; const cr = g.naZiemi ? Math.min(1.1, (g.vh || 0) / 4.6) : 0; this.krok = lerp(this.krok || 0, cr, 1 - Math.exp(-dt * 8)); this.pow = lerp(this.pow || 0, g.naZiemi ? 0 : GRA.clamp((g.vy || 0) * 0.006, -0.03, 0.03), 1 - Math.exp(-dt * 10)); const a = this.krok * (1 - c * 0.86), k = this.kick, f = this.faza;
@@ -142,10 +144,14 @@
       // chód: ósemka w rytm kroków, broń lekko opada i przechyla się
       x += Math.sin(f) * 0.0125 * a + this.x * (0.4 + 0.6 * e); y += -Math.abs(Math.cos(f)) * 0.0125 * a + 0.004 * a + this.y * (0.4 + 0.6 * e) - this.zm * this.zm * 0.32 - this.pow * e + Math.sin(this.odd * 1.6) * 0.0014 * e; z += Math.sin(f * 2) * 0.004 * a; rz += Math.sin(f) * 0.022 * a + this.x * 0.7 * e; rx += Math.sin(f * 2 + 0.6) * 0.009 * a - this.y * 0.5 * e; ry += Math.sin(f) * 0.012 * a + this.x * 0.5 * e;
       // odrzut: cofnięcie, podbicie i drobny skręt
-      z += k * (kar ? 0.03 : 0.022) * (0.45 + 0.55 * e); rx += k * (kar ? 0.026 : 0.11) * (e * 0.8 + 0.2) - this.zm * 0.75; y += k * (kar ? 0.003 : 0.008) * e; rz += k * (this.bok || 0) * 0.02 * e; ry += k * (this.bok || 0) * 0.008 * e;
-      const mag = b.magazynek, zam = b.zamek; if (mag) { mag.position.set(0, 0, 0); mag.visible = true; } if (zam) zam.position.z = Math.min(0.03, k * 0.04) + (g.ammo[n].mag === 0 && !(g.przel > 0) ? 0.026 : 0);
+      z += k * (st ? 0.055 : kar ? 0.03 : 0.022) * (0.45 + 0.55 * e); rx += k * (st ? 0.10 : kar ? 0.026 : 0.11) * (e * 0.8 + 0.2) - this.zm * 0.75; y += k * (kar ? 0.003 : 0.008) * e; rz += k * (this.bok || 0) * 0.02 * e; ry += k * (this.bok || 0) * 0.008 * e;
+      const mag = b.magazynek, zam = b.zamek; if (mag) { mag.position.set(0, 0, 0); mag.visible = true; } if (zam) zam.position.z = Math.min(0.03, k * 0.04) + (g.ammo[n].mag === 0 && !(g.przel > 0) ? (n === 'pm' ? 0.034 : 0.026) : 0);
       if (b.l) { b.l.position.set(0, 0, 0); b.l.rotation.set(0, 0, 0); b.l.visible = true; } if (b.mg) b.mg.visible = false;
-      if (g.przel > 0) { // przeładowanie: przechył, lewa dłoń zabiera magazynek w dół, wraca z nowym, dobija i chwyta broń
+      if (st) { // strzelba: czółenko w tył i w przód po strzale; naboje wkładane po jednym od spodu
+        this.pompa = Math.max(0, (this.pompa || 0) - dt); const t = 1 - this.pompa / 0.62, p = this.pompa > 0 ? plyn(t, 0.28, 0.52) * (1 - plyn(t, 0.58, 0.86)) : 0; b.czolenko.position.z = p * 0.085; b.l.position.z = p * 0.085; rz += p * 0.10; rx += p * 0.05; y -= p * 0.012;
+        this.lad = lerp(this.lad || 0, g.przel > 0 ? 1 : 0, 1 - Math.exp(-dt * 11)); const q = this.lad; y += q * 0.075; rx += q * 0.36; rz += q * 0.42; x -= q * 0.02;
+        if (g.przel > 0) { const u = 1 - g.przel / B.przeladowanie, w = Math.sin(u * Math.PI), v = plyn(u, 0.5, 0.92); b.l.position.set(-0.035 * w - 0.01, -0.02 - 0.15 * (1 - v) * w - 0.02 * v, 0.19 + 0.05 * w); y += (plyn(u, 0.86, 0.93) - plyn(u, 0.93, 1)) * 0.012; } else b.l.position.addScaledVector(DL_, q);
+      } else if (g.przel > 0) { // przeładowanie: przechył, lewa dłoń zabiera magazynek w dół, wraca z nowym, dobija i chwyta broń
         const t = 1 - g.przel / B.przeladowanie, q = plyn(t, 0, 0.15) * (1 - plyn(t, 0.85, 1)); y += q * (kar ? 0.1 : 0.07); x -= q * (kar ? 0.0 : 0.03); z -= q * 0.02; rx += q * (kar ? 0.3 : 0.34); rz -= q * (kar ? 0.5 : 0.38); ry += q * 0.26;
         const wyj = plyn(t, 0.24, 0.42) * (1 - plyn(t, 0.52, 0.7)), dob = plyn(t, 0.68, 0.72) - plyn(t, 0.72, 0.8), dm = wyj * 0.34; mag.position.set(-dm * 0.22, -dm, dm * 0.3); y += dob * 0.016; rx += dob * 0.03;
         if (kar) { const chw = plyn(t, 0.05, 0.2), pusc = plyn(t, 0.78, 0.94), w = chw * (1 - pusc), wM = w > 0.55, r = 1 - w; if (wM) { b.mg.visible = true; b.l.visible = false; b.mg.position.set(-dm * 0.22 - r * 0.03, -dm - r * 0.05, dm * 0.3 - r * 0.18); } else b.l.position.set(-w * 0.05, -w * 0.13, w * 0.2); }
@@ -153,8 +159,8 @@
       }
       if (g.rzut) { const t = plyn(1 - g.rzut.t / 0.28, 0, 1); y += t * 0.1; z += t * 0.08; x += t * 0.02; rx += t * 0.7; rz -= t * 0.25; } // zamach
       else if (zam0) { const t = 1 - this.po / 0.3, u = plyn(t, 0, 0.45), d = plyn(t, 0.35, 1); y += 0.1 * (1 - u) - d * 0.42; z += 0.08 * (1 - u) - u * 0.16; x -= u * 0.12 - 0.02; rx += 0.7 * (1 - u) - u * 0.75; rz += u * 0.2; }
-      b.position.set(x, y, z); b.rotation.set(rx, ry, rz); b.updateMatrixWorld(true); this.kropka.visible = c > 0.35; this.kropka.material.opacity = GRA.clamp((c - 0.35) * 2.5, 0, 1);
-      this.og -= dt; const on = this.og > 0; this.ogien.visible = on; this.blysk.intensity = on ? 2.2 : 0; if (on) { this.ogien.position.copy(U.wylot).applyMatrix4(b.matrix); const r = (kar ? 0.26 : 0.17) * (0.8 + Math.random() * 0.45) * (1 - c * 0.45); this.ogien.scale.set(r, r, 1); }
+      b.position.set(x, y, z); b.rotation.set(rx, ry, rz); b.updateMatrixWorld(true); this.kropka.visible = c > 0.35 && !st; this.kropka.material.opacity = GRA.clamp((c - 0.35) * 2.5, 0, 1);
+      this.og -= dt; const on = this.og > 0; this.ogien.visible = on; this.blysk.intensity = on ? 2.2 : 0; if (on) { this.ogien.position.copy(U.wylot).applyMatrix4(b.matrix); const r = (st ? 0.42 : kar ? 0.26 : 0.17) * (0.8 + Math.random() * 0.45) * (1 - c * 0.45); this.ogien.scale.set(r, r, 1); }
     }
   };
 })(window);

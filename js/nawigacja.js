@@ -105,8 +105,8 @@
           }
       return naj;
     }
-    // koszty: opcjonalna funkcja (węzeł)->dodatkowy koszt, np. omijanie wroga lub urozmaicenie tras
-    droga(od, dokad, koszty) {
+    // koszty: opcjonalna funkcja (węzeł)->dodatkowy koszt; omin: koła {x,y,z,r}, przez które nie wolno skracać drogi (ogień)
+    droga(od, dokad, koszty, omin) {
       const a = this.najblizszy(od), b = this.najblizszy(dokad, 8);
       if (!a || !b) return null;
       const N = this.w.length;
@@ -125,7 +125,7 @@
         const i = pop();
         if (i === b.i) {
           const t = []; for (let k = i; k >= 0; k = z[k]) t.push(this.w[k]);
-          return this._wygladz(t.reverse());
+          return this._wygladz(t.reverse(), omin);
         }
         if (zam.has(i)) continue; zam.add(i);
         const n = this.w[i];
@@ -137,15 +137,20 @@
       }
       return null;
     }
-    _wygladz(t) {
-      const w = [t[0]]; let i = 0;
+    _wygladz(t, omin) {
+      const w = [t[0]]; let i = 0; const zle = (a, b) => omin && omin.length && GRA.przezOgien(a, b, omin, 0.5);
       while (i < t.length - 1) {
         let j = Math.min(t.length - 1, i + 7);
-        while (j > i + 1 && !this.prosto(t[i], t[j])) j--;
+        while (j > i + 1 && (!this.prosto(t[i], t[j]) || zle(t[i], t[j]))) j--;
         w.push(t[j]); i = j;
       }
       return w;
     }
   }
   GRA.Nawigacja = Nawigacja;
+  // czy odcinek a-b przechodzi przez któreś z kół ognia
+  GRA.przezOgien = (a, b, ognie, zapas) => {
+    for (const o of ognie) { if (Math.min(a.y, b.y) - o.y > 1.3 || Math.max(a.y, b.y) - o.y < -0.6) continue; const dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz || 1e-6, t = GRA.clamp(((o.x - a.x) * dx + (o.z - a.z) * dz) / l, 0, 1); if (Math.hypot(a.x + dx * t - o.x, a.z + dz * t - o.z) < o.r + (zapas || 0)) return true; }
+    return false;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

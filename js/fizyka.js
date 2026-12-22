@@ -152,6 +152,7 @@
     const d = { x: g.vx / l, y: g.vy / l, z: g.vz / l };
     const h = swiat.promien(g, d, dl + 0.07, 'kule');
     if (!h) { g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; return false; }
+    g.dotyk = true; g.norm = { x: h.nx, y: h.ny, z: h.nz };
     const t = Math.max(0, h.t - 0.07);
     g.x += d.x * t; g.y += d.y * t; g.z += d.z * t;
     const vn = g.vx * h.nx + g.vy * h.ny + g.vz * h.nz;

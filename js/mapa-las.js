@@ -64,6 +64,7 @@
       pal(-10, -5.8, -21.4); pal(-31, -26.8, 8.4);
       const skala = (x, z, w, h, d) => { const g = os2(x, z); m.c(x, g - 0.8, z, w * 0.86, h + 0.72, d * 0.86, 'skala', { widok: false }).k('skala', { x, y: g + h * 0.32, z, rx: w * 0.58, ry: h * 0.72, rz: d * 0.58, mat: 'skala' }); zaj(x, z, Math.max(w, d) / 2 + 0.9); };
       skala(-7, 9.4, 2.6, 1.9, 2.2); skala(-34, -9.5, 3, 2.2, 2.4); skala(-13, -20.6, 3.2, 2.4, 2.6); skala(-19, 22.4, 2.4, 1.6, 2.6); skala(-28.6, 2.6, 2, 1.3, 2.4); skala(-20, -32.6, 2.6, 1.9, 2); skala(-4.4, 30, 2, 1.4, 2); skala(-41, 22.5, 3, 2.3, 2.4); skala(-9.4, -10.8, 2, 1.4, 1.8); skala(-39.6, -8.6, 2.2, 1.7, 2); skala(-24, 33.4, 2.4, 1.8, 2);
+      m.zaop(-13.6, p + 3, 12.1, 'bron', 1).zaop(-23.2, y, -11.85, 'kamizelka').zaop(-27.4, os2(-27.4, 23.3), 23.3, 'amunicja').zaop(-18, os2(-18, jarOs(-18) + 1.1), jarOs(-18) + 1.1, 'granaty');
       PK(-12, -4); PK(-35, -31); PK(-43, 26); PK(-42, -16); PK(-9, 15); m.skrzynia(-10.4, os2(-10.4, 1), 1, 1.2).skrzynia(-24.6, y - 0.1, -3.6, 0.8); m.pkt(-21, y, -8.6).pkt(-15, p + 3, 13.5).pkt(-30, t, 26).pkt(-23, 3, 3).pkt(-9, 2.6, 26).pkt(-28, -2, jarOs(-28)).pkt(-16, -2, jarOs(-16)).pkt(-24, 0.58, jarOs(-24)).pkt(-37, 2.2, 17).pkt(rx, 0.32, -17).pkt(rzeka(12), -1.8, 12);
     });
     // most główny
@@ -82,7 +83,7 @@
     for (let i = 0; i < 16; i++) { const x = los.zakres(-44, 44), z = los.zakres(-33, 33); if (trawa(x, z) && wolne(x, z, 0.8)) { m.k('model', { n: i % 2 ? 'm_pniak2' : 'm_pniak', x, y: teren(x, z) - 0.08, z, h: los.zakres(0.4, 0.55), ry: los() * 6 }); m.c(x, teren(x, z) - 0.3, z, 0.7, 0.7, 0.7, 'kora', { widok: false, mapka: false }); } }
     for (let i = 0; i < 80; i++) { const x = los.zakres(-46, 46), z = los.zakres(-34, 34), a = los() * 6.3, L = los.zakres(0.5, 1.6), X = x + Math.cos(a) * L, Z = z + Math.sin(a) * L; if (teren(x, z) > -0.5 && !wBud(x, z) && !wBud(X, Z)) m.k('pret', { a: [x, teren(x, z) + 0.03, z], b: [X, teren(X, Z) + 0.05, Z], r: 0.025 + los() * 0.03, r2: 0.012, seg: 5, mat: 'kora' }); }
     return {
-      dno: -6, czasRundy: 170, woda: { y: LUSTRO }, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty, teren, trawa,
+      dno: -6, czasRundy: 170, woda: { y: LUSTRO }, bryly: m.bryly, szyby: m.szyby, zapasy: m.zapasy, strefa: (x, y, z) => (y - teren(x, z) > 1.5 && y > 2 ? 'ambona' : y < -1.2 && Math.abs(x) > 9 ? 'jar' : null), ksztalty: m.ksztalty, punkty: m.punkty, teren, trawa,
       granice: { x0: -48, x1: 48, z0: -36, z1: 36, maxY: 7 },
       starty: { A: [[-44, -3.6], [-44.5, 0], [-44, 3.6]], B: [[44, 3.6], [44.5, 0], [44, -3.6]] },
       niebo: { mgla: 0xc4d0b8, mglaOd: 26, mglaDo: 115 },

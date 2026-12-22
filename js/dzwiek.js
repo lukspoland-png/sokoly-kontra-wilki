@@ -20,6 +20,7 @@
   const dol = (d, sr, f0, f1, tf, ta, g, od) => { let p = 0; for (let i = ((od || 0) * sr) | 0; i < d.length; i++) { const t = i / sr - (od || 0); p += (TAU * (f1 + (f0 - f1) * Math.exp(-t / tf))) / sr; d[i] += g * Math.sin(p) * Math.min(1, t / 0.002) * Math.exp(-t / ta); } };
   // metaliczny klik: krótki stuk + kilka szybko gasnących rezonansów
   const metal = (d, sr, od, fs, ta, g) => { const n = (od * sr) | 0, m = fs.map((f) => [f * R(0.97, 1.03), R(0.5, 1), los() * TAU]); for (let i = n; i < d.length; i++) { const t = (i - n) / sr; if (t > ta * 8) break; let v = (los() * 2 - 1) * Math.exp(-t / 0.0014) * 1.2; for (const q of m) v += q[1] * Math.sin(TAU * q[0] * t + q[2]) * Math.exp(-t / ta); d[i] += (v * g) / fs.length; } };
+  const metalik = (d, sr, od, f, ta, g) => { const n = (od * sr) | 0; let a = 0; const k = 1 - Math.exp((-TAU * f) / sr); for (let i = 0; i < ta * 7 * sr && n + i < d.length; i++) { a += k * (los() * 2 - 1 - a); d[n + i] += a * g * 2.4 * Math.exp(-i / sr / ta); } };
   // szorowanie metalu (magazynek, zamek)
   const suw = (d, sr, od, dl, f, g) => { let a = 0, b = 0; const n = (od * sr) | 0, N = (dl * sr) | 0, k = Math.min(1.4, (TAU * f) / sr); for (let i = 0; i < N && n + i < d.length; i++) { const x = los() * 2 - 1; a += k * (x - a - b * 0.7); b += k * a; d[n + i] += a * g * Math.sin((Math.PI * i) / N) * (0.6 + 0.4 * Math.sin(i * 0.02)); } };
   // przesterowanie i wyrównanie szczytu
@@ -29,6 +30,13 @@
     karabin: [5, 0.6, (d, sr) => { fala(d, sr, 0, R(0.0026, 0.0032), 1.5); szumOpad(d, sr, { od: 0, f0: 14000, f1: 4000, tf: 0.008, ta: 0.012, g: 5.4 }); szumOpad(d, sr, { od: 0.001, f0: R(4300, 5300), f1: 560, tf: 0.034, ta: R(0.05, 0.06), g: 3.6 }); szumOpad(d, sr, { od: 0.012, f0: 1050, f1: 170, tf: 0.1, ta: 0.13, g: 0.8, at: 0.01 }); dol(d, sr, R(300, 345), 125, 0.013, 0.036, 0.75); dol(d, sr, R(112, 128), 42, 0.03, 0.085, 0.78); metal(d, sr, R(0.05, 0.058), [2000, 3150, 4500], 0.009, 0.5); nasyc(d, 1.5, 0.95); }],
     pistolet: [5, 0.32, (d, sr) => { fala(d, sr, 0, R(0.0011, 0.0014), 1.25); szumOpad(d, sr, { od: 0, f0: 16000, f1: 7000, tf: 0.006, ta: 0.009, g: 6.2 }); szumOpad(d, sr, { od: 0.0005, f0: R(6800, 8000), f1: 1200, tf: 0.017, ta: R(0.025, 0.031), g: 4 }); szumOpad(d, sr, { od: 0.006, f0: 1300, f1: 260, tf: 0.05, ta: 0.06, g: 0.5, at: 0.005 }); dol(d, sr, R(385, 445), 170, 0.011, 0.028, 0.85); dol(d, sr, 150, 62, 0.02, 0.045, 0.3); metal(d, sr, R(0.04, 0.047), [2650, 4000, 5900], 0.007, 0.5); nasyc(d, 1.5, 0.95); }],
     wybuch: [3, 3.4, (d, sr) => { fala(d, sr, 0, 0.009, 2); szumOpad(d, sr, { od: 0, f0: 10000, f1: 1800, tf: 0.03, ta: 0.06, g: 4.6 }); szumOpad(d, sr, { od: 0.002, f0: 2500, f1: 125, tf: 0.2, ta: 0.46, g: 2.6 }); szumOpad(d, sr, { od: 0.05, f0: 420, f1: 80, tf: 0.6, ta: 0.95, g: 0.9, at: 0.05 }); dol(d, sr, 74, 27, 0.14, 0.55, 1.3); for (let i = 0; i < 26; i++) szumOpad(d.subarray(0, Math.min(d.length, ((0.5 + i * 0.07) * sr) | 0)), sr, { od: 0.25 + i * 0.06 + los() * 0.05, f0: R(1500, 5000), f1: 900, tf: 0.01, ta: R(0.004, 0.014), g: 0.5 * Math.exp(-i / 11) }); nasyc(d, 1.3, 0.98); }],
+    // ogień: niski szum i trzaski; 3 s w pętli
+    ogien: [1, 3, (d, sr) => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { a += 0.035 * (los() * 2 - 1 - a); b += 0.004 * (los() * 2 - 1 - b); d[i] = (a * 1.5 + b * 5) * (0.75 + 0.25 * Math.sin(i / sr * TAU / 1.5)); } for (let i = 0; i < 95; i++) { const t = los() * 2.9; metalik(d, sr, t, R(900, 5200), R(0.002, 0.012), R(0.05, 0.42)); } for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[d.length - 2000 + i] * (1 - k); } nasyc(d, 1, 0.7); }],
+    // tłuczone szkło: trzask i sypiące się odłamki
+    szklo: [4, 1.1, (d, sr) => { szumOpad(d, sr, { od: 0, f0: 15000, f1: 6000, tf: 0.01, ta: 0.02, g: 2.4 }); metal(d, sr, 0, [3100, 4700, 6900, 8800], 0.03, 1.1); for (let i = 0; i < 26; i++) { const t = 0.02 + Math.pow(los(), 1.7) * 0.75; metal(d, sr, t, [R(2600, 5200), R(5200, 9500)], R(0.008, 0.03), R(0.1, 0.5) * (1 - t)); } nasyc(d, 1.2, 0.85); }],
+    p_strzelba: [3, 0.45, (d, sr) => { suw(d, sr, 0.05, 0.08, 1900, 0.2); dol(d, sr, 210, 100, 0.01, 0.02, 0.4, 0.24); metal(d, sr, 0.24, [1300, 2300, 3300], 0.012, 0.8); suw(d, sr, 0.26, 0.05, 2600, 0.2); nasyc(d, 1.1, 0.7); }],
+    pompka: [3, 0.6, (d, sr) => { suw(d, sr, 0.17, 0.12, 1700, 0.34); dol(d, sr, 220, 110, 0.01, 0.022, 0.5, 0.29); metal(d, sr, 0.29, [900, 1600, 2700], 0.016, 0.9); suw(d, sr, 0.36, 0.1, 2100, 0.34); dol(d, sr, 260, 120, 0.008, 0.02, 0.6, 0.46); metal(d, sr, 0.46, [1150, 2100, 3400], 0.018, 1.1); nasyc(d, 1.1, 0.75); }],
+    skrzynka: [2, 0.8, (d, sr) => { metal(d, sr, 0, [1500, 2600, 3900], 0.012, 0.8); metal(d, sr, 0.09, [1650, 2800, 4200], 0.012, 0.7); suw(d, sr, 0.14, 0.3, 900, 0.18); dol(d, sr, 120, 62, 0.02, 0.06, 0.9, 0.48); metal(d, sr, 0.48, [420, 760, 1300], 0.04, 0.8); nasyc(d, 1.1, 0.75); }],
     // czasy kliknięć zgrane z długością przeładowania w grze (2,3 s i 1,6 s)
     p_karabin: [2, 2.3, (d, sr) => { metal(d, sr, 0.16, [1900, 3100, 4300], 0.012, 0.7); suw(d, sr, 0.19, 0.17, 2600, 0.22); metal(d, sr, 0.36, [700, 1250], 0.02, 0.4); suw(d, sr, 0.98, 0.15, 2100, 0.24); dol(d, sr, 190, 90, 0.01, 0.022, 0.6, 1.14); metal(d, sr, 1.14, [950, 1700, 2900], 0.017, 0.95); metal(d, sr, 1.3, [1300, 2300], 0.011, 0.4); suw(d, sr, 1.66, 0.12, 3400, 0.32); metal(d, sr, 1.77, [1600, 2800, 4400], 0.012, 0.7); suw(d, sr, 1.88, 0.06, 4000, 0.32); dol(d, sr, 230, 110, 0.008, 0.018, 0.5, 1.94); metal(d, sr, 1.94, [1400, 2500, 3900, 5600], 0.018, 1.2); nasyc(d, 1.1, 0.8); }],
     p_pistolet: [2, 1.6, (d, sr) => { metal(d, sr, 0.14, [2600, 4100], 0.009, 0.6); suw(d, sr, 0.16, 0.12, 3600, 0.2); suw(d, sr, 0.7, 0.1, 3000, 0.2); dol(d, sr, 260, 130, 0.008, 0.015, 0.4, 0.8); metal(d, sr, 0.8, [1500, 2600, 4200], 0.012, 0.9); suw(d, sr, 1.16, 0.08, 4600, 0.28); metal(d, sr, 1.28, [2100, 3500, 5300, 7000], 0.013, 1.1); nasyc(d, 1.1, 0.7); }],
@@ -93,10 +101,16 @@
       switch (n) {
         case 'karabin': this.probka('karabin', moj ? null : p, { g: moj ? 0.95 : 0.8, zasieg: 110, echo: 0.55, los: 0.045 }); break;
         case 'pistolet': this.probka('pistolet', moj ? null : p, { g: moj ? 0.95 : 0.8, zasieg: 95, echo: 0.42, los: 0.05 }); break;
+        case 'strzelba': this.probka(this.nagr.strzelba ? 'strzelba' : 'karabin', moj ? null : p, { g: moj ? 1 : 0.9, zasieg: 115, echo: 0.6, los: 0.04 }); this.probka('pompka', moj ? null : p, { g: 0.32, zasieg: 20, echo: 0.05, los: 0.02 }); break;
+        case 'pm': this.probka(this.nagr.pm ? 'pm' : 'pistolet', moj ? null : p, { g: moj ? 0.85 : 0.75, zasieg: 90, echo: 0.4, los: 0.05 }); break;
+        case 'skrzynka': this.probka('skrzynka', moj ? null : p, { g: 0.5, zasieg: 22, echo: 0.1, los: 0.03 }); break;
+        case 'szklo': this.probka('szklo', p, { g: 0.7, zasieg: 55, echo: 0.2, los: 0.09 }); break;
+        case 'butelka': this.probka('szklo', p, { g: 0.8, zasieg: 60, echo: 0.25, los: 0.06 }); break;
+        case 'zaplon': if (!(o = this.kan(p, 60, 0.25))) return; this.sz(o, 'lowpass', 300, 1500, 0.7, 0.9, 0.5); this.sz(o, 'lowpass', 1400, 160, 0.8, 0.9, 0.9, 0.22); this.ton(o, 'sine', 70, 38, 0.6, 0.4); break;
         case 'krok': if (!(o = this.kan(moj ? null : p, 19))) return; this.sz(o, 'lowpass', R(600, 900), 150, 1, moj ? 0.13 : 0.55, 0.09); this.ton(o, 'sine', R(85, 105), 50, moj ? 0.08 : 0.3, 0.06); break;
         case 'skok': if (!(o = this.kan(moj ? null : p, 16))) return; this.sz(o, 'bandpass', 500, 1100, 1, 0.14, 0.13); break;
         case 'ladowanie': if (!(o = this.kan(moj ? null : p, 20))) return; this.sz(o, 'lowpass', 700, 120, 1, 0.4, 0.14); this.ton(o, 'sine', 90, 40, 0.4, 0.1); break;
-        case 'przeladowanie': this.probka(p.bron === 'pistolet' ? 'p_pistolet' : 'p_karabin', moj ? null : p, { g: moj ? 0.34 : 0.4, zasieg: 18, echo: 0.05, los: 0.02 }); break;
+        case 'przeladowanie': this.probka(p.bron === 'pistolet' ? 'p_pistolet' : p.bron === 'strzelba' ? 'p_strzelba' : 'p_karabin', moj ? null : p, { g: moj ? 0.34 : 0.4, zasieg: 18, echo: 0.05, los: 0.02 }); break;
         case 'zmiana': o = this.kan(null); this.sz(o, 'bandpass', 1500, 2600, 3, 0.18, 0.07); this.sz(o, 'bandpass', 2600, 1900, 5, 0.2, 0.04, 0.14); break;
         case 'pusty': o = this.kan(null); this.sz(o, 'bandpass', 3000, 2400, 7, 0.4, 0.03); break;
         case 'zamach': if (!(o = this.kan(moj ? null : p, 12))) return; this.ton(o, 'triangle', 2600, 2100, 0.12, 0.06); this.sz(o, 'bandpass', 700, 1600, 1.2, 0.22, 0.2, 0.2); break;
@@ -115,6 +129,14 @@
         case 'wygrana': o = this.kan(null, 1, 0.3); [523, 659, 784, 1047].forEach((f, i) => { this.ton(o, 'triangle', f, f, 0.18, 0.42, i * 0.12); this.ton(o, 'sine', f / 2, f / 2, 0.12, 0.42, i * 0.12); }); break;
         case 'przegrana': o = this.kan(null, 1, 0.3); [440, 370, 311, 233].forEach((f, i) => this.ton(o, 'triangle', f, f * 0.98, 0.17, 0.5, i * 0.17)); break;
       }
+    }
+    pozar() { /* zapętlony ogień włącza ogien() */ }
+    // zapętlony odgłos każdej płonącej plamy, z głośnością i kierunkiem zależnymi od miejsca słuchacza
+    ogien(lista) {
+      if (!this.c || this.c.state !== 'running') return; this.og = this.og || new Map(); const c = this.c, t = c.currentTime, zyje = new Set();
+      for (const o of lista) { zyje.add(o.id); let q = this.og.get(o.id); if (!q) { const s = c.createBufferSource(), g = c.createGain(), b = c.createBiquadFilter(), w = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = this.nagr.ogien[0]; s.loop = true; s.playbackRate.value = R(0.92, 1.08); b.type = 'lowpass'; g.gain.value = 0; s.connect(b); b.connect(g); if (w) { g.connect(w); w.connect(this.gluchy); } else g.connect(this.gluchy); s.start(0, los() * 2.5); q = { s, g, b, w }; this.og.set(o.id, q); }
+        const u = this.uszy, dx = o.x - u.x, dz = o.z - u.z, l = Math.hypot(dx, dz, o.y - u.y), k = Math.max(0, 1 - l / 26); q.g.gain.setTargetAtTime(k * k * 0.75 * Math.min(1, o.t), t, 0.08); q.b.frequency.setTargetAtTime(9000 / (1 + l * 0.2), t, 0.1); if (q.w) q.w.pan.setTargetAtTime(l > 0.6 ? GRA.clamp((dx * Math.cos(u.yaw) - dz * Math.sin(u.yaw)) / l, -1, 1) * 0.7 : 0, t, 0.05); }
+      for (const [i, q] of this.og) if (!zyje.has(i)) { q.g.gain.setTargetAtTime(0, t, 0.12); q.s.stop(t + 0.6); this.og.delete(i); }
     }
     // cichy podkład otoczenia
     tlo(n) {

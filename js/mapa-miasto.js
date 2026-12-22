@@ -120,11 +120,12 @@
       m.c(-13, 0, -4.9, 2.2, 2.5, 2, 'deski', { kolor: 0x9cc0a4 }).k('stozek4', { x: -13, y: 2.5, z: -4.9, w: 3, h: 1, d: 2.8, mat: 'gont', kolor: 0x9fc4ac }).b(-13.9, 1, -3.9, -12.1, 1.9, -3.84, 'szyba', NIE);
       latarnia(-7.4, 7.2); latarnia(7.6, 7.2); latarnia(-27.2, -7.6); latarnia(-27.4, 10.4); latarnia(-42.6, -11.4);
       for (const x of [-24.2, -9.8]) m.c(x, 0.05, -6.6, 1.3, 0.5, 0.6, 'deski', { kolor: 0x7a5a3c }).k('krzak', { x, y: 0.45, z: -6.6, r: 0.5 });
+      m.zaop(-10.6, 3.25, -20.9, 'bron').zaop(10, 6.5, -15, 'kamizelka', 1).zaop(22.3, 0, -20.95, 'amunicja').zaop(3.4, D, -3.95, 'granaty');
       m.pkt(-17, 0, -13).pkt(-19, 3.25, -14).pkt(-17, 3.25, -8.2).pkt(15.2, 0, -14).pkt(16, 3.25, -17.6).pkt(16, 6.5, -14).pkt(21, 6.5, -20).pkt(0.5, 2.5, -14).pkt(-38, 0, -17).pkt(-34, 0, -29).pkt(-44.6, 0, -29.6).pkt(37.4, 0, -18).pkt(37.4, 0, -31).pkt(0, 0, -26).pkt(-31, 0, 0).pkt(27.4, 0, -20).pkt(-27, 0, -16).pkt(-10, D, 0).pkt(-3, 0, -6.2);
     });
     m.pkt(0, D, 0);
     return {
-      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty,
+      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, zapasy: m.zapasy, strefa: (x, y) => (y >= 6 ? 'dach' : y >= 3 ? 'pietro' : y < -2.5 ? 'przejscie' : null), ksztalty: m.ksztalty, punkty: m.punkty,
       granice: { x0: -48, x1: 48, z0: -34, z1: 34, maxY: 7 },
       starty: { A: [[-44, -3.5], [-44.5, 0], [-44, 3.5]], B: [[44, 3.5], [44.5, 0], [44, -3.5]] },
       niebo: { mgla: 0xd4dce2, mglaOd: 60, mglaDo: 210 },

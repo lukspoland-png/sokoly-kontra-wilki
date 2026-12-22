@@ -1,6 +1,7 @@
-// Porównanie poziomów trudności: node testy/trudnosc.js [latwy|normalny|trudny] (bez argumentu: wszystkie po kolei)
+// Porównanie poziomów trudności: node testy/trudnosc.js [latwy|normalny|trudny] [katalog gry] [ziarno] (bez argumentu: wszystkie po kolei)
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+const KAT = process.argv[3] || path.join(__dirname, '..'), ZI = +(process.argv[4] || 900); // inny katalog = porównanie ze starszą wersją gry
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty']) vm.runInThisContext(fs.readFileSync(path.join(KAT, 'js', f + '.js'), 'utf8'), f);
 const med = (t) => t.sort((a, b) => a - b)[t.length >> 1];
 const krok = (s, b, extra) => { b.krok(GRA.KROK); if (extra) extra.krok(GRA.KROK); s.krok(); const z = s.zdarzenia; s.zdarzenia = []; b.zdarzenia(z); if (extra) for (const e of z) e.typ === 'runda' ? extra.reset() : extra.slysz(e); return z; };
 const nawig = {}, boty = (s, p) => { const id = s.mapa.id, b = new GRA.Boty(s, p, nawig[id]); nawig[id] = b.naw; return b; }; // siatka liczona raz na mapę
@@ -11,7 +12,7 @@ for (const poziom of process.argv[2] ? [process.argv[2]] : ['latwy', 'normalny',
   for (const d of [10, 20, 30]) {
     const czasy = []; let strz = 0, traf = 0;
     for (let i = 0; i < 15; i++) {
-      const s = new GRA.Symulacja({ mapa: 'miasto', ziarno: 50 + i, gracze: [{ nazwa: 'Ja', druzyna: 'A' }, { nazwa: 'Bot', druzyna: 'B', bot: true }] }), b = boty(s, poziom);
+      const s = new GRA.Symulacja({ mapa: 'miasto', ziarno: ZI - 850 + i, gracze: [{ nazwa: 'Ja', druzyna: 'A' }, { nazwa: 'Bot', druzyna: 'B', bot: true }] }), b = boty(s, poziom);
       s.faza = 'walka'; s.licznik = 120; Object.assign(s.gracze[0], { x: -d / 2, y: 0, z: 25.5 }); Object.assign(s.gracze[1], { x: d / 2, y: 0, z: 25.5 });
       s.gracze[1].yaw = b.lista[0].yaw = Math.PI / 2; s.zdarzenia = [];
       let t = 0; while (s.gracze[0].zywy && t < 25) { t += GRA.KROK; for (const e of krok(s, b)) if (e.typ === 'strzal') { strz++; if (e.cel === 0) traf++; } }
@@ -22,8 +23,8 @@ for (const poziom of process.argv[2] ? [process.argv[2]] : ['latwy', 'normalny',
   // 2) całe mecze: w roli człowieka przeciętny początkujący (wolna reakcja, kiepska celność)
   let w = 0, p = 0, z = 0, sm = 0;
   for (const mapa of ['zamek', 'las', 'miasto']) for (let i = 0; i < 3; i++) {
-    const s = new GRA.Symulacja({ mapa, ziarno: 900 + i * 31, gracze: [0, 1, 2, 3, 4, 5].map((k) => ({ nazwa: 'G' + k, druzyna: k < 3 ? 'A' : 'B', bot: k > 0 })) }), b = boty(s, poziom);
-    const nowicjusz = new GRA.Bot(s, s.gracze[0], b.naw, { reakcja: [0.5, 0.9], blad: 0.09, skup: 1.1, minBlad: 0.025, obrot: 5, glowa: 0.05, granaty: 0.2, przerwa: [0.3, 0.7] }, { meldunki: new Map() });
+    const s = new GRA.Symulacja({ mapa, ziarno: ZI + i * 31, gracze: [0, 1, 2, 3, 4, 5].map((k) => ({ nazwa: 'G' + k, druzyna: k < 3 ? 'A' : 'B', bot: k > 0 })) }), b = boty(s, poziom);
+    const nowicjusz = new GRA.Bot(s, s.gracze[0], b.naw, { reakcja: [0.5, 0.9], blad: 0.09, skup: 1.1, minBlad: 0.025, obrot: 5, glowa: 0.05, granaty: 0.2, przerwa: [0.3, 0.7], zwykly: true }, { meldunki: new Map() });
     while (s.faza !== 'mecz' && s.czas < 1500) krok(s, b, nowicjusz);
     w += s.wynik.A; p += s.wynik.B; z += s.gracze[0].zabicia; sm += s.gracze[0].smierci;
   }

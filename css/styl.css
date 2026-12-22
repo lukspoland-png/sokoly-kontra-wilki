@@ -60,3 +60,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:#2a2f36;border:2px s
 @media(max-width:760px){.opcje{grid-template-columns:1fr 1fr}.mapa{width:100%}.druz span{display:none}.tabele{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #celownik.wrog i,#celownik.wrog b{background:#ff4a3a}
+
+#zycie section{display:none;margin-top:7px}#zycie.pan section{display:block}#zycie section small{margin-right:6px}#zycie em{font-style:normal;font-weight:700;color:#8cc4ff}#zycie #panPasek{background:#5aa9ff}
+#podpowiedz{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:var(--tlo);border-radius:8px;padding:6px 14px;font-size:17px;opacity:0;transition:opacity .12s;white-space:nowrap}#podpowiedz.on{opacity:1}#podpowiedz kbd{font-size:15px;margin-right:6px;border-color:var(--akc);color:var(--akc)}

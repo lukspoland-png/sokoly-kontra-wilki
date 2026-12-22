@@ -7,6 +7,9 @@
     pistolet: '<svg viewBox="0 0 64 22"><path d="M16 4h32v6H34l-2 4h-6l-3 7h-8l3-11h-2z"/></svg>',
     odlamkowy: '<svg viewBox="0 0 64 22"><circle cx="31" cy="14" r="7.5"/><path d="M28 2h9l5 7-3 1-3-5h-8z"/></svg>',
     blysk: '<svg viewBox="0 0 64 22"><path d="M26 7h12v14H26zM29 3h8l4 6-2 1-3-4h-7z"/><path d="M44 12h7M43 7l5-4M43 17l5 3M20 12h-7M21 7l-5-4M21 17l-5 3" stroke="currentColor" stroke-width="2"/></svg>',
+    molotow: '<svg viewBox="0 0 64 22"><path d="M28 8h8l3 5v8H25v-8zM30 4h4v4h-4z"/><path d="M33 4c5-6 9 1 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    strzelba: '<svg viewBox="0 0 64 22"><path d="M2 10l14-3h20V6h26v2.6H36V11h12v2.6H30l-8 .4-3 7h-6l2-7-5 .5-8 3z"/></svg>',
+    pm: '<svg viewBox="0 0 64 22"><path d="M4 7h4v5h10V6h24V4h3v2h10v3H45v4h-9l2 8h-6l-2-8h-5l-3 7h-6l2-7h-8v3H4z"/></svg>',
     upadek: '<svg viewBox="0 0 64 22"><path d="M28 2h8v9h7L32 21 21 11h7z"/></svg>',
   };
   GRA.IKONY = IK;
@@ -19,9 +22,10 @@
   };
   GRA.Hud = class {
     constructor() { this.kom = 0; this.traf = 0; this.bol = 0; this.kier = []; this.pam = {}; this.mm = $('minimapa'); this.mg = this.mm.getContext('2d'); this.cel = $('celownik'); this.mt = 0; }
-    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
+    nowa(mapa) { this.mapa = mapa; this.sk = 4; this.tlo = GRA.rysujMape(document.createElement('canvas'), mapa, this.sk); $('killfeed').innerHTML = ''; this.pam = {}; this.kier.length = 0; this.bol = 0; this.podp = ''; $('oslepienie').style.opacity = 0; $('komunikat').className = ''; }
     t(id, v) { if (this.pam[id] !== v) { this.pam[id] = v; $(id).innerHTML = v; } }
     komunikat(a, b, kl, czas) { const e = $('komunikat'); e.innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; e.className = 'on ' + (kl || ''); this.kom = czas || 2.5; }
+    podpowiedz(t) { this.t('podpowiedz', t); $('podpowiedz').className = t ? 'on' : ''; }
     zabojstwo(s, z, moj) {
       const w = s.gracze[z.id], k = s.gracze[z.kto], e = document.createElement('div'), im = (g) => `<i style="color:${GRA.DRUZYNY[g.druzyna].kolor}">${esc(g.nazwa)}</i>`; e.className = 'kf' + (z.id === moj || z.kto === moj ? ' moj' : '');
       e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
@@ -33,9 +37,10 @@
       const m = Math.max(0, Math.ceil(s.licznik)), cz = s.faza === 'walka' ? `${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}` : s.faza === 'przygotowanie' ? `0:0${m}` : '—';
       this.t('czas', cz); $('czas').classList.toggle('malo', s.faza === 'walka' && s.licznik < 15); this.t('wynikA', '' + s.wynik.A); this.t('wynikB', '' + s.wynik.B); this.t('nrRundy', `Runda ${s.runda}`);
       for (const d of ['A', 'B']) this.t('zywi' + d, s.gracze.filter((g) => g.druzyna === d).map((g) => `<u class="${g.zywy ? 'z' : ''}"></u>`).join(''));
-      const hp = Math.ceil(patrzy.hp); this.t('hp', '' + hp); if (this.pam._hp !== hp) { this.pam._hp = hp; $('hpPasek').style.width = hp + '%'; $('zycie').className = hp < 30 ? 'malo' : ''; }
+      const hp = Math.ceil(patrzy.hp); this.t('hp', '' + hp); if (this.pam._hp !== hp) { this.pam._hp = hp; $('hpPasek').style.width = hp + '%'; $('zycie').classList.toggle('malo', hp < 30); }
+      const pan = Math.ceil(patrzy.pancerz || 0); if (this.pam._pan !== pan) { this.pam._pan = pan; this.t('pancerz', '' + pan); $('panPasek').style.width = pan + '%'; $('zycie').classList.toggle('pan', pan > 0); }
       const B = GRA.BRONIE[patrzy.bron], A = patrzy.ammo[patrzy.bron]; this.t('amunicja', B.granat ? `<b>${A.mag}</b>` : `<b class="${A.mag <= B.magazynek * 0.2 ? 'malo' : ''}">${A.mag}</b><s>/ ${A.zapas}</s>`); this.t('nazwaBroni', B.nazwa);
-      this.t('sloty', GRA.KOLEJNOSC.map((k, i) => { const a = patrzy.ammo[k], gr = GRA.BRONIE[k].granat; return `<div class="${k === patrzy.bron ? 'on' : ''} ${gr && !a.mag ? 'brak' : ''}"><kbd>${i + 1}</kbd>${IK[k]}${gr ? `<small>×${a.mag}</small>` : ''}</div>`; }).join(''));
+      this.t('sloty', GRA.KOLEJNOSC.filter((k) => !GRA.BRONIE[k].znal || patrzy.znal === k).map((k, i) => { const a = patrzy.ammo[k], gr = GRA.BRONIE[k].granat; return `<div class="${k === patrzy.bron ? 'on' : ''} ${gr && !a.mag ? 'brak' : ''}"><kbd>${i + 1}</kbd>${IK[k]}${gr ? `<small>×${a.mag}</small>` : ''}</div>`; }).join(''));
       const pr = zyje && ja.przel > 0; $('przelad').style.display = pr ? 'block' : 'none'; if (pr) $('przeladP').style.width = 100 * (1 - ja.przel / B.przeladowanie) + '%';
       this.kom -= dt; if (this.kom <= 0 && this.kom > -1) { $('komunikat').className = ''; this.kom = -2; }
       this.traf -= dt; if (this.traf <= 0 && this.traf > -1) { $('trafienie').className = ''; this.traf = -2; }
@@ -51,6 +56,8 @@
       const g = this.mg, W = this.mm.width, q = W / 2, sk = this.sk, B = this.mapa.granice, zo = 0.95; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(q, q, q - 2, 0, 7); g.clip(); g.fillStyle = '#1d2126'; g.fillRect(0, 0, W, W);
       g.translate(q, q); g.rotate(yaw); g.scale(zo, zo); g.translate(-(p.x - B.x0) * sk, -(p.z - B.z0) * sk); g.drawImage(this.tlo, 0, 0);
       const pkt = (w, kol, a) => { g.save(); g.globalAlpha = a; g.translate((w.x - B.x0) * sk, (w.z - B.z0) * sk); g.rotate(-w.yaw); g.fillStyle = kol; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.stroke(); g.fill(); g.restore(); };
+      for (const k of s.skrzynki) { if (k.otwarta) continue; const X = (k.x - B.x0) * sk, Z = (k.z - B.z0) * sk; g.fillStyle = '#111'; g.fillRect(X - 5, Z - 5, 10, 10); g.fillStyle = '#' + GRA.KOLORY_ZAPASOW[k.typ].toString(16).padStart(6, '0'); g.fillRect(X - 3.6, Z - 3.6, 7.2, 7.2); }
+      for (const o of s.ognie) { g.fillStyle = 'rgba(255,120,30,.75)'; g.beginPath(); g.arc((o.x - B.x0) * sk, (o.z - B.z0) * sk, o.r * sk, 0, 7); g.fill(); }
       for (const w of s.gracze) { if (w === p) continue; const X = (w.x - B.x0) * sk, Z = (w.z - B.z0) * sk; if (!w.zywy) { if (w.druzyna !== ja.druzyna) continue; g.strokeStyle = GRA.DRUZYNY[w.druzyna].kolor; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X - 4, Z - 4); g.lineTo(X + 4, Z + 4); g.moveTo(X + 4, Z - 4); g.lineTo(X - 4, Z + 4); g.stroke(); continue; } if (w.druzyna === ja.druzyna) pkt(w, GRA.DRUZYNY[w.druzyna].kolor, 1); else { const t = s.czas - w.widziany; if (t < 2) { g.globalAlpha = 1 - t / 2.4; g.fillStyle = '#ff3b30'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Z, 5, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; } } }
       pkt(p, '#ffffff', 1); g.restore();
     }

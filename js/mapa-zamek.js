@@ -69,6 +69,8 @@
       // --- lochy
       for (const x of [-28, -20]) { m.b(x - 2, D, 3.6, x - 0.9, -0.4, 3.8, 'metal', { widok: false, kule: false, wzrok: false, mapka: false }).b(x + 0.9, D, 3.6, x + 2, -0.4, 3.8, 'metal', { widok: false, kule: false, wzrok: false, mapka: false }); for (const a of [-1.9, -1.65, -1.4, -1.15, -0.92, 0.92, 1.15, 1.4, 1.65, 1.9]) m.k('pret', { a: [x + a, D, 3.7], b: [x + a, -0.4, 3.7], r: 0.025, mat: 'metal', kolor: 0x3a3632 }); m.k('pret', { a: [x - 2, D + 1.4, 3.7], b: [x - 0.9, D + 1.4, 3.7], r: 0.03, mat: 'metal', kolor: 0x3a3632 }).k('pret', { a: [x + 0.9, D + 1.4, 3.7], b: [x + 2, D + 1.4, 3.7], r: 0.03, mat: 'metal', kolor: 0x3a3632 }).c(x + 0.9, D, 0.8, 1.8, 0.45, 0.8, 'deski', { kolor: 0x8a7860, mapka: false }); }
       for (const x of [-32, -24, -15]) m.pochodnia(x, D + 1.8, 3.84, 0, 1); m.pochodnia(-8.95, D + 1.9, -3, 1, 0).pochodnia(-5, D + 1.9, 6.95, 0, -1).c(-5, D, -3.6, 0.9, 3, 0.9, K, { kolor: 0xe2d6c4, mapka: false }).c(-5, D, 3, 0.9, 3, 0.9, K, { kolor: 0xe2d6c4, mapka: false }).beczka(-8.3, D, -6.3).beczka(-7.5, D, -6.4).skrzynia(-8.2, D, 1.4, 1.1).beczka(-13.2, D, 9.4).skrzynia(-15.2, D, 9.2, 1.1).k('model', { n: 'm_worek', x: -14, y: D, z: 9.4, h: 0.3, ry: 1 });
+      // skrzynki z zaopatrzeniem
+      m.zaop(-6.2, 0, -29.5, 'bron').zaop(-18, 0, 22.4, 'amunicja', 1).zaop(-21.4, D, 0.6, 'granaty').zaop(-8.9, W, -5.5, 'kamizelka', 1);
       // punkty patrolowe
       m.pkt(-22, 0, -12).pkt(-22, 0, 14).pkt(-24, W, -31.6).pkt(-24, W, 31.6).pkt(-46.6, W, 0).pkt(-28, W, 8).pkt(-28, W, -10).pkt(-7, 0, 0.5).pkt(-7, W, -5).pkt(-7, 0, -22).pkt(-7, W, -25).pkt(-20, D, 5).pkt(-7, D, 0).pkt(-38, 0, -14).pkt(-38, 0, 14).pkt(-19, 0, 23.4).pkt(-8.6, 0, 13).pkt(-18, 0, -20);
     });
@@ -93,11 +95,12 @@
     m.schody(3.4, 27.9, 'z-', 2, W, 2 * W, 'deski', { azur: true }).b(-5, 2 * W - 0.3, 19, 2.4, 2 * W, 30, 'deski', { spod: true }).b(2.4, 2 * W - 0.3, 19, 5, 2 * W, 21.5, 'deski', { spod: true }).b(2.4, 2 * W - 0.3, 28.2, 5, 2 * W, 30, 'deski', { spod: true }).porecz(2.4, 21.6, 2.4, 28.1, 2 * W, 0xe0c8a0, 'bale').porecz(2.4, 28.1, 4.4, 28.1, 2 * W, 0xe0c8a0, 'bale');
     for (const z of [19.2, 29.8]) m.b(-4.6, 2 * W, z - 0.2, 4.6, 2 * W + 0.9, z + 0.2, K).blanki('x', -4.6, 4.6, z, 0.4, 2 * W + 0.9, K);
     m.skrzynia(1.2, 2 * W, 24.6, 1.1).skrzynia(3.5, 0, 28.6, 1.3).beczka(3.9, 0, 27.2).skrzynia(0.6, W, 28.6, 0.9).k('maszt', { x: 0, y: 2 * W + 0.9, z: 29.8, h: 4, dr: 'N' }).k('flaga', { x: 0, y: 2 * W - 0.4, z: 18.95, nx: 0, nz: -1, w: 1.8, h: 3, dr: 'N' });
+    m.zaop(0, 2 * W, 28.9, 'kamizelka');
     // drzewa za murem
     const l = GRA.losowy(9); for (let i = 0; i < 130; i++) { const a = l() * 6.283, r = 62 + l() * 60; m.k('drzewo', { x: Math.cos(a) * r, y: -0.1, z: Math.sin(a) * r * 0.85, h: l.zakres(8, 13), r: 0.28, lisc: l() < 0.6, gra: false }); }
     m.pkt(0, 0, 14.3 + 3).pkt(0, W, 24).pkt(0, 2 * W, 22).pkt(0, W, -5).pkt(0, W, 31.6).pkt(0, W, -28).pkt(0, 0, -12).pkt(0, D, 5.5).pkt(0, 0, 21.5);
     return {
-      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, ksztalty: m.ksztalty, punkty: m.punkty,
+      dno: D, czasRundy: 170, bryly: m.bryly, szyby: m.szyby, zapasy: m.zapasy, strefa: (x, y) => (y >= 7 ? 'baszta' : y >= 3.5 ? 'mury' : y < -2.5 ? 'lochy' : null), ksztalty: m.ksztalty, punkty: m.punkty,
       kepki: [[-45, -26, -45, 12, 1, 0], [45, -26, 45, 12, -1, 0], [-26.7, -29, -26.7, 29, 1, 0], [26.7, -29, 26.7, 29, -1, 0], [-29.3, -29, -29.3, 29, -1, 0], [29.3, -29, 29.3, 29, 1, 0], [-34, -30, -13, -30, 0, 1], [13, -30, 34, -30, 0, 1], [-44, 30, -24, 30, 0, -1], [24, 30, 44, 30, 0, -1]],
       granice: { x0: -48, x1: 48, z0: -33, z1: 33, maxY: 9.5 },
       starty: { A: [[-43, -3.4], [-43.5, 0], [-43, 2.6]], B: [[43, 2.6], [43.5, 0], [43, -3.4]] },
