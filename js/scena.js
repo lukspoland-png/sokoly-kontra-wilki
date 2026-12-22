@@ -143,7 +143,7 @@
   // Docelowa średnia barwa powierzchni: tekstury z różnych źródeł są wyrównywane do wspólnej jasności
   const BARWA = { kamien: 0x9b958a, bruk: 0x7f796e, tynk: 0xdcd6cc, cegla: 0xb49a8a, trawa: 0x6a7048, ziemia: 0x69583f, asfalt: 0x5c5d60, chodnik: 0x98948c, lupek: 0x656a75, dachowka: 0xa2664a, deski: 0x94806a, bale: 0x8c6e4e, beton: 0xb4b0a6, kora: 0x7c6852, skala: 0x86847a, siano: 0xb89c5e, gont: 0x857a6c, kontener: 0xd8d8d8, blacha: 0xb4bcc0, stal: 0xb0b2b4, rdza: 0x8a6250 };
   const POLYSK = { kontener: [0.7, 0.25], blacha: [0.6, 0.4], stal: [0.6, 0.45], metal: [0.55, 0.45], lakier: [0.35, 0.1], szyba: [0.12, 0.2], okno: [0.28, 0], guma: [0.9, 0], tkanina: [0.95, 0], drzwi: [0.6, 0], okiennica: [0.7, 0], szyldy: [0.6, 0], grafika: [0.5, 0] };
-  const MOD_BARWA = { m_auto: [4.4, 4.3, 4.1], m_glaz: [1.5, 1.5, 1.42] };
+  const MOD_BARWA = { m_beczka2: [3, 3, 3], m_auto: [4.4, 4.3, 4.1], m_glaz: [1.5, 1.5, 1.42] };
   const ZIEL = { mat: null, gl: null, trawa: null }, CZAS = { value: 0 }, PAM = {};
   const Z = GRA.zasoby;
   GRA.czasSceny = CZAS;
@@ -300,7 +300,7 @@
       if (k.typ === 'flaga') { flagi.push(k); S.pret(grupa('bale'), { a: [k.x - Math.abs(k.nz) * (k.w / 2 + 0.12) + k.nx * 0.09, k.y + 0.03, k.z - Math.abs(k.nx) * (k.w / 2 + 0.12) + k.nz * 0.09], b: [k.x + Math.abs(k.nz) * (k.w / 2 + 0.12) + k.nx * 0.09, k.y + 0.03, k.z + Math.abs(k.nx) * (k.w / 2 + 0.12) + k.nz * 0.09], r: 0.035, kolor: 0x8a6a48 }); continue; }
       if (k.typ === 'maszt') { S.pret(grupa('metal'), { a: [k.x, k.y, k.z], b: [k.x, k.y + k.h, k.z], r: 0.05, kolor: 0x6a665e }); flagi.push({ x: k.x, y: k.y + k.h - 0.05, z: k.z, dr: k.dr, w: 1.9, h: 1.15, wiatr: true }); continue; }
       if (k.typ === 'lampa') { lampy.push(k); continue; }
-      if (k.typ === 'pochodnia') { pochodnie.push(k); const q = (r, y0, y1, a, m, kol) => { const x = k.x + k.nx * a, z = k.z + k.nz * a; S.box(grupa(m), { x0: x - r, x1: x + r, y0: k.y + y0, y1: k.y + y1, z0: z - r, z1: z + r, kolor: kol }, 1); }; q(0.035, -0.12, 0.42, 0.3, 'deski', 0xa08060); q(0.075, 0.36, 0.48, 0.3, 'metal', 0x3a3632); q(0.03, 0.06, 0.12, 0.08, 'metal', 0x3a3632); q(0.03, 0.06, 0.12, 0.14, 'metal', 0x3a3632); q(0.06, 0.04, 0.14, 0.26, 'metal', 0x3a3632); continue; }
+      if (k.typ === 'pochodnia') { pochodnie.push(k); if (k.bez) continue; const q = (r, y0, y1, a, m, kol) => { const x = k.x + k.nx * a, z = k.z + k.nz * a; S.box(grupa(m), { x0: x - r, x1: x + r, y0: k.y + y0, y1: k.y + y1, z0: z - r, z1: z + r, kolor: kol }, 1); }; q(0.035, -0.12, 0.42, 0.3, 'deski', 0xa08060); q(0.075, 0.36, 0.48, 0.3, 'metal', 0x3a3632); q(0.03, 0.06, 0.12, 0.08, 'metal', 0x3a3632); q(0.03, 0.06, 0.12, 0.14, 'metal', 0x3a3632); q(0.06, 0.04, 0.14, 0.26, 'metal', 0x3a3632); continue; }
       const mat = matKsztaltu(k); if ((mat === 'tynk' || mat === 'cegla') && k.kolor) k.kolor = new THREE.Color(k.kolor).lerp(new THREE.Color(0xc8c4bc), 0.38).getHex(); // stonowane elewacje
       S[k.mat === 'skrzynia' ? 'skrzynia' : k.typ](grupa(mat), k, GRA.SKALA_TEX[mat] || 3, mapa);
     }

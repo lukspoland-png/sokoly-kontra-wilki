@@ -124,6 +124,7 @@
       return this;
     }
   }
+  GRA.woda = (m, x, z) => { const w = m.woda, s = w && w.sucho; return !!w && !(s && x > s[0] && x < s[2] && z > s[1] && z < s[3]); }; // czy w tym miejscu jest woda
   GRA.Budowa = Budowa;
   GRA.MAPY = {}; GRA.LISTA_MAP = [];
   GRA.dodajMape = (id, nazwa, opis, f) => { GRA.MAPY[id] = () => { const m = Object.assign({ id, nazwa, opis }, f()); return GRA.domknijMape ? GRA.domknijMape(m) : m; }; GRA.LISTA_MAP.push({ id, nazwa, opis }); };

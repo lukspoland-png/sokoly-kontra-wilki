@@ -92,7 +92,7 @@
       if (cel < g.h) g.h = Math.max(cel, g.h - dt * 5);
       else if (cel > g.h) { const n = Math.min(cel, g.h + dt * 5); if (this.swiat.wolne(g.x, g.y, g.z, n)) g.h = n; }
       g.celuje = !!r.celuj && !B.granat && g.przel <= 0;
-      let v = B.szybkosc; if (g.h < 1.6) v *= 0.45; else if (r.cicho) v *= 0.5; if (g.celuje) v *= 0.6; g.wWodzie = !!this.mapa.woda && g.y < this.mapa.woda.y - 0.45; if (g.wWodzie) v *= 0.45;
+      let v = B.szybkosc; if (g.h < 1.6) v *= 0.45; else if (r.cicho) v *= 0.5; if (g.celuje) v *= 0.6; g.wWodzie = GRA.woda(this.mapa, g.x, g.z) && g.y < this.mapa.woda.y - 0.45; if (g.wWodzie) v *= 0.45;
       let p = GRA.clamp(r.przod, -1, 1), b = GRA.clamp(r.bok, -1, 1); const l = Math.hypot(p, b); if (l > 1) { p /= l; b /= l; }
       if (stoi) { p = 0; b = 0; }
       const s = Math.sin(g.yaw), c = Math.cos(g.yaw), tx = (-s * p + c * b) * v, tz = (-c * p - s * b) * v, a = 1 - Math.exp(-dt * (g.naZiemi ? 12 : 1.6));
@@ -247,7 +247,7 @@
     }
     // butelka pęka przy pierwszym uderzeniu: ogień rozlewa się na podłodze pod tym miejscem, w wodzie gaśnie
     _rozbij(n) {
-      const N = n.norm || { x: 0, y: 1, z: 0 }, p = { x: n.x + N.x * 0.25, y: n.y + Math.max(0, N.y) * 0.1, z: n.z + N.z * 0.25 }, h = this.swiat.promien(p, { x: 0, y: -1, z: 0 }, 12, 'kule'), y = h ? p.y - h.t : p.y, wW = this.mapa.woda && y < this.mapa.woda.y;
+      const N = n.norm || { x: 0, y: 1, z: 0 }, p = { x: n.x + N.x * 0.25, y: n.y + Math.max(0, N.y) * 0.1, z: n.z + N.z * 0.25 }, h = this.swiat.promien(p, { x: 0, y: -1, z: 0 }, 12, 'kule'), y = h ? p.y - h.t : p.y, wW = GRA.woda(this.mapa, p.x, p.z) && y < this.mapa.woda.y;
       this.zd('butelka', { x: n.x, y: n.y, z: n.z, kto: n.kto, gasnie: !!wW });
       if (!wW) { const o = { id: n.id, x: p.x, y, z: p.z, r: OGIEN.r, t: OGIEN.czas, kto: n.kto }; this.ognie.push(o); this.zd('ogien', o); }
     }

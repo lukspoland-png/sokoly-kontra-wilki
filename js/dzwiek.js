@@ -65,6 +65,12 @@
   };
   const poglosBuf = (c, m) => bufor(c, m.dl, 2, (d, sr, k) => { szumOpad(d, sr, m.ogon); for (const [t, g, f] of m.odb) szumOpad(d, sr, { od: t * (k ? 1.07 : 0.96), f0: f, f1: f * 0.5, tf: 0.03, ta: m.miekko || 0.006, g: g * (k ? 0.9 : 1), at: m.miekko ? 0.03 : 0.0005 }); });
 
+  // Próbki powstają raz: po jednej, gdy gracz jest w menu, a reszta na ekranie wczytywania. W trakcie gry nic się już nie liczy.
+  const GOTOWE = {}, CZEKA = Object.keys(WZOR), CZ = { sampleRate: 48000, createBuffer: (k, l, s) => new AudioBuffer({ numberOfChannels: k, length: l, sampleRate: s }) };
+  function jeden(n, reszta) { const t = GOTOWE[n] || (GOTOWE[n] = []); do t.push(bufor(CZ, WZOR[n][1], 1, WZOR[n][2])); while (reszta && t.length < WZOR[n][0]); return t; }
+  GRA.dzwiekiKrok = () => { const n = CZEKA.find((q) => !GOTOWE[q] || GOTOWE[q].length < WZOR[q][0]); if (!n) return false; jeden(n); return true; };
+  if (G.AudioBuffer) { const dalej = () => { if (GRA.dzwiekiKrok()) setTimeout(dalej, 60); }; setTimeout(dalej, 400); }
+
   class Dzwiek {
     constructor() { this.c = null; this.glos = 0.7; this.uszy = { x: 0, y: 0, z: 0, yaw: 0 }; this.swiat = null; }
     start() { // przeglądarka pozwala włączyć dźwięk dopiero po kliknięciu
@@ -78,10 +84,10 @@
       this.gluchy = c.createBiquadFilter(); this.gluchy.type = 'lowpass'; this.gluchy.frequency.value = 20000; this.gluchy.connect(this.wyj);
       const b = (this.szum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       this.pog = c.createConvolver(); this.pogG = c.createGain(); this.pog.connect(this.pogG); this.pogG.connect(this.gluchy); this.miejsce('wiatr');
-      this.nagr = {}; this.ostW = {}; const L = Object.keys(WZOR), dalej = () => { const n = L.shift(); if (!n || this.c !== c) return; this.wez(n); setTimeout(dalej, 30); }; if (!this.test) setTimeout(dalej, 30); // po kolei w tle, żeby kliknięcie „Graj” nie przycięło
+      this.nagr = {}; this.ostW = {};
       if (this._tlo) this.tlo(this._tlo);
     }
-    wez(n) { return this.nagr[n] || (this.nagr[n] = Array.from({ length: WZOR[n][0] }, () => bufor(this.c, WZOR[n][1], 1, WZOR[n][2]))); }
+    wez(n) { if (!this.test) return GOTOWE[n] && GOTOWE[n].length === WZOR[n][0] ? GOTOWE[n] : jeden(n, true); return this.nagr[n] || (this.nagr[n] = Array.from({ length: WZOR[n][0] }, () => bufor(this.c, WZOR[n][1], 1, WZOR[n][2]))); }
     glosnosc(v) { this.glos = v; if (this.c) this.wyj.gain.value = v; }
     miejsce(n) { const m = MIEJSCE[n] || MIEJSCE.wiatr; this.irP = this.irP || {}; this.pog.buffer = this.irP[n] = this.irP[n] || poglosBuf(this.c, m); this.pogG.gain.value = m.poz; }
     // Odtwarza gotowy wariant: inny niż poprzednio, z lekko losową wysokością, głośnością i barwą

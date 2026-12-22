@@ -31,7 +31,7 @@
     }
     // przejścia z węzła a do sąsiednich kolumn
     _krawedzie(a, i, j) {
-          a.s = []; a.kara = this.s.mapa.woda && a.y < this.s.mapa.woda.y - 0.45 ? 2 : 0;
+          a.s = []; a.kara = GRA.woda(this.s.mapa, a.x, a.z) && a.y < this.s.mapa.woda.y - 0.45 ? 2 : 0;
           for (const [dx, dz] of KIER) {
             const ii = i + dx, jj = j + dz;
             if (ii < 0 || jj < 0 || ii >= this.nx || jj >= this.nz) { a.kara += 0.15; continue; }
