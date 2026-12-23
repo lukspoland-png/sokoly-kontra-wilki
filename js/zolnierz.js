@@ -17,6 +17,7 @@
     const odl = (a, b) => poz[nr[a]].distanceTo(poz[nr[b]]); const dl = {}; for (const s of ['l', 'r']) { dl['upperarm_' + s] = odl('upperarm_' + s, 'lowerarm_' + s); dl['lowerarm_' + s] = odl('lowerarm_' + s, 'hand_' + s); dl['thigh_' + s] = odl('thigh_' + s, 'calf_' + s); dl['calf_' + s] = odl('calf_' + s, 'foot_' + s); }
     return (W = { n, nr, rodz: d.rodz, kosci: d.kosci, lanc: d.lanc, poz, lok, ruch, dlon, dl });
   }
+  GRA.POZIOMY_SIATKI = GRA.TEL ? ['1', '1', '2'] : ['0', '1', '2']; // telefon nie pobiera najdokładniejszych siatek
   const geoP = {};
   function geo(d, l) {
     if (geoP[d + l]) return geoP[d + l]; const g = Z.geo('m_zolnierz' + d, l).clone(), c = Z.dane['m_zolnierz' + d].cz[l], b = (q) => { const s = atob(q), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
@@ -48,7 +49,7 @@ float znakN(vec2 p){ int n = int(nasP.w); float r = length(p);
  return max(step(length((p + vec2(0.0, 0.26)) * vec2(0.9, 1.15)), 0.36), max(step(length(vec2(abs(p.x) - 0.42, p.y - 0.22)), 0.17), step(length(p - vec2(0.0, 0.46)), 0.18))); }`;
   const NAS_R = '\n if (vNas.z > 0.25 && abs(vNas.x) < 1.0 && abs(vNas.y) < 1.0) { float rm = step(0.84, max(abs(vNas.x), abs(vNas.y))); diffuseColor.rgb = mix(mix(vec3(0.030, 0.034, 0.040), nasP.rgb, znakN(vNas.xy)), nasP.rgb * 0.7, rm); }';
   function material(d, jak, wy) {
-    const id = wy.id + jak; if (matP[id]) return matP[id]; const n = 'm_zolnierz' + d, t = (k) => { const q = Z.tex(n, k); q.anisotropy = 8; return q; }; let m;
+    const id = wy.id + jak; if (matP[id]) return matP[id]; const n = 'm_zolnierz' + d, t = (k) => { const q = Z.tex(n, k); q.anisotropy = GRA.TEL ? 2 : 8; return q; }; let m;
     if (jak === 'niska') m = new THREE.MeshLambertMaterial({ map: t('diff') });
     else m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), aoMap: t('arm'), aoMapIntensity: 0.8, metalness: 1, roughness: 1 });
     m.color.setRGB(...wy.bar); m.onBeforeCompile = (s) => {
@@ -93,7 +94,7 @@ float znakN(vec2 p){ int n = int(nasP.w); float r = length(p);
       const wy = (this.wyglad = GRA.WYGLAD[druzyna][(nr || 0) % 3]), cz = (l) => GRA.cialoPostaci(geo(druzyna, l), druzyna, l, wy.bez, wy.id);
       const w = wzor(); this.k = w.lok.map((p, i) => { const b = new THREE.Bone(); b.name = w.kosci[i]; b.position.copy(p); return b; }); w.rodz.forEach((r, i) => r >= 0 && this.k[r].add(this.k[i])); this.K = {}; w.kosci.forEach((n, i) => (this.K[n] = this.k[i]));
       this.szk = new THREE.Skeleton(this.k, w.poz.map((p) => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z))); this.grupa = new THREE.Group(); this.grupa.rotation.order = 'YXZ'; this.cialo = new THREE.Group(); this.grupa.add(this.cialo); this.cialo.add(this.k[0]); this.cialo.position.y = 0.027;
-      this.lod = ['0', '1', '2'].map((l, i) => { const m = new THREE.SkinnedMesh(cz(l), material(druzyna, jak, wy)); m.bind(this.szk, new THREE.Matrix4()); m.frustumCulled = true; m.boundingSphere = m.geometry.boundingSphere; m.receiveShadow = true; m.visible = i === 1; m.name = 'zolnierz' + l; this.cialo.add(m); return m; }); this.glowa = new GRA.Glowa(wy.id, jak, this.szk, this.cialo);
+      this.lod = GRA.POZIOMY_SIATKI.map((l, i) => { const m = new THREE.SkinnedMesh(cz(l), material(druzyna, jak, wy)); m.bind(this.szk, new THREE.Matrix4()); m.frustumCulled = true; m.boundingSphere = m.geometry.boundingSphere; m.receiveShadow = true; m.visible = i === 1; m.name = 'zolnierz' + l; this.cialo.add(m); return m; }); this.glowa = new GRA.Glowa(wy.id, jak, this.szk, this.cialo);
       this.bron = {}; for (const n of GRA.KOLEJNOSC) { const b = (this.bron[n] = GRA.bronModel(n, jak !== 'wysoka')); b.visible = false; b.rotation.order = 'YXZ'; b.mag = b.getObjectByName('magazynek'); b.czo = b.getObjectByName('czolenko'); this.grupa.add(b); }
       this.kam = new THREE.SkinnedMesh(geoKamizelki(druzyna), matKamizelki(druzyna, jak)); this.kam.bind(this.szk, new THREE.Matrix4()); this.kam.frustumCulled = false; this.kam.visible = false; this.cialo.add(this.kam);
       this.cien = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: GRA.teksturaKropki(), color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false })); this.cien.rotation.x = -Math.PI / 2; this.cien.position.y = 0.025; this.grupa.add(this.cien);

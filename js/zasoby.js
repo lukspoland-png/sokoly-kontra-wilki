@@ -4,7 +4,7 @@
   'use strict';
   const GRA = G.GRA, dane = {}, wToku = {}, tex = {}, geo = {}, obr = {};
   G.GRA_DANE = (n, d) => { dane[n] = d; };
-  const skrypt = (n) => new Promise((ok, zle) => { const s = document.createElement('script'); s.src = 'dane/' + n + '.js'; s.onload = () => { s.remove(); ok(); }; s.onerror = () => zle(new Error('Nie udało się wczytać pliku dane/' + n + '.js')); document.head.append(s); });
+  const skrypt = (n) => new Promise((ok, zle) => { const s = document.createElement('script'); s.src = (GRA.TEL ? 'dane/tel/' : 'dane/') + n + '.js'; /* telefon: mniejsze obrazy i siatki */ s.onload = () => { s.remove(); ok(); }; s.onerror = () => zle(new Error('Nie udało się wczytać pliku dane/' + n + '.js')); document.head.append(s); });
   const obraz = async (url) => { const i = new Image(); i.src = url; await i.decode(); return i; };
   const bajty = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
   async function jeden(n) {
@@ -13,12 +13,12 @@
   }
   GRA.zasoby = {
     dane,
-    laduj: (lista) => Promise.all(lista.map((n) => wToku[n] || (wToku[n] = jeden(n).catch((e) => { delete wToku[n]; throw e; })))),
+    laduj: (lista, postep) => { let i = 0; return Promise.all(lista.map((n) => (wToku[n] || (wToku[n] = jeden(n).catch((e) => { delete wToku[n]; throw e; }))).then(() => postep && postep(++i / lista.length)))); },
     jest: (n) => !!obr[n],
     // tekstura zasobu; modele glTF mają oś V w dół, dlatego bez odwracania
     tex(n, k) {
       const id = n + k; if (tex[id]) return tex[id]; const i = obr[n] && obr[n][k]; if (!i) return null; const model = n.startsWith('m_') || n === 'zielen';
-      const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = k === 'nor' || n === 'ziemia' ? 2 : 4; if (k === 'diff' || k === 'img') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
+      const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = GRA.TEL || k === 'nor' || n === 'ziemia' ? 2 : 4; if (k === 'diff' || k === 'img') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
     },
     geo(n, cz) {
       const id = n + '/' + cz; if (geo[id]) return geo[id]; const d = dane[n].cz[cz], g = new THREE.BufferGeometry();

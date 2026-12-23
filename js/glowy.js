@@ -65,10 +65,10 @@
   // ---------------------------------------------------------------- twarz: miny i ruch oczu, liczone tylko z bliska
   GRA.Glowa = class {
     constructor(id, jak, szk, cialo) {
-      this.id = id; this.m = ['0', '1', '2'].map((l, i) => { const m = new THREE.SkinnedMesh(geo(id, l), material(jak)); m.bind(szk, new THREE.Matrix4()); m.boundingSphere = m.geometry.boundingSphere; m.receiveShadow = true; m.visible = i === 1; m.name = 'glowa' + l; cialo.add(m); return m; });
+      this.id = id; this.m = GRA.POZIOMY_SIATKI.map((l, i) => { const m = new THREE.SkinnedMesh(geo(id, l), material(jak)); m.bind(szk, new THREE.Matrix4()); m.boundingSphere = m.geometry.boundingSphere; m.receiveShadow = true; m.visible = i === 1; m.name = 'glowa' + l; cialo.add(m); return m; });
       this.w = this.m[0].morphTargetInfluences; this.mrugT = 1 + Math.random() * 3; this.mr = 0; this.mowi = 0; this.gry = 0; this.boli = 0; this.ox = this.oy = this.cx = this.cy = 0; this.okT = 0; this.sy = Math.random() * 9; this.oddech = 0; this.gx = this.gy = this.hx = this.hy = 0; this.gT = 1;
     }
-    poziom(nl, widac) { this.m.forEach((m, i) => (m.visible = i === nl && widac)); this.blisko = nl === 0 && widac; }
+    poziom(nl, widac) { this.m.forEach((m, i) => (m.visible = i === nl && widac)); this.blisko = nl === 0 && widac && !!this.w; }
     mow(t) { this.mowi = Math.max(this.mowi, t); }
     strzal() { this.gry = Math.max(this.gry, 0.55); }
     trafiony() { this.gry = 1; this.boli = 1; }
@@ -83,6 +83,6 @@
       cel(MIN.usta, mo * a * 0.62 * (1 - o * 0.5) + (1 - mo) * zm * (0.14 + 0.06 * Math.sin(sy * 5)), 26); cel(MIN.o, mo * o * 0.7, 22); cel(MIN.grymas, clamp(gr + (pom ? 0.18 : 0), 0, 1), 24); cel(MIN.brwi, mo * (0.35 + 0.3 * Math.sin(sy * 2.3)) * (1 - gr), 7); w[MIN.okoX] = this.ox; w[MIN.okoY] = this.oy; w[MIN.mrug] = clamp(mr + (pom ? 0.10 : 0) + Math.max(0, -this.oy) * 0.7 + this.boli * 0.35, 0, 1 - 0.65 * w[MIN.grymas] * (1 - mr) * 0.5);
     }
     // po śmierci: twarz nieruchoma, powieki prawie zamknięte, usta lekko rozchylone
-    smierc() { const w = this.w; w.fill(0); w[MIN.mrug] = 0.82; w[MIN.usta] = 0.24; this.mowi = this.gry = this.boli = 0; }
+    smierc() { const w = this.w; if (!w) return; w.fill(0); w[MIN.mrug] = 0.82; w[MIN.usta] = 0.24; this.mowi = this.gry = this.boli = 0; }
   };
 })(window);

@@ -9,7 +9,7 @@
   // ---------------------------------------------------------------- tkaniny
   const pamT = {};
   function kamuflaz(d) {
-    if (pamT[d]) return pamT[d]; const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), l = GRA.losowy(d === 'A' ? 11 : 23), K = STROJ[d].plamy; g.fillStyle = K[0]; g.fillRect(0, 0, N, N);
+    if (pamT[d]) return pamT[d]; const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', GRA.TEL ? { willReadFrequently: true } : undefined), l = GRA.losowy(d === 'A' ? 11 : 23), K = STROJ[d].plamy; g.fillStyle = K[0]; g.fillRect(0, 0, N, N);
     for (let w = 1; w < 4; w++) for (let i = 0; i < 34; i++) { // plamy z nakładających się kół, powtarzalne na krawędziach
       let x = l() * N, y = l() * N, a = l() * 6; g.fillStyle = K[w]; const n = 4 + l.int(0, 5); for (let k = 0; k < n; k++) { const r = (w === 3 ? 8 : 15) + l() * (w === 3 ? 10 : 20); for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.beginPath(); g.ellipse(x + dx, y + dy, r * 1.3, r * 0.75, a, 0, 7); g.fill(); } x += Math.cos(a) * r * 1.2; y += Math.sin(a) * r * 0.8; a += l.zakres(-0.9, 0.9); } }
     splot(g, N, l, 14); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (pamT[d] = t);
@@ -21,7 +21,7 @@
   // faktura metalu: ziarno anody, rysy i odciski palców; R = jasność, G = szorstkość, B = rysy
   let FM = null;
   function faktura() {
-    if (FM) return FM; const N = 512, c = document.createElement('canvas'), l = GRA.losowy(91); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = 'rgb(128,128,0)'; g.fillRect(0, 0, N, N);
+    if (FM) return FM; const N = 512, c = document.createElement('canvas'), l = GRA.losowy(91); c.width = c.height = N; const g = c.getContext('2d', GRA.TEL ? { willReadFrequently: true } : undefined); g.fillStyle = 'rgb(128,128,0)'; g.fillRect(0, 0, N, N);
     for (let i = 0; i < 90; i++) { const x = l() * N, y = l() * N, r = 20 + l() * 70, v = l() < 0.5 ? 165 : 92, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${v},${255 - v},0,.32)`); q.addColorStop(1, `rgba(${v},${255 - v},0,0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
     g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 520; i++) { const x = l() * N, y = l() * N, a = (l() - 0.5) * 1.1 + (l() < 0.25 ? 1.57 : 0), L = 6 + l() * l() * 90, v = (60 + l() * 170) | 0; g.strokeStyle = `rgb(${v >> 3},0,${v})`; g.lineWidth = 0.5 + l() * l() * 1.3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * 0.5 + l() * 4, y + Math.sin(a) * L * 0.5, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } g.globalCompositeOperation = 'source-over';
     const d = g.getImageData(0, 0, N, N), p = d.data; for (let i = 0; i < p.length; i += 4) { const v = (l() - 0.5) * 62; p[i] += v; p[i + 1] += (l() - 0.5) * 50; } g.putImageData(d, 0, 0); FM = new THREE.CanvasTexture(c); FM.wrapS = FM.wrapT = THREE.RepeatWrapping; FM.anisotropy = 4; return FM;
@@ -37,7 +37,7 @@
   function materialBroni(n, tani) {
     const id = n + (tani ? 't' : ''); if (matB[id]) return matB[id]; const plik = n === 'karabin' ? 'm_m4' : null, t = (k) => Z.tex(plik, k), w = WLASNE[n]; let m;
     if (tani) m = plik ? new THREE.MeshLambertMaterial({ map: t('diff'), color: new THREE.Color(1.5, 1.5, 1.55) }) : new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(1.3, 1.3, 1.3), side: n === 'szklo' ? THREE.DoubleSide : THREE.FrontSide });
-    else if (plik) m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), metalness: 0.85, roughness: 0.9, color: new THREE.Color(1.15, 1.17, 1.22) });
+    else if (plik) m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), metalness: GRA.TEL ? 0.45 : 0.85, roughness: GRA.TEL ? 0.6 : 0.9, color: new THREE.Color(1.15, 1.17, 1.22) });
     else m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] });
     if (!tani) zFaktura(m, plik ? 6 : w[2], plik ? 0.62 : w[3]); return (matB[id] = m);
   }
@@ -95,7 +95,7 @@
   const pamD = {};
   // materiał rękawic: tkanina ripstop na wierzchu, wzmocniona siatka włókien, przybrudzenia i fałdki
   function matDloni(d) {
-    if (pamD[d]) return pamD[d]; const t = (k) => { const q = Z.tex('skora', k); q.repeat.set(16, 16); return q; }, sr = Z.dane.skora.sr, j = Math.pow((sr[0] + sr[1] + sr[2]) / 765, 2.2), kol = d === 'A' ? 'vec3(0.032, 0.040, 0.052)' : 'vec3(0.115, 0.086, 0.052)';
+    if (pamD[d]) return pamD[d]; const t = (k) => { const q = Z.tex('skora', k); if (q) q.repeat.set(16, 16); return q; }, sr = Z.dane.skora.sr, j = Math.pow((sr[0] + sr[1] + sr[2]) / 765, 2.2), kol = d === 'A' ? 'vec3(0.032, 0.040, 0.052)' : 'vec3(0.115, 0.086, 0.052)';
     const m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.86, metalness: 0, side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => {
       s.uniforms.mapaK = { value: kamuflaz(d) }; s.uniforms.fakt = { value: faktura() }; s.vertexShader = 'attribute float strefa; varying float vStrefa; varying vec3 vPd;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vStrefa = strefa; vPd = position;');

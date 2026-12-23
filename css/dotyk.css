@@ -1,0 +1,80 @@
+/* Telefon i tablet. Bez klasy "dotyk" na body nic tu nie działa, więc komputer wygląda jak zawsze. Jednostka --u: 1/360 wysokości ekranu (ustawia ją js/dotyk.js). */
+:root{--u:1px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+.tylko-dotyk,.tylko-telefon,#dotyk,#lekcja,#obroc{display:none}
+body.telefon .tylko-komputer,body.dotyk .tylko-mysz{display:none!important}
+body.telefon label.tylko-telefon,body.dotyk label.tylko-dotyk{display:grid}body.dotyk .tylko-dotyk{display:block}
+body.dotyk{position:fixed;inset:0;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body.dotyk .ekran,body.dotyk #sklep{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.dotyk button,body.dotyk select,body.dotyk input{touch-action:manipulation}body.dotyk input[type=range]{touch-action:pan-y}body.dotyk input,body.dotyk select{font-size:16px} /* mniejsza czcionka powiększa stronę na iPhonie */
+
+/* przyciski */
+#dotyk{position:fixed;inset:0;padding:0 var(--sr) var(--sb) var(--sl);touch-action:none}
+body.dotyk.wgrze:not(.wsklepie):not(.lekcja) #dotyk{display:block}
+#dotyk .p{position:absolute;width:calc(var(--d)*var(--u));height:calc(var(--d)*var(--u));right:calc(var(--sr) + var(--x)*var(--u));bottom:calc(var(--sb)*.6 + var(--y)*var(--u));border-radius:50%;background:rgba(17,20,24,.5);border:1.5px solid #f2efe880;color:#f2efe8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#dotyk .p[style*="--l"]{right:auto;left:calc(var(--sl) + var(--l)*var(--u))}#dotyk .p[style*="--g:"]{bottom:auto;top:calc(var(--st) + var(--g)*var(--u))}
+#dotyk .p svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#dotyk .p svg .p{all:unset;fill:currentColor}
+#dotyk small{font-size:max(9.5px,calc(10*var(--u)));line-height:1;font-weight:600;white-space:nowrap;text-shadow:0 1px 2px #000}
+#dotyk .p.w{background:rgba(255,200,87,.85);border-color:#ffe3a6;color:#17191a}#dotyk .p.w small{text-shadow:none}
+#dotyk .p.nie{opacity:.38}#dotyk .p.malo{border-color:#ff5a48;color:#ff8a78}
+#dotyk .glow{border-width:2.5px;background:rgba(17,20,24,.42)}#dotyk .glow.w{background:rgba(255,74,58,.72);border-color:#ffb0a6;color:#fff}
+#dotyk .ikona small{display:none}#dotyk .gran,#dotyk .akcja{display:none}#dotyk .gran.on,#dotyk .akcja.on{display:flex}
+#dotyk .gran svg{fill:currentColor;stroke:none;width:86%;height:40%}
+#dotyk .akcja{border-color:var(--akc);color:var(--akc);background:rgba(17,20,24,.72);border-width:2.5px}#dotyk .akcja small{font-size:max(11px,calc(12*var(--u)))}
+#dotyk .baza{position:absolute;left:0;top:0;width:0;height:0;transform:translate(calc(var(--sl) + 104*var(--u)),calc(100vh - 78*var(--u)))}
+#dotyk .baza::before{content:"";position:absolute;width:calc(108*var(--u));height:calc(108*var(--u));left:calc(-54*var(--u));top:calc(-54*var(--u));border-radius:50%;border:2px solid #f2efe855;background:#17191a30}
+#dotyk .baza i{position:absolute;width:calc(46*var(--u));height:calc(46*var(--u));left:calc(-23*var(--u));top:calc(-23*var(--u));border-radius:50%;background:#f2efe866}#dotyk .baza.on i{background:#ffc857cc}
+#dotyk .bronie{position:absolute;right:calc(var(--sr) + 212*var(--u));bottom:calc(var(--sb)*.6 + 6*var(--u));display:flex;gap:calc(5*var(--u))}
+#dotyk .bronie div{min-width:calc(46*var(--u));height:calc(42*var(--u));padding:0 calc(4*var(--u));border-radius:calc(8*var(--u));background:rgba(17,20,24,.5);border:1.5px solid #f2efe855;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u));opacity:.8}
+#dotyk .bronie .on{opacity:1;border-color:var(--akc);background:rgba(17,20,24,.75);min-width:calc(62*var(--u))}#dotyk .bronie svg{height:calc(13*var(--u));width:auto;max-width:calc(54*var(--u));fill:currentColor}#dotyk .bronie small{font-weight:500;font-variant-numeric:tabular-nums}#dotyk .bronie .on b{font-size:calc(14*var(--u))}#dotyk .bronie .malo b{color:#ff7060}
+#dotyk .anuluj{display:none;position:absolute;left:50%;top:calc(var(--st) + 84*var(--u));transform:translateX(-50%);padding:calc(13*var(--u)) calc(22*var(--u));border-radius:calc(12*var(--u));border:2px dashed #ff9a8c;background:rgba(90,20,14,.72);font-size:calc(13*var(--u));font-weight:600}#dotyk.rzut .anuluj{display:block}
+#dotyk .menuR{display:none;position:absolute;left:calc(var(--sl) + 64*var(--u));top:calc(var(--st) + 98*var(--u));grid-template-columns:repeat(3,calc(88*var(--u)));gap:calc(6*var(--u))}#dotyk.rozw .menuR{display:grid}
+#dotyk .menuR div{height:calc(46*var(--u));border-radius:calc(9*var(--u));background:rgba(17,20,24,.9);border:1.5px solid var(--akc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:calc(13*var(--u))}#dotyk .menuR small{color:var(--sz);font-weight:500}#dotyk .menuR .nie{display:none}
+#dotyk.martwy .p:not(.ikona),#dotyk.martwy .baza,#dotyk.martwy .bronie,#dotyk.wyn .p,#dotyk.wyn .baza,#dotyk.wyn .bronie{display:none}
+
+/* to, co na ekranie poza przyciskami */
+body.dotyk #bron,body.dotyk #druzyna,body.dotyk #zycie small,body.dotyk #kasa small,body.dotyk .druz span{display:none}
+body.dotyk #minimapa{left:calc(var(--sl) + 8*var(--u));top:calc(var(--st) + 7*var(--u));width:calc(86*var(--u))}
+body.dotyk #zycie{left:calc(var(--sl) + 100*var(--u));top:calc(var(--st) + 7*var(--u));bottom:auto;width:calc(84*var(--u));padding:calc(3*var(--u)) calc(9*var(--u)) calc(6*var(--u));border-radius:calc(8*var(--u))}body.dotyk #zycie b{font-size:calc(20*var(--u))}body.dotyk #zycie b::before{content:"✚ ";font-size:.7em;color:#8fe07a}body.dotyk #zycie.malo b::before{color:#ff5a48}
+body.dotyk #zycie section{margin-top:calc(3*var(--u));font-size:calc(12*var(--u));line-height:1.1}body.dotyk #zycie em::before{content:"⛨ "}
+body.dotyk #hud:has(#zycie.pan) #kasa{top:calc(var(--st) + 66*var(--u))}body.dotyk #kasa,body.dotyk #hud:has(#zycie.pan) #kasa{left:calc(var(--sl) + 100*var(--u));bottom:auto;min-width:0;padding:calc(2*var(--u)) calc(8*var(--u));border-radius:calc(7*var(--u))}body.dotyk #hud:not(:has(#zycie.pan)) #kasa{top:calc(var(--st) + 47*var(--u))}body.dotyk #kasa b{font-size:calc(14*var(--u))}
+body.dotyk #wplaty,body.dotyk #hud:has(#zycie.pan) #wplaty{left:calc(var(--sl) + 64*var(--u));top:calc(var(--st) + 98*var(--u));bottom:auto;font-size:calc(11.5*var(--u))}
+body.dotyk #radio{left:calc(var(--sl) + 64*var(--u));top:calc(var(--st) + 156*var(--u));font-size:calc(12*var(--u))}
+body.dotyk #gora{top:calc(var(--st) + 5*var(--u));padding:calc(2*var(--u)) calc(10*var(--u));gap:calc(9*var(--u));border-radius:calc(8*var(--u))}body.dotyk #gora>b{font-size:calc(21*var(--u));min-width:calc(14*var(--u))}body.dotyk #gora u{width:calc(6*var(--u));height:calc(11*var(--u))}body.dotyk #czas{font-size:calc(16*var(--u))}body.dotyk .srodek{min-width:calc(52*var(--u))}body.dotyk .srodek small{font-size:calc(9.5*var(--u));display:block;line-height:1.1}
+body.dotyk #cel{top:calc(var(--st) + 45*var(--u));font-size:calc(12*var(--u));line-height:1.25;white-space:normal;width:max-content;max-width:min(44vw,calc(270*var(--u)));text-align:center;padding:calc(3*var(--u)) calc(9*var(--u));z-index:1}body.dotyk #cel svg{height:calc(11*var(--u))!important}
+body.dotyk #killfeed{right:calc(var(--sr) + 60*var(--u));top:calc(var(--st) + 8*var(--u));gap:3px}body.dotyk .kf{font-size:calc(10.5*var(--u));gap:calc(4*var(--u));padding:calc(1.5*var(--u)) calc(6*var(--u))}body.dotyk .kf svg{height:calc(9*var(--u))!important}body.dotyk .kf em{font-size:1.1em}
+body.dotyk #komunikat{top:25%;max-width:calc(100vw - 300*var(--u))}body.dotyk #komunikat b{font-size:calc(23*var(--u));white-space:normal}body.dotyk #komunikat span,body.dotyk #komunikat.zadanie span{font-size:calc(13*var(--u));white-space:normal;line-height:1.3}body.dotyk #komunikat.zadanie{top:19%}body.dotyk #komunikat.male{top:61%;max-width:none}
+body.dotyk #przelad{top:57%;font-size:calc(11*var(--u));width:calc(110*var(--u))}body.dotyk #podpowiedz{top:auto;bottom:calc(var(--sb)*.5 + 58*var(--u));font-size:calc(12.5*var(--u));padding:calc(4*var(--u)) calc(10*var(--u));max-width:calc(230*var(--u));white-space:normal;text-align:center;width:max-content}
+body.dotyk #robi{top:31%;width:calc(200*var(--u));font-size:calc(14*var(--u));padding:calc(6*var(--u)) calc(12*var(--u)) calc(9*var(--u))}body.dotyk #robi small{font-size:calc(11*var(--u))}
+body.dotyk #obserwacja{bottom:calc(16*var(--u));font-size:calc(13*var(--u));background:var(--tlo);border-radius:8px;padding:4px 12px;white-space:nowrap}body.dotyk #obserwacja:empty{display:none}
+body.dotyk #tabela{padding:calc(12*var(--u)) calc(16*var(--u));flex-wrap:nowrap;gap:calc(16*var(--u))}body.dotyk #tabela table{min-width:calc(200*var(--u));font-size:calc(12*var(--u))}body.dotyk #tabela caption{font-size:calc(15*var(--u))}body.dotyk #tabela th,body.dotyk #tabela td{padding:calc(3.5*var(--u)) calc(6*var(--u));white-space:nowrap}body.dotyk #tabela th{font-size:calc(10.5*var(--u))}
+body.dotyk #znaczniki b{width:calc(24*var(--u));height:calc(24*var(--u));font-size:calc(14*var(--u))}body.dotyk #znaczniki u{font-size:calc(11*var(--u))}
+
+/* menu, pauza, koniec */
+body.dotyk .ekran{padding:calc(var(--st) + 14px) calc(var(--sr) + 18px) calc(var(--sb) + 14px) calc(var(--sl) + 18px)}
+body.telefon #menu{background:linear-gradient(90deg,rgba(17,20,24,.95),rgba(17,20,24,.8)),url(tlo-telefon.webp) center/cover}
+body.dotyk #menu header p{display:none}body.dotyk h1{font-size:clamp(25px,7.5vh,46px)}body.dotyk #menu h2{font-size:16px;margin:12px 0 7px}
+body.dotyk #mapy{grid-template-columns:repeat(4,1fr);gap:9px}body.dotyk .mapa{padding-bottom:7px;display:flex;flex-direction:column}body.dotyk #menu .mapa canvas{height:clamp(44px,17vh,110px);margin-bottom:5px}body.dotyk .mapa b{font-size:16px}body.dotyk .mapa b,body.dotyk .mapa span{padding:0 9px}body.dotyk .mapa span{font-size:12px;line-height:1.25}
+body.dotyk .tryby{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}body.dotyk .tryby button{max-width:none;min-width:0;padding:8px 12px}body.dotyk .tryby b{font-size:16px}body.dotyk .tryby span{font-size:12.5px}
+body.dotyk .opcje,body.dotyk #menu .opcje{grid-template-columns:repeat(3,1fr);gap:10px 14px}body.dotyk select,body.dotyk input:not([type=range]){min-height:42px}
+body.dotyk #btnGraj{position:fixed;z-index:2;top:calc(var(--st) + 10px);right:calc(var(--sr) + 18px);margin:0;padding:9px 52px;box-shadow:0 3px 16px #000a}body.dotyk .klaw p{font-size:14px;margin:0;line-height:1.45}body.dotyk .klaw{max-width:none}
+body.dotyk .maly.on{justify-content:safe center;gap:8px}body.dotyk .maly h2{font-size:clamp(22px,8vh,40px)}body.dotyk .maly .opcje{width:min(100%,660px);margin:4px 0 6px;text-align:left}body.dotyk #koniecTabela{flex-wrap:nowrap;margin-top:4px;gap:16px;max-width:100%}body.dotyk #koniecTabela table{min-width:0;font-size:13px}body.dotyk #koniecTabela caption{font-size:16px;padding-bottom:3px}body.dotyk #koniecTabela th,body.dotyk #koniecTabela td{padding:3px 7px}body.dotyk .rzad{margin-top:8px}body.dotyk .maly button{min-height:44px}body.dotyk .maly .glowny{padding:9px 40px;font-size:18px}
+
+/* sklep: wszystko na jednym ekranie, bez klawiszy i długich opisów */
+body.dotyk #sklep{padding:calc(var(--st) + 7*var(--u)) calc(var(--sr) + 14*var(--u)) calc(var(--sb) + 7*var(--u)) calc(var(--sl) + 14*var(--u))}body.dotyk #sklep.on{display:flex;flex-direction:column;gap:calc(5*var(--u))}body.dotyk #sklep>*{width:100%}
+body.dotyk #sklep kbd,body.dotyk #sklep dl,body.dotyk #sklepMasz,body.dotyk #sklep h3,body.dotyk #towaryB p{display:none}body.dotyk #sklep header{gap:calc(16*var(--u))}body.dotyk #sklep h2{display:none}body.dotyk #sklep header p{font-size:calc(12*var(--u));line-height:1.3;margin:0;color:var(--tx)}body.dotyk .skas small{font-size:calc(10*var(--u))}body.dotyk .skas b{font-size:calc(19*var(--u))}
+body.dotyk #towaryB{grid-template-columns:repeat(5,1fr);gap:calc(6*var(--u));flex:1.25}body.dotyk #towaryS{grid-template-columns:repeat(4,1fr);gap:calc(6*var(--u));flex:1}
+body.dotyk #sklep [data-id]{padding:calc(6*var(--u)) calc(8*var(--u));min-width:0;border-radius:calc(8*var(--u));justify-content:center}body.dotyk #sklep .ik svg{height:calc(26*var(--u));margin-bottom:calc(3*var(--u))}body.dotyk #towaryS .ik svg{height:calc(18*var(--u))}body.dotyk #sklep [data-id] b{font-size:calc(13*var(--u));line-height:1.15}body.dotyk #sklep .rodz{font-size:calc(10*var(--u));line-height:1.2}body.dotyk #towaryS p{display:none}body.dotyk #sklep .dol{margin-top:auto;padding-top:calc(3*var(--u));flex-wrap:wrap;gap:0 6px}body.dotyk #sklep em{font-size:calc(13*var(--u))}body.dotyk #sklep u{font-size:calc(10*var(--u))}
+body.dotyk #sklep footer{margin-top:0;gap:calc(8*var(--u));flex-wrap:nowrap}body.dotyk #sklep footer button{min-height:calc(40*var(--u));padding:calc(3*var(--u)) calc(13*var(--u));font-size:calc(13*var(--u));line-height:1.2}body.dotyk #btnZestaw small{display:block}body.dotyk #btnZestaw{flex:1}body.dotyk #btnGotowe{padding:0 calc(30*var(--u))!important;font-size:calc(16*var(--u))!important}
+
+/* ściąga na start */
+body.lekcja #hud{visibility:hidden}body.dotyk.lekcja #lekcja{display:block;position:fixed;inset:0;z-index:5;background:linear-gradient(90deg,#1d2b3ae8 0 42%,#14171be8 42%)}
+#lekcja>div{position:absolute;font-size:calc(13*var(--u))}#lekcja b{display:block;font-size:calc(17*var(--u));color:var(--akc);margin-bottom:calc(3*var(--u))}#lekcja span{display:block;line-height:1.35}
+#lekcja .lk{left:calc(var(--sl) + 24*var(--u));bottom:calc(34*var(--u));width:calc(215*var(--u))}#lekcja .lp{right:calc(var(--sr) + 20*var(--u));bottom:calc(34*var(--u));width:calc(150*var(--u))}#lekcja .lg{right:calc(var(--sr) + 192*var(--u));bottom:calc(34*var(--u));width:calc(150*var(--u))}
+#lekcja .ls{left:calc(var(--sl) + 24*var(--u));right:calc(var(--sr) + 24*var(--u));top:calc(var(--st) + 24*var(--u));text-align:center}#lekcja h2{font-size:calc(22*var(--u));margin:0 0 calc(5*var(--u));line-height:1.15}#lekcja .glowny{margin-top:calc(14*var(--u));padding:calc(10*var(--u)) calc(56*var(--u))}
+
+/* telefon pionowo */
+#obroc{position:fixed;inset:0;z-index:9;background:#14171b;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:17px}#obroc b{font-size:28px}#obroc span{color:var(--sz)}#obroc svg{width:110px;fill:none;stroke:var(--akc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(orientation:portrait){body.dotyk.wgrze #obroc{display:flex}body.dotyk #mapy{grid-template-columns:1fr 1fr}body.dotyk .opcje,body.dotyk #menu .opcje{grid-template-columns:1fr 1fr}body.dotyk #koniecTabela{flex-wrap:wrap}body.dotyk #btnGraj{top:auto;bottom:calc(var(--sb) + 12px);left:18px;right:18px;padding:13px}body.dotyk #menu{padding-bottom:calc(var(--sb) + 86px)}body.dotyk #menu .mapa canvas{height:90px}}
+@media(prefers-reduced-motion:no-preference){#obroc svg{animation:obrot 2.4s ease-in-out infinite}@keyframes obrot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}}
+
+body.dotyk #pauza h1{margin:0}body.dotyk #pauza{gap:8px}body.dotyk #pauza button{min-height:42px}@media(orientation:landscape) and (max-height:480px){body.dotyk #pauza .opcje{margin:4px 0}}

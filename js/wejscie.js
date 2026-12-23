@@ -5,26 +5,27 @@
   GRA.Wejscie = class {
     constructor(plotno) {
       this.p = plotno; this.k = new Set(); this.stuk = new Set(); // stuk: krótkie naciśnięcia, żeby nie ginęły między klatkami
-      this.lpm = this.ppm = false; this.yaw = 0; this.pitch = 0; this.czulosc = 1; this.mx = this.my = 0; this.bron = null; this.aktywne = false; this.zoom = 1; this.komenda = null; this.kogo = null; this.naUtrate = null; this.naKlik = null;
+      this.lpm = this.ppm = false; this.yaw = 0; this.pitch = 0; this.czulosc = 1; this.mx = this.my = 0; this.bron = null; this.aktywne = false; this.zoom = 1; this.komenda = null; this.kogo = null; this.naUtrate = null; this.naKlik = null; this.dot = null; /* sterowanie palcami (js/dotyk.js) */
       addEventListener('keydown', (e) => {
         if (!this.aktywne) return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code) || e.code.startsWith('Digit')) e.preventDefault(); if (e.ctrlKey && e.code !== 'ControlLeft') e.preventDefault();
         if (e.repeat) return; this.k.add(e.code); this.stuk.add(e.code); const n = +e.code.replace('Digit', ''); if (e.code.startsWith('Digit') && n >= 1 && n <= 7) this.bron = ['glowna', 'pistolet', 'odlamkowy', 'blysk', 'molotow', 'znaleziona', 'noz'][n - 1]; if (e.code === 'KeyV') this.bron = 'noz'; if (e.code === 'KeyQ') this.bron = 'poprzednia';
         const roz = { KeyZ: 'zaMna', KeyX: 'pilnuj', KeyT: 'odwolaj' }[e.code]; if (roz && !e.ctrlKey && !e.altKey && !e.metaKey) this.komenda = roz; if (e.code === 'KeyF' && this.naKogo) this.naKogo();
       });
       addEventListener('keyup', (e) => this.k.delete(e.code)); addEventListener('blur', () => this.pusc());
-      addEventListener('mousedown', (e) => { if (!this.aktywne) return; if (e.button === 0) { this.lpm = true; this.stuk.add('LPM'); if (this.naKlik) this.naKlik(); } if (e.button === 2) { this.ppm = true; this.stuk.add('PPM'); } });
+      addEventListener('mousedown', (e) => { if (!this.aktywne || this.dot) return; if (e.button === 0) { this.lpm = true; this.stuk.add('LPM'); if (this.naKlik) this.naKlik(); } if (e.button === 2) { this.ppm = true; this.stuk.add('PPM'); } });
       addEventListener('mouseup', (e) => { if (e.button === 0) this.lpm = false; if (e.button === 2) this.ppm = false; });
       addEventListener('contextmenu', (e) => e.preventDefault());
       addEventListener('mousemove', (e) => {
-        if (!this.aktywne) return; let x = e.movementX, y = e.movementY; if (Math.abs(x) > 500 || Math.abs(y) > 500) return; // błędne skoki niektórych przeglądarek
+        if (!this.aktywne || this.dot) return; let x = e.movementX, y = e.movementY; if (Math.abs(x) > 500 || Math.abs(y) > 500) return; // błędne skoki niektórych przeglądarek
         const s = 0.0021 * this.czulosc * this.zoom; this.yaw -= x * s; this.pitch = GRA.clamp(this.pitch - y * s, -1.5, 1.5); this.mx += x; this.my += y;
       });
       addEventListener('wheel', (e) => { if (this.aktywne) this.bron = e.deltaY > 0 ? 'nastepna' : 'wczesniejsza'; }, { passive: true });
       document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== this.p && this.aktywne) { this.aktywne = false; this.pusc(); if (this.naUtrate) this.naUtrate(); } });
     }
-    pusc() { this.k.clear(); this.stuk.clear(); this.komenda = null; this.lpm = this.ppm = false; }
+    pusc() { this.k.clear(); this.stuk.clear(); this.komenda = null; this.lpm = this.ppm = false; if (this.dot) this.dot.pusc(); }
     // Zwraca obietnicę: true, gdy mysz została złapana
     zlap() {
+      if (this.dot) { this.aktywne = true; return Promise.resolve(true); } // palce nie potrzebują przejęcia myszy
       return new Promise((ok) => {
         if (document.pointerLockElement === this.p) { this.aktywne = true; return ok(true); }
         let k = false; const fin = (v) => { if (k) return; k = true; document.removeEventListener('pointerlockchange', a); document.removeEventListener('pointerlockerror', b); this.aktywne = v; ok(v); };

@@ -90,7 +90,7 @@
   class Dzwiek {
     constructor() { this.c = null; this.glos = 0.7; this.uszy = { x: 0, y: 0, z: 0, yaw: 0 }; this.swiat = null; }
     start() { // przeglądarka pozwala włączyć dźwięk dopiero po kliknięciu
-      if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; }
+      if (this.c) { if (this.c.state === 'suspended' || this.c.state === 'interrupted') this.c.resume(); return; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       this.zbuduj(new AC());
     }
@@ -104,6 +104,7 @@
       if (this._tlo) this.tlo(this._tlo);
     }
     wez(n) { if (!this.test) return GOTOWE[n] && GOTOWE[n].length === WZOR[n][0] ? GOTOWE[n] : jeden(n, true); return this.nagr[n] || (this.nagr[n] = Array.from({ length: WZOR[n][0] }, () => bufor(this.c, WZOR[n][1], 1, WZOR[n][2]))); }
+    uspij(tak) { if (this.c && this.c.state !== 'closed') (tak ? this.c.suspend() : this.c.resume()).catch(() => 0); } // telefon w kieszeni nie gra
     glosnosc(v) { this.glos = v; if (this.c) this.wyj.gain.value = v; }
     miejsce(n) { const m = MIEJSCE[n] || MIEJSCE.wiatr; this.irP = this.irP || {}; this.pog.buffer = this.irP[n] = this.irP[n] || poglosBuf(this.c, m); this.pogG.gain.value = m.poz; }
     // Odtwarza gotowy wariant: inny niż poprzednio, z lekko losową wysokością, głośnością i barwą

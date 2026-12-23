@@ -23,7 +23,28 @@ Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj 
 
 Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie przycinać.
 
-## Sterowanie
+## Na telefonie i tablecie
+
+Ten sam link. Gra sama rozpoznaje telefon i włącza sterowanie palcami oraz lżejszą grafikę. Laptop z ekranem dotykowym i myszą zostaje przy myszy. Gdyby gra się pomyliła: menu → **Sterowanie** → „Palcami” albo „Myszą i klawiaturą”. Trzymaj telefon poziomo.
+
+- **Lewy kciuk** chodzi: połóż go gdziekolwiek po lewej i przesuń. Lekko wychylony idzie cicho.
+- **Prawy kciuk** rozgląda się, także gdy zaczniesz ruch na przycisku.
+- **Broń strzela sama**, gdy celownik jest na wrogu, którego widać, i przestaje, gdy z niego zjedzie. Nie strzela do kolegów, przez ściany, krzaki i biały proszek ani po oślepieniu. Snajperka strzela sama tylko przez lunetę, nóż tylko z bliska, strzelba do 15 m. Wyłączysz to w menu albo w pauzie: „Broń strzela sama”.
+
+| Gdzie | Przyciski |
+|---|---|
+| prawy dół, duże | Strzał (butla, szyba, ściana), Celuj albo Luneta, Skok, Kucnij, Ładuj |
+| nad nimi | Granat, Oślep., Mołotow z liczbą sztuk; widać tylko te, które masz |
+| obok „Strzał”, gdy jest potrzebny | Podłóż / Rozbrój (przytrzymaj), Otwórz skrzynkę, Sklep |
+| dół, środek | broń główna, pistolet, broń ze skrzynki, nóż |
+| lewa strona | Cicho oraz Rozkazy: Za mną, Pilnuj tu, Odwołaj, Komu?, Odłóż bombę, Wyniki |
+| prawa góra | Pauza |
+
+**Granat:** przytrzymaj przycisk, wyceluj żółtymi kropkami, puść. Krótkie stuknięcie rzuca od razu. Żeby nie rzucać, przesuń palec na czerwone pole. Potem wraca poprzednia broń.
+
+Gdy telefon obrócisz pionowo albo przejdziesz do innej aplikacji, gra się zatrzymuje. Pierwszy mecz pobiera ok. 3,2–3,5 MB, następne mapy mniej, bo część plików jest wspólna. Na iPhonie strona nie może sama włączyć pełnego ekranu; pomaga „Udostępnij → Do ekranu początkowego”.
+
+## Sterowanie na komputerze
 
 | Klawisz | Co robi |
 |---|---|
@@ -169,10 +190,12 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 
 Po dodaniu nowych żołnierzy i pogody zmierzono na przemian starą i nową wersję (23.12.2026, w tle działało kilka innych programów, więc obie wypadły gorzej niż w tabeli). Prawdziwa gra, stara → nowa, kl./s: Miasto 55–58 → 43–59 (noc 47–57, deszcz 49–58), Zamek 33–54 → 55–59 (noc 53–60), Port 40–54 → 44–51 (deszcz 44–52), Las 38–45 → 41–45. Wczytanie mapy po kliknięciu „Graj”: Miasto 7,8 → 8,4 s, Zamek 8,2 → 8,0 s, Port 5,7 → 7,7 s, Las 6,4 → 10,8 s (pojedyncze pomiary).
 
-**Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na telefonie i padzie.
+**Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na padzie.
 
 **Znane słabości:**
 
+- Wersji na telefon nikt jeszcze nie uruchomił na prawdziwym telefonie. Sprawdzono ją w emulacji (Android 640×360 i 915×412, iPhone 844×390, tablet) i krótko w silniku Safari. Emulacja nie mierzy prędkości telefonu ani wygody kciuków. Przy procesorze sztucznie zwolnionym 4 razy Miasto miało ok. 28–33 kl./s i wczytywało się 24–29 s.
+- Na telefonie grafika jest prostsza: mniejsze i gładkie tekstury, nieruchome twarze bez bród, w menu nieruchome tło.
 - W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, w 65–70% w Porcie i tylko w ok. 30% w Lesie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
 - W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund, w Lesie czasem tylko 30%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
 - Boty nie udają podkładania, nie rzucają dymu i nie ustalają między sobą planu.
@@ -213,8 +236,12 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
+- `js/urzadzenie.js` — czy to telefon; `js/dotyk.js` i `css/dotyk.css` — sterowanie palcami; `js/autostrzal.js` — kiedy broń strzela sama.
+- `dane/tel/` — lżejsze tekstury i modele dla telefonu. Po każdej zmianie w `dane/` uruchom `python narzedzia/dane-telefon.py`.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
 - `testy/trudnosc.js [poziom] [katalog] [ziarno] [tryb] [dzien|noc|deszcz]` — porównanie poziomów trudności na symulowanym początkującym graczu.
+- `testy/dotyk.js` — rozpoznawanie urządzenia, kilka palców naraz, autostrzał, granat jednym gestem.
+- `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
 - `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
 - `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.

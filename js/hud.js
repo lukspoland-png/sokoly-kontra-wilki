@@ -4,6 +4,7 @@
   const GRA = G.GRA, $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   // Mapka rysowana zwykłym procesorem, nie kartą graficzną: przeglądarka przy pierwszym nowym kształcie (np. kółku pożaru) potrafiła stanąć na 0,1 s
   const RYS = { willReadFrequently: true };
+  const K = (k, n) => (GRA.dotyk ? `„${n}”` : k); // telefon: nazwa przycisku zamiast klawisza
   const IK = { // własne ikonki broni (SVG)
     karabin: '<svg viewBox="0 0 64 22"><path d="M2 9h12l4-2h20v-2h4v2h14v-1h6v3h-6v1H40v2H30l-3 8h-6l2-8h-5l-3 5h-4l1-5-9 3H2z"/></svg>',
     pistolet: '<svg viewBox="0 0 64 22"><path d="M16 4h32v6H34l-2 4h-6l-3 7h-8l3-11h-2z"/></svg>',
@@ -38,9 +39,9 @@
     // jedno zdanie: co teraz zrobić (tryb z bombą)
     coRobic(s, ja) {
       const b = s.bomba; if (!b || s.faza === 'mecz' || s.faza === 'koniec') return ['', false]; const at = ja.druzyna === s.atak, M = s.miejsca.map((m) => `<b>${m.nr}</b> (${m.nazwa})`).join(' albo '), I = IK.bomba;
-      if (b.stan === 'podlozona') return at ? [`${I}Bomba podłożona! <b>Nie daj jej rozbroić</b> i odejdź przed wybuchem`, false] : [`${I}Bomba tyka na miejscu <b>${b.miejsce}</b>! Podejdź i <b>przytrzymaj E</b>`, true];
+      if (b.stan === 'podlozona') return at ? [`${I}Bomba podłożona! <b>Nie daj jej rozbroić</b> i odejdź przed wybuchem`, false] : [`${I}Bomba tyka na miejscu <b>${b.miejsce}</b>! Podejdź i <b>przytrzymaj ${K('E', 'Rozbrój')}</b>`, true];
       if (!at) return [`Bronisz: nie daj podłożyć bomby na miejscu ${M}`, false]; if (b.stan === 'lezy') return [`${I}Bomba leży na ziemi. <b>Wejdź na nią</b>, żeby ją podnieść`, true];
-      if (b.kto === ja.id) return s.miejsceTu(ja.x, ja.y, ja.z) && s.faza === 'walka' ? [`${I}Jesteś na miejscu. Stań i <b>przytrzymaj E</b>`, true] : [`${I}<b>Masz bombę.</b> Zanieś ją na miejsce ${M}`, false]; return [`${I}Bombę niesie <b>${esc(s.gracze[b.kto].nazwa)}</b>. Osłaniaj w drodze na miejsce ${M}`, false];
+      if (b.kto === ja.id) return s.miejsceTu(ja.x, ja.y, ja.z) && s.faza === 'walka' ? [`${I}Jesteś na miejscu. Stań i <b>przytrzymaj ${K('E', 'Podłóż')}</b>`, true] : [`${I}<b>Masz bombę.</b> Zanieś ją na miejsce ${M}`, false]; return [`${I}Bombę niesie <b>${esc(s.gracze[b.kto].nazwa)}</b>. Osłaniaj w drodze na miejsce ${M}`, false];
     }
     // znaczniki w świecie: miejsca podłożenia, bomba, punkty pilnowane przez kolegów
     znaczniki(s, ja, kam) {
@@ -50,7 +51,7 @@
       const P = this.zn, V = this.V || (this.V = new THREE.Vector3()), juz = new Set();
       for (const q of L) {
         juz.add(q.k); let e = P[q.k]; if (!e) { e = P[q.k] = document.createElement('u'); e.className = q.kl; e.innerHTML = `<b>${q.t}</b><span></span>`; $('znaczniki').append(e); } V.set(q.x, q.y, q.z).applyMatrix4(kam.matrixWorldInverse); const tyl = V.z > -0.05; V.applyMatrix4(kam.projectionMatrix); let x = V.x, y = V.y; const d = Math.round(Math.hypot(q.x - ja.x, q.z - ja.z)); if (tyl) { x = -x; y = -1; const l = Math.max(Math.abs(x), 0.01); x = (x / l) * 2; }
-        const poza = tyl || Math.abs(x) > 0.93 || y > 0.72 || y < -0.62; if ((poza && !q.brzeg) || (d < 4 && ja.zywy && !q.op) || this.luneta) { if (e._w !== 0) { e._w = 0; e.style.display = 'none'; } continue; } x = GRA.clamp(x, -0.93, 0.93); y = GRA.clamp(y, -0.62, 0.72); if (e._w !== 1) { e._w = 1; e.style.display = 'flex'; }
+        const poza = tyl || Math.abs(x) > 0.93 || y > 0.72 || y < -0.62; if ((poza && !q.brzeg) || (d < 4 && ja.zywy && !q.op) || this.luneta) { if (e._w !== 0) { e._w = 0; e.style.display = 'none'; } continue; } if (poza && GRA.dotyk) { x = GRA.clamp(x, -0.72, 0.9); y = q.t === '2' ? 0.46 : 0.26; } /* na telefonie: nad przyciskami, nie pod nimi */ x = GRA.clamp(x, -0.93, 0.93); y = GRA.clamp(y, -0.62, 0.72); if (e._w !== 1) { e._w = 1; e.style.display = 'flex'; }
         const op = q.op ? q.op : ja.zywy ? d + ' m' : ''; if (e._o !== op) { e._o = op; e.children[1].textContent = ''; e.children[1].innerHTML = op; } e.style.transform = `translate(${((x + 1) * W / 2).toFixed(1)}px,${((1 - y) * H / 2).toFixed(1)}px) translate(-50%,-50%)`; const sr = Math.hypot(x, y) < 0.16 ? 0.35 : 0.92; if (e._p !== sr) { e._p = sr; e.style.opacity = sr; }
       }
       for (const k in P) if (!juz.has(k)) { P[k].remove(); delete P[k]; }
@@ -58,7 +59,7 @@
     // koledzy: kto żyje, kto ma jaki rozkaz
     druzyna(s, ja, kogo) {
       const L = s.gracze.filter((w) => w !== ja && w.druzyna === ja.druzyna); if (s.faza === 'mecz' || !L.some((w) => w.bot)) return '';
-      return L.map((w) => `<div class="${!w.zywy ? 'nz' : kogo === null || kogo === w.id ? 'wyb' : ''}">${esc(w.nazwa)}${s.maBombe && s.maBombe(w) ? ' <em>ma bombę</em>' : ''} <s>· ${!w.zywy ? 'nie żyje' : w.robi ? (w.robi.co === 'podklada' ? 'podkłada bombę' : 'rozbraja bombę') : w.polec ? `</s><em>${w.polec.kto === ja.id ? GRA.ROZKAZY[w.polec.co].stan : 'ma rozkaz'}</em><s>` : 'bez rozkazu'}</s></div>`).join('') + (ja.zywy ? `<p><kbd>Z</kbd> za mną <kbd>X</kbd> pilnuj tu <kbd>T</kbd> odwołaj<br><kbd>F</kbd> rozkaz dla: <em>${kogo === null ? 'wszyscy' : esc(s.gracze[kogo].nazwa)}</em></p>` : '');
+      return L.map((w) => `<div class="${!w.zywy ? 'nz' : kogo === null || kogo === w.id ? 'wyb' : ''}">${esc(w.nazwa)}${s.maBombe && s.maBombe(w) ? ' <em>ma bombę</em>' : ''} <s>· ${!w.zywy ? 'nie żyje' : w.robi ? (w.robi.co === 'podklada' ? 'podkłada bombę' : 'rozbraja bombę') : w.polec ? `</s><em>${w.polec.kto === ja.id ? GRA.ROZKAZY[w.polec.co].stan : 'ma rozkaz'}</em><s>` : 'bez rozkazu'}</s></div>`).join('') + (ja.zywy && !GRA.dotyk ? `<p><kbd>Z</kbd> za mną <kbd>X</kbd> pilnuj tu <kbd>T</kbd> odwołaj<br><kbd>F</kbd> rozkaz dla: <em>${kogo === null ? 'wszyscy' : esc(s.gracze[kogo].nazwa)}</em></p>` : '');
     }
     // zburzone rzeczy znikają też z mapki
     zburz(g) { this.nar = true; const c = this.tlo.getContext('2d', RYS), B = this.mapa.granice, s = this.sk; c.fillStyle = this.mapa.mapaTlo; for (const b of g.b) if (b.mapka !== false && b.y0 < 5) c.fillRect((b.x0 - B.x0) * s, (b.z0 - B.z0) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
@@ -75,7 +76,7 @@
     podpowiedz(t) { if (this.pam.podpowiedz === t) return; this.t('podpowiedz', t); $('podpowiedz').className = t ? 'on' : ''; }
     zabojstwo(s, z, moj) {
       const w = s.gracze[z.id], k = s.gracze[z.kto], e = document.createElement('div'), im = (g) => `<i style="color:${GRA.DRUZYNY[g.druzyna].kolor}">${esc(g.nazwa)}</i>`; e.className = 'kf' + (z.id === moj || z.kto === moj ? ' moj' : '');
-      e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : z.tyl ? '<em title="w plecy">↩</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
+      e.innerHTML = `${k && k !== w ? im(k) : ''}${IK[z.czym] || ''}${z.glowa ? '<em title="strzał w głowę">◎</em>' : z.tyl ? '<em title="w plecy">↩</em>' : ''}${im(w)}`; const f = $('killfeed'); f.append(e); while (f.children.length > (GRA.dotyk ? 3 : 5)) f.firstChild.remove(); setTimeout(() => e.remove(), 6000);
     }
     // kasa: suma i krótko, za co wpłynęło; takie same wpłaty zbierają się w jeden wiersz
     wplata(ile, za) {
@@ -104,7 +105,7 @@
       // oślepienie: pełna biel, potem powolne odsłanianie
       const o = zyje && ja.oslep > 0 ? Math.min(1, (ja.oslep / ja.oslepMax) * 1.7) * Math.min(1, 0.25 + ja.oslepMax / 2.2) : Math.max(this.proszek || 0, this.blask > 0 ? this.blask * 0.9 : 0); if (this.blask > 0) this.blask = Math.max(0, this.blask - dt * 2.4); if (this.pam.os !== o) { this.pam.os = o; $('oslepienie').style.opacity = o.toFixed(3); }
       /* stałe łuki, tylko obracane i wygaszane: tworzone od nowa w każdej klatce zatrzymywały obraz na 30-60 ms */ if (this.kier.length > 5) this.kier.splice(0, this.kier.length - 5); if (this.kier.length || this.pam.kr) this.ki.forEach((e, i) => { const k = this.kier[i]; if (!k) { e.style.opacity = 0; return; } k.t -= dt; const a = Math.atan2(-(k.x - ja.x), -(k.z - ja.z)); e.style.transform = `rotate(${(kamYaw - a).toFixed(3)}rad)`; e.style.opacity = Math.max(0, Math.min(1, k.t)).toFixed(2); }); this.pam.kr = this.kier.length; this.kier = this.kier.filter((k) => k.t > 0);
-      this.t('obserwacja', zyje ? '' : s.faza === 'mecz' ? '' : patrzy !== ja ? `Obserwujesz: <b>${esc(patrzy.nazwa)}</b> · kliknij, aby zmienić` : 'Nie żyjesz — wrócisz w następnej rundzie');
+      this.t('obserwacja', zyje ? '' : s.faza === 'mecz' ? '' : patrzy !== ja ? `Obserwujesz: <b>${esc(patrzy.nazwa)}</b> · ${GRA.dotyk ? 'dotknij' : 'kliknij'}, aby zmienić` : 'Nie żyjesz — wrócisz w następnej rundzie');
       this.mt -= dt; if (this.mt <= 0) { this.mt = 0.033; this.mini(s, ja, patrzy, kamYaw); }
     }
     mini(s, ja, p, yaw) {

@@ -24,6 +24,7 @@ void main(){ if ((wew > 0.5) == gl_FrontFacing) discard; vec3 o = cameraPosition
   float a = 1.0 - exp(-k * k * h * 4.0), z = clamp(k * 0.74 - v * 0.26 + 0.07 + (n2.g - 0.5) * 0.45, 0.0, 1.0); C += T * a * zar(z) * (0.80 + 0.45 * z); T *= 1.0 - a * 0.82; if (T < 0.03) break; }
  float al = 1.0 - T; if (al < 0.004) discard; gl_FragColor = vec4(C * sila, al * sila); }`;
 
+  const FPT = GRA.TEL ? FP.replace('float N = 17.0', 'float N = 9.0').replace('i < 17', 'i < 9') : FP; // telefon: mniej próbek w płomieniu
   GRA.Pozar = class {
     constructor(sc, swiat) {
       this.sc = sc; this.swiat = swiat; this.m = new Map(); const U = GRA.swiatloU; let nr = 0;
@@ -31,7 +32,7 @@ void main(){ if ((wew > 0.5) == gl_FrontFacing) discard; vec3 o = cameraPosition
         const g = new THREE.BufferGeometry(), n = RI * (KA + 1), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('iL', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); for (let j = 0; j < RI - 1; j++) for (let i = 0; i < KA; i++) { const a = j * (KA + 1) + i; ix.push(a, a + KA + 1, a + KA + 2, a, a + KA + 2, a + 1); } g.setIndex(ix);
         const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VZ, fragmentShader: FZ, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -10, uniforms: { szumT: U.szumT, czas: U.czas, zi: { value: 0 }, sila: { value: 0 }, roz: { value: 0 }, prom: { value: 2.3 }, sadza: { value: 0 } } })); m.frustumCulled = false; m.renderOrder = 2; m.visible = false; sc.add(m); return { m, id: null, nr: nr++, t: 0, wolny: true };
       });
-      this.g = new THREE.CylinderGeometry(2.75, 2.75, 3.2, 14, 1); for (const p of this.pl) { const f = (p.f = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ vertexShader: VP, fragmentShader: FP, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { s3: { value: GRA.szum3D }, czas: U.czas, zi: { value: 0 }, sila: { value: 0 }, roz: { value: 0 }, prom: { value: 2.3 }, wew: { value: 0 }, zas: { value: new Float32Array(KI + 1).fill(9) }, sr: { value: new THREE.Vector3() }, sp: { value: new THREE.Vector2() } } }))); f.renderOrder = 7; f.visible = false; sc.add(f); }
+      this.g = new THREE.CylinderGeometry(2.75, 2.75, 3.2, 14, 1); for (const p of this.pl) { const f = (p.f = new THREE.Mesh(this.g, new THREE.ShaderMaterial({ vertexShader: VP, fragmentShader: FPT, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { s3: { value: GRA.szum3D }, czas: U.czas, zi: { value: 0 }, sila: { value: 0 }, roz: { value: 0 }, prom: { value: 2.3 }, wew: { value: 0 }, zas: { value: new Float32Array(KI + 1).fill(9) }, sr: { value: new THREE.Vector3() }, sp: { value: new THREE.Vector2() } } }))); f.renderOrder = 7; f.visible = false; sc.add(f); }
     }
     // podłoga pod punktem (x, z); null = tu ogień nie sięga (ściana na drodze albo inny poziom)
     _dno(o, x, z) {
