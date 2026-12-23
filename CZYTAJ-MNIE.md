@@ -25,7 +25,7 @@ Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie 
 
 ## Na telefonie i tablecie
 
-Ten sam link. Gra sama rozpoznaje telefon i włącza sterowanie palcami oraz lżejszą grafikę. Laptop z ekranem dotykowym i myszą zostaje przy myszy. Gdyby gra się pomyliła: menu → **Sterowanie** → „Palcami” albo „Myszą i klawiaturą”. Trzymaj telefon poziomo.
+Ten sam link. Gra sama rozpoznaje telefon i włącza sterowanie palcami oraz lżejszą grafikę. Laptop z ekranem dotykowym i myszą zostaje przy myszy. Gdyby gra się pomyliła: menu → **Sterowanie** → „Palce na ekranie” albo „Klawiatura i mysz”. Trzymaj telefon poziomo.
 
 - **Lewy kciuk** chodzi: połóż go gdziekolwiek po lewej i przesuń. Lekko wychylony idzie cicho.
 - **Prawy kciuk** rozgląda się, także gdy zaczniesz ruch na przycisku.
