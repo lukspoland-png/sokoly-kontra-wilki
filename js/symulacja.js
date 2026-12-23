@@ -37,9 +37,9 @@
   GRA.CZAS = { przygotowanie: 3, zakupy: 20, runda: 120, koniec: 4.5 };
 
   class Symulacja {
-    // opcje: {mapa, gracze:[{nazwa, druzyna, bot}], doWygranej, ziarno, tryb: 'bomba' | 'eliminacja'}
+    // opcje: {mapa, pogoda: 'dzien' | 'noc' | 'deszcz', gracze:[{nazwa, druzyna, bot}], doWygranej, ziarno, tryb: 'bomba' | 'eliminacja'}
     constructor(o) {
-      this.mapa = GRA.MAPY[o.mapa]();
+      this.mapa = GRA.MAPY[o.mapa](); if (GRA.zPogoda) GRA.zPogoda(this.mapa, o.pogoda);
       this.swiat = new GRA.Swiat(this.mapa);
       this.los = GRA.losowy(o.ziarno || (Date.now() & 0xffffff));
       this.doWygranej = o.doWygranej || 5;
@@ -189,7 +189,7 @@
         const h = this._trafPostac(o, d, w, t, g.pomoc || 0); if (h) { t = h.t; cel = w; strefa = h.strefa; }
       }
       const k = { x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t };
-      this.zd('strzal', { id: g.id, bron: g.bron, o, k, mat: !cel && sc && sc.b ? sc.b.mat : null, n: !cel && sc ? { x: sc.nx, y: sc.ny, z: sc.nz } : null, cel: cel ? cel.id : -1 }); this._przezSzyby(o, d, t); if (!cel && sc && this._postrzal) this._postrzal(sc.b, g);
+      g.ostStrzal = this.czas; this.zd('strzal', { id: g.id, bron: g.bron, o, k, mat: !cel && sc && sc.b ? sc.b.mat : null, n: !cel && sc ? { x: sc.nx, y: sc.ny, z: sc.nz } : null, cel: cel ? cel.id : -1 }); this._przezSzyby(o, d, t); if (!cel && sc && this._postrzal) this._postrzal(sc.b, g);
       if (cel) {
         const ob = B.obrazenia * (strefa === 'glowa' ? B.glowa : strefa === 'nogi' ? B.nogi : 1) * Math.max(0.5, 1 - B.spadek * Math.max(0, t - 8));
         this.rana(cel, ob, g, g.bron, strefa === 'glowa', k);
@@ -204,7 +204,7 @@
         const k = { x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t }; slad.push({ k, mat: !cel && sc && sc.b ? sc.b.mat : null, n: !cel && sc ? { x: sc.nx, y: sc.ny, z: sc.nz } : null, cel: cel ? cel.id : -1 }); this._przezSzyby(o, d, t); if (!cel && sc && this._postrzal) this._postrzal(sc.b, g);
         if (cel) { const r = rany.get(cel) || { ob: 0, gl: 0, k }; r.ob += B.obrazenia * (strefa === 'glowa' ? B.glowa : strefa === 'nogi' ? B.nogi : 1) * Math.max(0.2, 1 - B.spadek * Math.max(0, t - 5)); r.gl += strefa === 'glowa'; rany.set(cel, r); }
       }
-      const s0 = slad.find((s) => s.cel >= 0) || slad[0]; this.zd('strzal', Object.assign({ id: g.id, bron: g.bron, o, srut: slad }, s0));
+      const s0 = slad.find((s) => s.cel >= 0) || slad[0]; g.ostStrzal = this.czas; this.zd('strzal', Object.assign({ id: g.id, bron: g.bron, o, srut: slad }, s0));
       for (const [w, r] of rany) this.rana(w, r.ob, g, g.bron, r.gl > 2, r.k);
     }
     _trafPostac(o, d, w, max, pomoc) { // pomoc: o ile metrów powiększyć cel (łatwy poziom)

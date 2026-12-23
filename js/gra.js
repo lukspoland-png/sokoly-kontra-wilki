@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const GRA = G.GRA, $ = (i) => document.getElementById(i), D = GRA.dzwiek, KROK = GRA.KROK;
-  const KLUCZ = 'druzyny-3na3-ustawienia', U = Object.assign({ mapa: 'zamek', tryb: 'bomba', trudnosc: 'latwy', rundy: 5, czulosc: 1, glos: 0.7, jakosc: 'srednia', imie: 'Gracz' }, (() => { try { return JSON.parse(localStorage.getItem(KLUCZ)) || {}; } catch (e) { return {}; } })());
+  const KLUCZ = 'druzyny-3na3-ustawienia', U = Object.assign({ mapa: 'zamek', tryb: 'bomba', trudnosc: 'latwy', pogoda: 'dzien', rundy: 5, czulosc: 1, glos: 0.7, jakosc: 'srednia', imie: 'Gracz' }, (() => { try { return JSON.parse(localStorage.getItem(KLUCZ)) || {}; } catch (e) { return {}; } })());
   if (U.wersja !== 2) { U.wersja = 2; U.trudnosc = 'latwy'; } // starsze zapisy miały domyślnie Normalny
   if (!GRA.TRUDNOSC[U.trudnosc]) U.trudnosc = 'latwy';
   if (!GRA.TRYBY[U.tryb]) U.tryb = 'bomba'; if (!GRA.MAPY[U.mapa]) U.mapa = 'zamek';
@@ -14,7 +14,7 @@
   GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; GRA.swiatloMapy && GRA.klebyTekstura(ren);
   const kam = new THREE.PerspectiveCamera(75, 1, 0.05, 700); kam.rotation.order = 'YXZ';
   const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), sklep = new GRA.Sklep(), rece = new GRA.Rece();
-  let stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0, wraca = false, bom = null, odp = [];
+  let deszczLicz = 0, stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0, wraca = false, bom = null, odp = [];
 
   let skala = 1, sumaKl = 0, ileKl = 0;
   const rozmiar = () => { // limit pikseli: płynność na zintegrowanej grafice
@@ -42,13 +42,13 @@
   const bezBomby = () => { if (bom) bom.usun(); bom = null; };
   async function zaladujScene(mapa) {
     bezBomby();
-    const id = mapa.id + U.jakosc;
+    const id = mapa.id + U.jakosc + (mapa.pogoda || 'dzien');
     if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; scena.userData.ruiny.odbuduj(); efe.koniec(); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); return true; } // ta sama mapa: nie budujemy drugi raz
     const nr = ++prosba; await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI]); if (nr !== prosba) return false; // w międzyczasie wybrano inną mapę
     sceId = id; sprzataj(); scena = GRA.zbudujScene(mapa, U.jakosc, ren); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); ren.shadowMap.needsUpdate = true; return true; }
   let zap = null; const zapasy = (mapa) => { if (zap && zap.sc === scena) zap.usun(); zap = new GRA.Zapasy(scena, mapa.zapasy || [], U.jakosc); };
   function sprzataj() { for (const p of post) if (p) p.usun(scena); post = []; if (scena) GRA.usunScene(scena); scena = null; efe = null; }
-  function podglad() { bezBomby(); D.swiat = null; zaladujScene(GRA.MAPY[U.mapa]()).catch(bladDanych); }
+  function podglad() { bezBomby(); D.swiat = null; zaladujScene(GRA.zPogoda(GRA.MAPY[U.mapa](), U.pogoda)).catch(bladDanych); }
   function bladDanych(e) { console.error(e); $('ladowanie').classList.add('on'); komun('Nie udało się wczytać plików gry. Odśwież stronę (F5).'); }
 
   const IMIONA = ['Borsuk', 'Zgrzyt', 'Iskra', 'Żbik', 'Kilof', 'Mgła', 'Pestka', 'Grom', 'Szyszka', 'Łoś', 'Cegła', 'Wicher'];
@@ -57,9 +57,9 @@
     return new Promise((ok) => setTimeout(async () => { try {
       const im = IMIONA.slice().sort(() => Math.random() - 0.5);
       // Lista graczy: tu w przyszłości trafią też gracze z sieci (bot: false + rozkazy z serwera)
-      sym = new GRA.Symulacja({ mapa: U.mapa, tryb: U.tryb, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
-      boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo);
-      post = sym.gracze.map((g) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc)); if (sym.bomba) bom = new GRA.WidokBomby(scena, sym, U.jakosc); odp = []; wej.kogo = hud.kogo = null; rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
+      sym = new GRA.Symulacja({ mapa: U.mapa, pogoda: U.pogoda, tryb: U.tryb, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
+      boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo, sym.mapa.pogoda === 'deszcz');
+      post = sym.gracze.map((g, i) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, U.jakosc, sym.gracze.slice(0, i).filter((q) => q.druzyna === g.druzyna).length)); /* wygląd zależy od miejsca w drużynie, więc jest stały przez cały mecz */ if (sym.bomba) bom = new GRA.WidokBomby(scena, sym, U.jakosc); odp = []; wej.kogo = hud.kogo = null; rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
       wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); boty.naw.rozgrzej(); efe.rozgrzej(rysujKlatke, sym.mapa.grupy); wszystkoNaKarte(); await hud.rozgrzej(); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
     } catch (e) { bladDanych(e); } }, 40));
   }
@@ -97,7 +97,8 @@
       case 'start': if (sklep.otwarty) zamknijSklep(); if (sym.bomba) hud.komunikat(...rola(), 'zadanie', 6); else hud.komunikat('Do boju!', '', '', 1.1); D.graj('start'); break;
       case 'strzal': {
         const wid = moj && ja.zywy; let od = z.o; if (wid) { rece.strzal(z.bron); const d = GRA.kierunek(ja.yaw, ja.pitch), r = { x: Math.cos(ja.yaw), z: -Math.sin(ja.yaw) }, s = ja.celuje ? 0 : 0.14; od = { x: z.o.x + d.x * 0.8 + r.x * s, y: z.o.y + d.y * 0.8 - 0.1, z: z.o.z + d.z * 0.8 + r.z * s }; }
-        else { const g = sym.gracze[z.id], d = GRA.kierunek(g.yaw, g.pitch), w = post[z.id].wylot; od = g.zywy && w ? { x: w.x, y: w.y, z: w.z } : { x: z.o.x + d.x * 0.95, y: z.o.y - 0.16 + d.y * 0.8, z: z.o.z + d.z * 0.95 }; post[z.id].kick = 1; efe.cz(od.x, od.y, od.z, 0, 0, 0, 0.55, 0.3, 0.06, [1, 0.8, 0.4], 1, 0); }
+        else { const g = sym.gracze[z.id], d = GRA.kierunek(g.yaw, g.pitch), w = post[z.id].wylot; od = g.zywy && w ? { x: w.x, y: w.y, z: w.z } : { x: z.o.x + d.x * 0.95, y: z.o.y - 0.16 + d.y * 0.8, z: z.o.z + d.z * 0.95 }; post[z.id].kick = 1; post[z.id].glowa.strzal(); efe.cz(od.x, od.y, od.z, 0, 0, 0, 0.55, 0.3, 0.06, [1, 0.8, 0.4], 1, 0); }
+        if (sym.mapa.pogoda !== 'dzien') efe.swiec(od.x, od.y, od.z, 9.5, sym.mapa.pogoda === 'noc' ? 2.6 : 1.2, [1, 0.74, 0.42], 0.075); // błysk z lufy oświetla otoczenie
         if (z.srut) for (const s of z.srut) efe.strzal(od, s.k, s.n, s.mat, s.cel >= 0); else efe.strzal(od, z.k, z.n, z.mat, z.cel >= 0); D.graj(z.bron, z.o, moj);
         if (!moj && ja.zywy) { const e = kam.position, dx = z.k.x - z.o.x, dy = z.k.y - z.o.y, dz = z.k.z - z.o.z, L = dx * dx + dy * dy + dz * dz || 1, t = GRA.clamp(((e.x - z.o.x) * dx + (e.y - z.o.y) * dy + (e.z - z.o.z) * dz) / L, 0, 1), P = { x: z.o.x + dx * t, y: z.o.y + dy * t, z: z.o.z + dz * t }; if (sym.gracze[z.id].druzyna !== ja.druzyna && Math.hypot(P.x - e.x, P.y - e.y, P.z - e.z) < 2 && t > 0.05) D.graj('swist', P); }
         break;
@@ -176,13 +177,14 @@
       const i = patrzy.id, p = poz[i], yaw = patrzy === ja ? kyaw : (kyaw += GRA.katRoznica(patrzy.yaw, kyaw) * (1 - Math.exp(-dt * 6))), o = { x: p.x, y: p.y + 1.65, z: p.z }, d = GRA.kierunek(yaw + Math.PI, 0.32), h = sym.swiat.promien(o, d, 3.4, 'kule'), L = Math.max(0.3, (h ? h.t : 3.4) - 0.25); kam.position.set(o.x + d.x * L, o.y + d.y * L, o.z + d.z * L); kam.rotation.set(-0.24 + sz(), yaw + sz(), 0); camY = null;
     }
     D.uszy = { x: kam.position.x, y: kam.position.y, z: kam.position.z, yaw: kyaw };
-    sym.gracze.forEach((g, i) => { post[i].ukryty = g === ja && ja.zywy; post[i].aktualizuj(g, poz[i].x, poz[i].y, poz[i].z, dt, kam, sym.swiat); });
+    sym.gracze.forEach((g, i) => { post[i].ukryty = g === ja && ja.zywy && !G.__gra.odslon; post[i].aktualizuj(g, poz[i].x, poz[i].y, poz[i].z, dt, kam, sym.swiat); });
     efe.aktualizuj(dt, sym.granaty, (ren.domElement.height * skala) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position, kam); zap.aktualizuj(sym.skrzynki, dt); if (bom) bom.aktualizuj(post, poz, ja.zywy ? ja : null, dt); D.ogien(sym.ognie);
+    if (D.pada && --deszczLicz < 0) { deszczLicz = 6; const o = kam.position, k = GRA.podNiebem(o.x, o.y, o.z); D.podDachem = 1 - k; D.deszcz(k, k < 0.05 && o.y < 0.6); }
     const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null, zB = ja.zywy && !AUTO && !ja.robi && sym.coZBomba ? sym.coZBomba(ja) : null; hud.podpowiedz(zB ? `<kbd>E</kbd> Przytrzymaj, żeby ${zB === 'podklada' ? 'podłożyć' : 'rozbroić'} bombę` : sk ? `<kbd>E</kbd> Otwórz: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
-    rece.aktualizuj(ja, dt, wej.mx, wej.my, kam.aspect); wej.mx = wej.my = 0;
+    if (sym.mapa.pogoda !== 'dzien') { const [la, ni] = GRA.swiatloW(kam.position.x, kam.position.y, kam.position.z), c = sym.mapa.pogoda === 'noc' ? 0.20 + 0.10 * ni + la * 0.7 : 0.28 + 0.34 * ni + la * 0.35; rece.jasno += (Math.min(1, c) - rece.jasno) * (1 - Math.exp(-dt * 6)); } else rece.jasno = 1; rece.hemi.intensity = 0.9 * rece.jasno; rece.sl.intensity = 2.4 * rece.jasno; rece.sc.environmentIntensity = 0.85 * rece.jasno; rece.aktualizuj(ja, dt, wej.mx, wej.my, kam.aspect); wej.mx = wej.my = 0;
     let pr = 0; for (const c of sym.chmury) { const d = Math.hypot(c.x - kam.position.x, c.y - kam.position.y, c.z - kam.position.z) / c.r; if (d < 1.05) pr = Math.max(pr, 0.8 * GRA.gestosc(c) * Math.min(1, (1.05 - d) * 2.5)); } hud.proszek = pr; // głowa w chmurze proszku
     if (luneta) { const o = sym.rozrzut(ja) > 0.006; if (hud.lunN !== o) { hud.lunN = o; $('luneta').classList.toggle('drga', o); } } else hud.lunN = null; sklep.aktualizuj(sym, ja);
-    while (odp.length && odp[0].t <= zegar) { const o = odp.shift(), w = sym.gracze[o.id]; if (w.zywy) { hud.radio(w.nazwa, o.tekst); D.graj('odpowiedz'); } } if (wej.kogo !== null && !sym.gracze[wej.kogo].zywy) wej.kogo = hud.kogo = null; kam.updateMatrixWorld(); hud.znaczniki(sym, ja, kam); hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
+    while (odp.length && odp[0].t <= zegar) { const o = odp.shift(), w = sym.gracze[o.id]; if (w.zywy) { hud.radio(w.nazwa, o.tekst); post[o.id].glowa.mow(1.1 + o.tekst.length * 0.03); D.graj('odpowiedz'); } } if (wej.kogo !== null && !sym.gracze[wej.kogo].zywy) wej.kogo = hud.kogo = null; kam.updateMatrixWorld(); hud.znaczniki(sym, ja, kam); hud.aktualizuj(sym, ja, patrzy, dt, kyaw, sym.rozrzut(ja), kam.fov); const t = tab; $('tabela').classList.toggle('on', t); if (t) $('tabela').innerHTML = hud.tabela(sym, ja); void B;
   }
   // jedna klatka świata z cieniami (używają jej też zdjęcia testowe)
   function noweCienie() { const r = scena.userData.ruiny; if (r.cienie) { r.cienie = false; r.obszar = null; wycinekCieni(scena, null); ren.shadowMap.needsUpdate = true; } else if (r.obszar && --r.zaIle <= 0) { wycinekCieni(scena, r.obszar); r.obszar = null; ren.shadowMap.needsUpdate = true; } }
@@ -205,8 +207,10 @@
 
   // ---- menu
   function menu() {
-    $('mapy').innerHTML = ''; for (const m of GRA.LISTA_MAP) { const b = document.createElement('button'); b.className = 'mapa'; b.dataset.id = m.id; b.append(GRA.rysujMape(document.createElement('canvas'), GRA.MAPY[m.id](), 3)); b.insertAdjacentHTML('beforeend', `<b>${m.nazwa}</b><span>${m.opis}</span>`); b.onclick = () => { D.start(); D.graj('klik'); if (U.mapa === m.id) return; U.mapa = m.id; zapisz(); zazn(); setTimeout(() => { if (stan === 'menu' && !sym && sceId !== m.id + U.jakosc) podglad(); }, 60); }; $('mapy').append(b); }
+    $('mapy').innerHTML = ''; for (const m of GRA.LISTA_MAP) { const b = document.createElement('button'); b.className = 'mapa'; b.dataset.id = m.id; b.append(GRA.rysujMape(document.createElement('canvas'), GRA.MAPY[m.id](), 3)); b.insertAdjacentHTML('beforeend', `<b>${m.nazwa}</b><span>${m.opis}</span>`); b.onclick = () => { D.start(); D.graj('klik'); if (U.mapa === m.id) return; U.mapa = m.id; zapisz(); zazn(); pogody(); setTimeout(() => { if (stan === 'menu' && !sym && U.mapa === m.id) podglad(); }, 60); }; $('mapy').append(b); }
     const zazn = () => { for (const b of $('mapy').children) { b.classList.toggle('on', b.dataset.id === U.mapa); b.setAttribute('aria-pressed', b.dataset.id === U.mapa); } }; zazn();
+    // pogoda: tylko te odmiany, które ma wybrana mapa; dzień jest zawsze pierwszy
+    const pogody = () => { const L = GRA.POGODA_MAP[U.mapa] || ['dzien'], te = GRA.jakaPogoda(U.mapa, U.pogoda), P = $('pogoda'); P.innerHTML = ''; for (const id of ['dzien', 'noc', 'deszcz']) { const p = GRA.POGODY[id], b = document.createElement('button'), jest = L.includes(id); b.dataset.id = id; b.disabled = !jest; b.classList.toggle('on', id === te); b.setAttribute('aria-pressed', id === te); b.innerHTML = `<b>${p.nazwa}</b><span>${jest ? p.opis : 'nie na tej mapie'}</span>`; b.onclick = () => { D.start(); D.graj('klik'); if (U.pogoda === id) return; U.pogoda = id; zapisz(); pogody(); setTimeout(() => { if (stan === 'menu' && !sym) podglad(); }, 60); }; P.append(b); } }; pogody();
     const tryby = () => { for (const b of $('tryby').children) { b.classList.toggle('on', b.dataset.id === U.tryb); b.setAttribute('aria-pressed', b.dataset.id === U.tryb); } }; for (const b of $('tryby').children) b.onclick = () => { D.start(); D.graj('klik'); U.tryb = b.dataset.id; zapisz(); tryby(); }; tryby();
     const pole = (id, k, f) => { for (const e of document.querySelectorAll(`[data-u="${k}"]`)) { e.value = U[k]; e.addEventListener('input', () => { U[k] = e.type === 'range' ? +e.value : e.value; for (const q of document.querySelectorAll(`[data-u="${k}"]`)) if (q !== e) q.value = U[k]; zapisz(); if (f) f(); }); } };
     pole(0, 'trudnosc'); pole(0, 'rundy'); pole(0, 'imie'); pole(0, 'czulosc', () => (wej.czulosc = U.czulosc)); pole(0, 'glos', () => D.glosnosc(U.glos)); pole(0, 'jakosc', () => { skala = 1; rozmiar(); if (stan === 'menu') podglad(); });

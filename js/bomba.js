@@ -5,7 +5,7 @@
   'use strict';
   const GRA = G.GRA;
   // czasy w sekundach; poziomy trudności mogą je zmienić (GRA.TRUDNOSC[..].bomba)
-  GRA.BOMBA = { podkladanie: 3.5, rozbrajanie: 5, lont: 45, runda: 120, r: 2.8, siega: 1.6, bierze: 1.1, wybuch: { r: 16, sila: 300, niszcz: 2.4 } };
+  GRA.BOMBA = { podkladanie: 2.6, rozbrajanie: 5, lont: 45, runda: 120, r: 2.8, siega: 1.6, bierze: 1.1, wybuch: { r: 16, sila: 300, niszcz: 2.4 } };
   GRA.TRYBY = { bomba: 'Bomba', eliminacja: 'Wybij wszystkich' };
   // miejsca podłożenia: środek koła i krótka nazwa widoczna na ekranie
   GRA.MIEJSCA = {

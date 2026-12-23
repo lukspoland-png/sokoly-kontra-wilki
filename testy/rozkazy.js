@@ -1,7 +1,7 @@
 // Rozkazy dla kolegów: node testy/rozkazy.js [mapa]
 // „Człowiek” chodzi tu wyznaczoną trasą (schody, drzwi, piwnice), a boty mają iść za nim, pilnować i słuchać odwołania.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const mapa = process.argv[2] || 'miasto'; let zle = 0, naw = null; const spr = (n, w, d) => { if (!w) zle++; console.log(`  ${w ? 'ok ' : 'ŹLE'} ${n}${d !== undefined ? ' (' + d + ')' : ''}`); };
 let zd = []; const nowa = (tryb, wrog) => { const s = new GRA.Symulacja({ mapa, tryb, ziarno: 11, gracze: [0, 1, 2, 3].map((i) => ({ nazwa: 'G' + i, druzyna: i < 3 ? 'A' : 'B', bot: i > 0 })) }), b = new GRA.Boty(s, 'normalny', naw); naw = b.naw; if (!wrog) b.lista = b.lista.filter((q) => q.g.druzyna === 'A'); s.licznik = 0.01; zd = []; kr(s, b); return [s, b]; };
 const kr = (s, b, f) => { if (f) f(); b.krok(GRA.KROK); s.krok(); b.zdarzenia(s.zdarzenia); zd.push(...s.zdarzenia); s.zdarzenia = []; }, ile = (t) => zd.filter((z) => z.typ === t).length, OD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

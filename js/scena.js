@@ -235,9 +235,10 @@
       }
     },
     krzak(gr, o) {
-      const l = ziarnoXY(o.x, o.z), s = gr('zielen'), k = new THREE.Color(0.47, 0.52, 0.36), r = o.r;
+      const N0 = new THREE.Vector3(), l = ziarnoXY(o.x, o.z), s = gr('zielen'), k = new THREE.Color(0.47, 0.52, 0.36), r = o.r;
       for (let i = 0; i < 20; i++) { const a = i * 2.4, q = i / 20, e = Math.sqrt(1 - q * q), f = 0.55 + l() * 0.25, sz = r * (0.45 + l() * 0.18), N = new THREE.Vector3(Math.cos(a) * e, 0.3 + q, Math.sin(a) * e).normalize(), C = new THREE.Vector3(o.x + Math.cos(a) * e * r * f, o.y + r * (0.3 + q * 0.62), o.z + Math.sin(a) * e * r * f);
         VZ.set(l() - 0.5, l() - 0.5, l() - 0.5).addScaledVector(N, 0.9).normalize(); VX.set(l() - 0.5, l() - 0.2, l() - 0.5).cross(VZ).normalize(); VY.crossVectors(VZ, VX); karta(s, C.addScaledVector(VY, -sz), VY.clone().multiplyScalar(sz * 2), VX.clone().multiplyScalar(sz), N, A_LISC, k, 0.5 + q * 0.4, 0.75 + q * 0.4, [0.05, 0.13, 0.01]); }
+      for (let i = 0; i < 17; i++) { const a = i * 0.3696 + l() * 0.25, C = Math.cos(a), D = Math.sin(a), sz = r * (0.42 + l() * 0.16), f = r * (0.62 + l() * 0.22); N0.set(C * 0.8, 0.6, D * 0.8).normalize(); karta(s, VZ.set(o.x + C * f, o.y - 0.03, o.z + D * f), VY.set(C * sz * 0.5, sz * 1.35, D * sz * 0.5), VX.set(-D * sz, 0, C * sz), N0, A_LISC, k, 0.30, 0.62, [0, 0.06, 0.01]); } // wieniec przy ziemi: bez niego krzak wygląda, jakby wisiał
     },
     paproc(gr, o) {
       const l = ziarnoXY(o.x, o.z), s = gr('zielen'), k = new THREE.Color(0.95, 1.2, 0.6);
@@ -278,7 +279,7 @@
   }
   // poświata lamp
   function swiatelka(sc, lista) {
-    if (!lista.length) return; const g = new THREE.BufferGeometry(), p = [], c = [], r = [], k = new THREE.Color(); for (const o of lista) { p.push(o.x, o.y, o.z); k.set(o.kolor); c.push(k.r, k.g, k.b); r.push(o.r); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('barwa', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('prom', new THREE.Float32BufferAttribute(r, 1));
+    if (!lista.length) return; const g = new THREE.BufferGeometry(), p = [], c = [], r = [], k = new THREE.Color(); for (const o of lista) { if (o.bez) continue; p.push(o.x, o.y, o.z); k.set(o.kolor); c.push(k.r, k.g, k.b); r.push(o.r); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('barwa', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('prom', new THREE.Float32BufferAttribute(r, 1));
     if (!PAM.lampy) PAM.lampy = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { h: { value: 700 } }, vertexShader: 'uniform float h; attribute float prom; attribute vec3 barwa; varying vec3 b; void main(){ b=barwa; vec4 m=modelViewMatrix*vec4(position,1.0); m.z+=0.15; gl_Position=projectionMatrix*m; gl_PointSize=min(2.6*prom*h/max(0.3,-m.z),420.0); }', fragmentShader: 'varying vec3 b; void main(){ float d=length(gl_PointCoord*2.0-1.0); float a=pow(max(0.0,1.0-d),2.6)*0.55+smoothstep(0.12,0.02,d)*0.9; gl_FragColor=vec4(b*a,1.0); }' });
     const s = new THREE.Points(g, PAM.lampy); s.renderOrder = 4; s.name = 'lampy'; sc.add(s);
   }
@@ -286,8 +287,8 @@
   const matKsztaltu = (k) => (k.typ === 'teren' ? 'trawa' : k.typ === 'luk' ? 'beton' : k.typ === 'model' ? k.n : k.typ === 'skala' ? 'm_glaz' : k.typ === 'szyld' ? 'szyldy' : k.typ === 'plachta' ? 'tkanina' : k.typ === 'posag' ? 'kamien' : k.mat === 'skrzynia' ? 'deski' : k.mat);
   // lista plików potrzebnych danej mapie
   GRA.zasobyMapy = (mapa) => { const s = new Set(['niebo_' + mapa.id]); for (const k of mapa.ksztalty) { if (R[k.typ]) { s.add('zielen'); if (k.typ === 'drzewo') s.add('kora'); continue; } if (k.typ === 'pochodnia') { s.add('deski'); continue; } if (k.typ === 'lampa' || k.typ === 'maszt') continue; if (k.typ === 'stopnie') { for (const q of k.mat === 'beton' ? ['beton'] : k.mat === 'deski' ? ['deski', 'bale'] : ['stal']) s.add(q); continue; } if (k.typ === 'rek') { for (const q of GRA.REKWIZYTY[k.n].mat) s.add(q); continue; } if (k.typ === 'woz') { s.add('deski').add('siano'); continue; } if (k.mat === 'gont') s.add('deski'); if (k.typ === 'flaga') { s.add('bale'); continue; } const m = matKsztaltu(k); if (BARWA[m] !== undefined || m.startsWith('m_')) s.add(m); if (m === 'trawa') s.add('ziemia'); if (m === 'tynk') s.add('cegla'); } if (mapa.kepki) s.add('zielen'); return [...s]; };
-  GRA.zbudujScene = (mapa, jakosc, ren) => { GRA.celneOd();
-    const sc = new THREE.Scene(), gr = {}, DZIEL = { zielen: 1, kora: 1, tynk: 1, beton: 1, okno: 1, cegla: 1, metal: 1, karoseria: 1, guma: 1, stal: 1, m_glaz: 1, m_auto: 1, m_pien2: 1, m_pniak: 1 }; let sek = ''; const grupa = (m) => { const id = DZIEL[m] ? m + sek : m; if (!gr[id]) { gr[id] = new Siatka(); gr[id].mat = m; } return gr[id]; }, pochodnie = [], flagi = [], lampy = [], KR = []; let pop = null; // KR: które trójkąty należą do części mapy, którą można zburzyć
+  GRA.zbudujScene = (mapa, jakosc, ren) => { GRA.celneOd(); if (!mapa.pogoda) mapa.pogoda = 'dzien';
+    const sc = new THREE.Scene(); GRA.pogodaSceny(mapa, sc, jakosc); const gr = {}, DZIEL = { zielen: 1, kora: 1, tynk: 1, beton: 1, okno: 1, cegla: 1, metal: 1, karoseria: 1, guma: 1, stal: 1, m_glaz: 1, m_auto: 1, m_pien2: 1, m_pniak: 1 }; let sek = ''; const grupa = (m) => { const id = DZIEL[m] ? m + sek : m; if (!gr[id]) { gr[id] = new Siatka(); gr[id].mat = m; } return gr[id]; }, pochodnie = [], flagi = [], lampy = [], KR = []; let pop = null; // KR: które trójkąty należą do części mapy, którą można zburzyć
     const domknij = () => { if (!pop) return; const t = KR[pop.kr] || (KR[pop.kr] = []); for (const id in gr) { const a = pop.l[id] || 0, b = gr[id].i.length; if (b > a) t.push([id, a, b - a]); } pop = null; };
     for (const k of mapa.ksztalty) {
       domknij(); if (k.kr !== undefined) { pop = { kr: k.kr, l: {} }; for (const id in gr) pop.l[id] = gr[id].i.length; }
@@ -314,10 +315,10 @@
     { const p = new Float32Array(ilP * 3), ix = new Uint32Array(ilI); let a = 0, b = 0; for (const g of pre) { p.set(g.attributes.position.array, a * 3); const q = g.index.array; for (let i = 0; i < q.length; i++) ix[b + i] = q[i] + a; a += g.attributes.position.count; b += q.length; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); siatki.gl = g.index; if (!PAM.glebia) PAM.glebia = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false }); const s = new THREE.Mesh(g, PAM.glebia); s.name = 'glebia'; s.renderOrder = -1; s.frustumCulled = false; s.matrixAutoUpdate = false; sc.add(s); }
     sc.userData.ruiny = new GRA.Ruiny(sc, mapa, KR.map((t) => t.flatMap(([id, od, ile]) => { const q = siatki[id], w = [{ ix: q.g.index, od, ile }]; if (q.od >= 0) w.push({ ix: siatki.gl, od: q.od + od, ile }); return w; })));
     kepki(sc, mapa, jakosc); ognie(sc, pochodnie); choragwie(sc, flagi, jakosc); swiatelka(sc, lampy);
-    const nn = 'niebo_' + mapa.id, nd = Z.dane[nn], sl = mapa.slonce, sw = mapa.swiatlo, n = mapa.niebo, nt = Z.tex(nn, 'img');
+    const nn = 'niebo_' + mapa.id, np = mapa.pogoda !== 'dzien' && GRA.nieboPogody(mapa), nd = np || Z.dane[nn], sl = mapa.slonce, sw = mapa.swiatlo, n = mapa.niebo, nt = np ? np.t : Z.tex(nn, 'img');
     sc.fog = new THREE.Fog(n.mgla, n.mglaOd, n.mglaDo);
     if (!PAM.niebo) { PAM.niebo = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }); PAM.kopula = new THREE.SphereGeometry(300, 32, 20); PAM.kopula.userData.stale = true; }
-    PAM.niebo.map = nt; const kop = new THREE.Mesh(PAM.kopula, PAM.niebo); kop.renderOrder = 2; /* niebo na końcu: tylko tam, gdzie nic go nie zasłania */ sc.add(kop); sc.userData.niebo = kop; sc.userData.granice = mapa.granice;
+    PAM.niebo.map = nt; const kop = new THREE.Mesh(PAM.kopula, PAM.niebo); kop.renderOrder = 2; /* niebo na końcu: tylko tam, gdzie nic go nie zasłania */ sc.add(kop); GRA.gwiazdy(mapa, kop); sc.userData.niebo = kop; sc.userData.granice = mapa.granice;
     const fi = nd.slonceU * Math.PI * 2, obrot = Math.atan2(Math.sin(fi), -Math.cos(fi)) - Math.atan2(sl.z, sl.x); kop.rotation.y = obrot; // słońce na niebie tam, skąd pada światło
     GRA.swiatloMapy(mapa, sc, nt, obrot, jakosc);
     const env = jakosc === 'wysoka' && ren;

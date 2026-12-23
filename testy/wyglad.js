@@ -2,7 +2,7 @@
 // 1) żadna widoczna powierzchnia nie zakrywa miejsca, po którym się chodzi (np. trawa nad schodami do lochów),
 // 2) nic nie wisi w powietrzu: każdy słupek ma pod sobą oparcie, a każda rzecz styka się (także pośrednio) z podłożem.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) { const p = path.join(__dirname, '../js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), f); }
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) { const p = path.join(__dirname, '../js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), f); }
 const WISZACE = ['wisi', 'jarz', 'zyrandol', 'latarenka', 'zarowka', 'autobus', 'kabina', 'pranie']; let zle = 0;
 for (const id of process.argv[2] ? [process.argv[2]] : ['zamek', 'las', 'miasto', 'port']) {
   const m = GRA.MAPY[id](), w = new GRA.Swiat(m), T = m.teren || null, D = m.dno || 0, L = [], f = (v) => v.toFixed(2), blad = [];

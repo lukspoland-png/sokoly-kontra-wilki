@@ -1,6 +1,6 @@
 // Kasa, zakupy, nóż i snajperka: node testy/sklep.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const G0 = {}, boty = (s, p) => { const b = new GRA.Boty(s, p, G0.n); G0.n = b.naw; return b; }; // siatka dróg liczona raz
 let zle = 0; const ok = (w, t) => { if (!w) { zle++; console.log('ŹLE:', t); } else console.log('ok:', t); };
 const K = GRA.KASA, C = (n) => GRA.TOWAR[n].cena, nowy = (boty, ziarno) => new GRA.Symulacja({ mapa: 'miasto', ziarno: ziarno || 7, doWygranej: 3, gracze: [{ nazwa: 'Ja', druzyna: 'A' }, { nazwa: 'Swój', druzyna: 'A', bot: true }, { nazwa: 'Wróg', druzyna: 'B', bot: true }, { nazwa: 'Wróg2', druzyna: 'B', bot: true }].slice(0, boty || 4) });

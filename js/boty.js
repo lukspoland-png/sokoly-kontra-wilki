@@ -47,7 +47,7 @@
         return;
       }
       let zas = 0, id = z.id, p = z; // ciosu nożem i cichych kroków tu nie ma: bot ich nie słyszy
-      if (z.typ === 'strzal') { zas = 48; p = z.o; } else if (z.typ === 'krok' && !z.cichy) zas = 13; else if (z.typ === 'ladowanie') zas = 13; else if (z.typ === 'przeladowanie') zas = 9;
+      if (z.typ === 'strzal') { zas = 48; p = z.o; } else if (z.typ === 'krok' && !z.cichy) zas = 13 * ((this.s.mapa.warunki && this.s.mapa.warunki.kroki) || 1); else if (z.typ === 'ladowanie') zas = 13 * ((this.s.mapa.warunki && this.s.mapa.warunki.kroki) || 1); else if (z.typ === 'przeladowanie') zas = 9;
       if (!zas || id === undefined) return;
       const w = this.s.gracze[id]; if (!w || w.druzyna === g.druzyna) return;
       const d = Math.hypot(p.x - g.x, p.z - g.z); if (d > zas) return;
@@ -64,12 +64,12 @@
         if (!w.zywy) { this.widzi.delete(w.id); continue; }
         const dx = w.x - g.x, dz = w.z - g.z, d = Math.hypot(dx, dz), wPolu = (d < 1.5 && (w.vh >= 3.2 || this.cel === w)) || (dx * k.x + dz * k.z) / d > POLE;
         let co = null;
-        if (g.oslep < 0.7 && d < (this.p.wzrok || 80) && wPolu) {
+        if (g.oslep < 0.7 && d < GRA.zasiegWzroku(s, w, this.p.wzrok || 80) && wPolu) {
           if (s.swiat.widac(o, { x: w.x, y: w.y + w.h * 0.62, z: w.z })) co = 'tulow'; else if (s.swiat.widac(o, { x: w.x, y: w.y + w.h - 0.17, z: w.z })) co = 'glowa';
           if (co && s.chmury && s.chmury.length && s.zaslona(o, { x: w.x, y: w.y + w.h * 0.62, z: w.z })) co = null; // nie widzi przez proszek z gaśnicy
         }
         if (co) {
-          if (!v || c - v.ost > 1.2) { this.widzi.set(w.id, { od: c, ost: c, co, reak: this.los.zakres(this.p.reakcja[0], this.p.reakcja[1]) * (1 + d / 90) }); }
+          if (!v || c - v.ost > 1.2) { this.widzi.set(w.id, { od: c, ost: c, co, reak: this.los.zakres(this.p.reakcja[0], this.p.reakcja[1]) * (1 + d / 90) * ((s.mapa.warunki && s.mapa.warunki.refleks) || 1) }); }
           else { v.ost = c; v.co = co; }
           if (d < bd - (this.cel === w ? 4 : 0)) { bd = d - (this.cel === w ? 4 : 0); naj = w; }
           if (c - (v ? v.od : c) > 0.5) { this.d.meldunki.set(w.id, { x: w.x, y: w.y, z: w.z, czas: c }); w.widziany = c; }

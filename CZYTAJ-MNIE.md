@@ -8,7 +8,7 @@ Z dysku:
 
 1. Otwórz folder `CS` na pulpicie (`Desktop\Cloude\CS`).
 2. Kliknij dwa razy **`index.html`**. Gra otworzy się w przeglądarce (najlepiej Chrome albo Edge).
-3. Wybierz tryb (**Bomba** albo **Wybij wszystkich**) i mapę, potem kliknij **Graj**. Kursor zniknie — myszą się teraz rozglądasz.
+3. Wybierz tryb (**Bomba** albo **Wybij wszystkich**) i mapę, a na niektórych mapach także pogodę, potem kliknij **Graj**. Kursor zniknie — myszą się teraz rozglądasz.
 4. **Esc** = pauza i odzyskanie kursora.
 
 Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj czarnego okna podczas grania.
@@ -51,7 +51,7 @@ Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
 
 Domyślny. Jedna drużyna podkłada bombę, druga jej w tym przeszkadza. Na początku każdej rundy gra pisze, co masz zrobić i gdzie iść. Zaczynasz w ataku, a role zamieniają się raz w meczu: po 2, 4 albo 7 rundach, zależnie od tego, do ilu wygranych gracie. Na każdej mapie są dwa miejsca podłożenia: żółte koła z numerem na ziemi, słupki z tabliczką, znaczniki na ekranie i na minimapie.
 
-- **Atak:** bombę niesie jeden z was. Wejdź z nią w koło i trzymaj **E** przez 3,5 sekundy. Puszczenie klawisza albo ruch przerywa. Gdy niosący zginie, bomba leży na ziemi i podnosi ją każdy z atakujących, kto na nią wejdzie.
+- **Atak:** bombę niesie jeden z was. Wejdź z nią w koło i trzymaj **E** przez 2,6 sekundy. Puszczenie klawisza albo ruch przerywa. Gdy niosący zginie, bomba leży na ziemi i podnosi ją każdy z atakujących, kto na nią wejdzie.
 - **Obrona:** pilnujcie obu miejsc. Podłożoną bombę rozbrajasz, trzymając **E** przez 5 sekund.
 - Na podłożenie jest 120 sekund (na Łatwym 140). Bomba wybucha po 45 sekundach (na Łatwym po 60). Pika coraz szybciej, a na końcu robi duży wybuch, który rani obie drużyny.
 
@@ -135,9 +135,28 @@ Przed każdą rundą masz 20 sekund na zakupy. Sklep otwiera się sam. Kupujesz 
 
 Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie się wolno; na brzeg wracasz schodami albo łagodnym zejściem.
 
-## Stan gry (22.12.2026)
+## Pogoda i pora dnia
 
-**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, cztery mapy, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
+Wybierasz w menu, pod trybem gry. Domyślny jest dzień.
+
+| Mapa | Dzień | Noc | Deszcz |
+|---|---|---|---|
+| Zamek | tak | tak | — |
+| Miasto | tak | tak | tak |
+| Port | tak | — | tak |
+| Las | tak | — | — |
+
+- **Noc:** świecą księżyc, latarnie, pochodnie i okna, a strzał na moment rozjaśnia okolicę. Opaski na ramionach lekko świecą, żeby było widać, kto swój. Latarki nie ma.
+- **Deszcz:** mokre nawierzchnie, kałuże, krople i szum. Pod dachem i w podziemiach jest sucho i ciszej.
+- **Boty też gorzej widzą.** W nocy zauważają wroga najwyżej z 30 m (w świetle lampy albo zaraz po strzale z dalszej odległości), w deszczu z 42 m. W deszczu kroki słychać z 8 m zamiast 13 m.
+
+## Żołnierze
+
+W każdej drużynie są trzy różne postacie: inna twarz, karnacja, sylwetka, nakrycie głowy, wyposażenie i własna naszywka na prawym ramieniu. Wygląd nie zmienia się przez cały mecz. Drużynę poznasz po kolorze munduru i opasce: niebieskie Sokoły, pomarańczowe Wilki. Trafia się wszystkich tak samo łatwo, hełm czy kapelusz niczego nie zmienia. Z bliska żołnierze mrugają, rozglądają się, ruszają ustami przy meldunkach i krzywią się przy strzale i trafieniu.
+
+## Stan gry (23.12.2026)
+
+**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, cztery mapy, noc i deszcz, różni żołnierze z ruchomą twarzą, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
 | Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
 |---|---|---|---|---|
@@ -148,12 +167,14 @@ Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie
 
 Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej. Tabela pochodzi sprzed dodania bomby. Potem obie wersje porównano obok siebie w tych samych miejscach map, przy włączonym w tle programie do projektowania, i klatka liczyła się tak samo długo.
 
+Po dodaniu nowych żołnierzy i pogody zmierzono na przemian starą i nową wersję (23.12.2026, w tle działało kilka innych programów, więc obie wypadły gorzej niż w tabeli). Prawdziwa gra, stara → nowa, kl./s: Miasto 55–58 → 43–59 (noc 47–57, deszcz 49–58), Zamek 33–54 → 55–59 (noc 53–60), Port 40–54 → 44–51 (deszcz 44–52), Las 38–45 → 41–45. Wczytanie mapy po kliknięciu „Graj”: Miasto 7,8 → 8,4 s, Zamek 8,2 → 8,0 s, Port 5,7 → 7,7 s, Las 6,4 → 10,8 s (pojedyncze pomiary).
+
 **Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na telefonie i padzie.
 
 **Znane słabości:**
 
-- W trybie z bombą boty często wybijają się nawzajem, zanim ktoś podłoży bombę. Wybuch bomby widać więc rzadziej, niż by się chciało.
-- W meczach botów na Normalnym atak wygrywa w Porcie ok. 60% rund, na pozostałych mapach 41–54%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
+- W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, w 65–70% w Porcie i tylko w ok. 30% w Lesie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
+- W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund, w Lesie czasem tylko 30%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
 - Boty nie udają podkładania, nie rzucają dymu i nie ustalają między sobą planu.
 - Ceny i zarobki są dobrane na podstawie meczów botów, nie prawdziwych graczy. Mogą wymagać poprawek.
 - Luneta ma jedno przybliżenie. Kółko myszy zmienia wtedy broń, a nie powiększenie.
@@ -170,7 +191,10 @@ Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście seku
 - Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście są ostre, ale z bliska widać, że gałęzie to płaskie obrazki.
 - W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
 - Przy pierwszym wczytaniu mapy obraz staje na kilka sekund (w testach 4–6). Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
-- Żołnierze mają nieruchome twarze, a w każdej drużynie wszyscy wyglądają tak samo. Przy szybkim biegu stopy nadal lekko się ślizgają.
+- Z bardzo bliska broda ma postrzępiony brzeg, a skóra jest trochę plamista. Dłonie i mundur mają wszyscy w drużynie takie same. Miny widać tylko z kilku metrów, dalej twarz jest nieruchoma.
+- W nocy i w deszczu światło lamp jest policzone na stałe: nie miga i nie rzuca cieni postaci. Kałuże odbijają niebo i jasność lamp, ale nie budynki ani żołnierzy.
+- Szumu deszczu nikt jeszcze nie słuchał i nie ocenił.
+- Przy szybkim biegu stopy nadal lekko się ślizgają.
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
@@ -185,11 +209,14 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/pojazdy.js` — ciężarówka i wózek widłowy w Porcie razem z kolizjami; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
+- `js/pogoda.js` — odmiany map: światło, lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
-- `testy/trudnosc.js` — porównanie poziomów trudności na symulowanym początkującym graczu.
+- `testy/trudnosc.js [poziom] [katalog] [ziarno] [tryb] [dzien|noc|deszcz]` — porównanie poziomów trudności na symulowanym początkującym graczu.
+- `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
+- `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
 - `testy/pietra.js <mapa> [mecze] [poziom]` — jak często boty bywają na piętrach, dachach i w podziemiach.
@@ -199,7 +226,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/sklep.js` — kasa, zakupy, wypłaty, nóż od tyłu, snajperka i zakupy botów.
 - `testy/bomba.js [mapa]` — każde zakończenie rundy, upuszczenie, przerwanie, zamiana stron, zniszczenia przy bombie.
 - `testy/rozkazy.js [mapa]` — chodzenie za graczem po schodach i przez drzwi, pilnowanie, odwołanie.
-- `testy/bomba-mecze.js [mapa] [mecze] [poziom] [ziarno]` — mecze botów z bombą: kto wygrywa i czym kończą się rundy.
+- `testy/bomba-mecze.js [mapa] [mecze] [poziom] [ziarno] [pogoda]` — mecze botów z bombą: kto wygrywa i czym kończą się rundy.
 - `testy/mecz-botow.js` — pełny mecz botów bez przeglądarki.
 - `index.html?auto` — pokaz: Twoją postacią też gra bot.
 

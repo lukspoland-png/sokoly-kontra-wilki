@@ -1,7 +1,7 @@
 // Zniszczenia bez przeglądarki: node testy/zniszczenia.js mapa [mecze] [poziom]
 // 1) po zburzeniu wszystkiego nikt nie może utknąć ani wypaść, 2) nowa runda odtwarza mapę co do bryły, 3) mecze botów kończą się przy ciągłym ostrzale mapy.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const nazwa = process.argv[2] || 'zamek', ile = +(process.argv[3] || 1), poziom = process.argv[4] || 'normalny'; let zle = 0; const blad = (...a) => { zle++; console.log('  ŹLE:', ...a); };
 const nowa = (z) => new GRA.Symulacja({ mapa: nazwa, doWygranej: 3, ziarno: z, gracze: ['A', 'A', 'A', 'B', 'B', 'B'].map((d, i) => ({ nazwa: 'g' + i, druzyna: d, bot: true })) });
 const s = nowa(5), w = s.swiat, m = s.mapa, naw = new GRA.Nawigacja(w, m.granice), N = m.grupy.length, slad = () => [w.ruch.length, w.kule.length, w.wzrok.length, [...w.kosz.values()].reduce((a, t) => a + t.length, 0), naw.w.length, naw.ile, naw.w.reduce((a, n) => a + n.s.length * (n.i + 1) + n.kara, 0).toFixed(3)].join('/');

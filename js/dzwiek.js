@@ -150,7 +150,7 @@
         case 'szklo': this.probka('szklo', p, { g: 1.5, zasieg: 55, echo: 0.2, los: 0.09 }); break;
         case 'butelka': this.probka('szklo', p, { g: 1.5, zasieg: 60, echo: 0.25, los: 0.06 }); break;
         case 'zaplon': if (!(o = this.kan(p, 60, 0.25))) return; this.sz(o, 'lowpass', 300, 1500, 0.7, 0.9, 0.5); this.sz(o, 'lowpass', 1400, 160, 0.8, 0.9, 0.9, 0.22); this.ton(o, 'sine', 70, 38, 0.6, 0.4); break;
-        case 'krok': if (!(o = this.kan(moj ? null : p, 19))) return; this.sz(o, 'lowpass', R(600, 900), 150, 1, moj ? 0.13 : 0.55, 0.09); this.ton(o, 'sine', R(85, 105), 50, moj ? 0.08 : 0.3, 0.06); break;
+        case 'krok': if (!(o = this.kan(moj ? null : p, this.pada ? 13 : 19))) return; if (this.pada && !(this.podDachem > 0.5)) this.sz(o, 'bandpass', R(1500, 2400), 700, 0.8, moj ? 0.05 : 0.2, 0.13); /* chlupnięcie */ this.sz(o, 'lowpass', R(600, 900), 150, 1, moj ? 0.13 : 0.55, 0.09); this.ton(o, 'sine', R(85, 105), 50, moj ? 0.08 : 0.3, 0.06); break;
         case 'skok': if (!(o = this.kan(moj ? null : p, 16))) return; this.sz(o, 'bandpass', 500, 1100, 1, 0.14, 0.13); break;
         case 'ladowanie': if (!(o = this.kan(moj ? null : p, 20))) return; this.sz(o, 'lowpass', 700, 120, 1, 0.4, 0.14); this.ton(o, 'sine', 90, 40, 0.4, 0.1); break;
         case 'przeladowanie': this.probka(WZOR['p_' + p.bron] ? 'p_' + p.bron : 'p_karabin', moj ? null : p, { g: moj ? 0.34 : 0.4, zasieg: 18, echo: 0.05, los: 0.02 }); break;
@@ -191,9 +191,20 @@
         const u = this.uszy, dx = o.x - u.x, dz = o.z - u.z, l = Math.hypot(dx, dz, o.y - u.y), k = Math.max(0, 1 - l / 26); q.g.gain.setTargetAtTime(k * k * 0.75 * Math.min(1, o.t), t, 0.08); q.b.frequency.setTargetAtTime(9000 / (1 + l * 0.2), t, 0.1); if (q.w) q.w.pan.setTargetAtTime(l > 0.6 ? GRA.clamp((dx * Math.cos(u.yaw) - dz * Math.sin(u.yaw)) / l, -1, 1) * 0.7 : 0, t, 0.05); }
       for (const [i, q] of this.og) if (!zyje.has(i)) { q.g.gain.setTargetAtTime(0, t, 0.12); q.s.stop(t + 0.6); this.og.delete(i); }
     }
+    // deszcz: szum i pojedyncze krople; pod dachem głuchy łomot o dach, w podziemiach prawie cisza. k = ile nieba nad głową (0..1)
+    deszcz(k, podZiemia) {
+      const c = this.c; if (!c || !this.ds) return; const t = c.currentTime, n = this.ds, g = podZiemia ? 0.025 : 0.05 + 0.10 * k; n.g.gain.setTargetAtTime(g, t, 0.25); n.b.frequency.setTargetAtTime(podZiemia ? 260 : 620 + 8400 * k * k, t, 0.25);
+    }
+    _deszczStart() {
+      const c = this.c, b = (this.dBuf = this.dBuf || bufor(c, 3.1, 2, (d, sr) => {
+        let a = 0; for (let i = 0; i < d.length; i++) { a += 0.55 * (los() * 2 - 1 - a); d[i] = a * 0.34; }
+        for (let i = 0; i < 1500; i++) { const o = (los() * (d.length - 900)) | 0, f = R(1400, 5200), v = 0.12 + 0.5 * Math.pow(los(), 4), n = (sr * R(0.004, 0.014)) | 0; for (let j = 0; j < n; j++) d[o + j] += v * Math.sin((TAU * f * j) / sr) * Math.exp((-5 * j) / n); }
+        const p = (sr * 0.1) | 0, N = d.length - p; for (let i = 0; i < p; i++) d[i] = d[i] * (i / p) + d[N + i] * (1 - i / p); // koniec przechodzi w początek bez trzasku
+      })), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopEnd = 3; f.type = 'lowpass'; f.frequency.value = 7000; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(this.gluchy); s.start(); this.ds = { g, b: f }; return s;
+    }
     // cichy podkład otoczenia
-    tlo(n) {
-      this._tlo = n; if (!this.c || !n) return; this.stopTlo(); this.miejsce(n); const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.szum; s.loop = true; b.type = 'lowpass'; b.frequency.value = n === 'miasto' ? 190 : n === 'port' ? 620 : 420; g.gain.value = n === 'miasto' ? 0.09 : n === 'port' ? 0.05 : 0.035; l.frequency.value = n === 'port' ? 0.21 : 0.13; lg.gain.value = n === 'port' ? 0.03 : 0.014; l.connect(lg); lg.connect(g.gain); s.connect(b); b.connect(g); g.connect(this.gluchy); s.start(); l.start(); this._t = [s, l];
+    tlo(n, pada) {
+      this._tlo = n; if (pada !== undefined) this.pada = pada; if (!this.c || !n) return; this.stopTlo(); this.miejsce(n); const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.szum; s.loop = true; b.type = 'lowpass'; b.frequency.value = n === 'miasto' ? 190 : n === 'port' ? 620 : 420; g.gain.value = n === 'miasto' ? 0.09 : n === 'port' ? 0.05 : 0.035; l.frequency.value = n === 'port' ? 0.21 : 0.13; lg.gain.value = n === 'port' ? 0.03 : 0.014; l.connect(lg); lg.connect(g.gain); s.connect(b); b.connect(g); g.connect(this.gluchy); s.start(); l.start(); this._t = [s, l]; this.ds = null; if (this.pada) this._t.push(this._deszczStart());
       if (n === 'las') this._pt = setInterval(() => { if (Math.random() < 0.55 && this.c.state === 'running') { const o = this.kan({ x: this.uszy.x + R(-20, 20), y: 6, z: this.uszy.z + R(-20, 20) }, 45); if (!o) return; const f = R(2300, 3900), k = 2 + (Math.random() * 4 | 0); for (let i = 0; i < k; i++) this.ton(o, 'sine', f * R(0.9, 1.2), f * R(0.8, 1.3), 0.05, 0.09, i * 0.13); } }, 1900);
     }
     stopTlo() { if (this._t) for (const s of this._t) s.stop(); this._t = null; clearInterval(this._pt); }

@@ -1,0 +1,20 @@
+// Noc i deszcz: node testy/pogoda.js
+// 1) dzień jest domyślny i bez zmian, 2) nocą i w deszczu ściany, przejścia i miejsca startu są te same, 3) boty widzą i słyszą gorzej, w świetle lampy i po strzale widać lepiej.
+const fs = require('fs'), vm = require('vm'), path = require('path'), K = path.join(__dirname, '..'); let zle = 0;
+const ok = (n, w, o) => { if (!w) zle++; console.log(`${w ? 'dobrze' : 'ŹLE   '}  ${n}${o ? ': ' + o : ''}`); };
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
+const gr = [0, 1].map((i) => ({ nazwa: 'B' + i, druzyna: i ? 'B' : 'A', bot: true })), sym = (mapa, pogoda) => new GRA.Symulacja({ mapa, pogoda, ziarno: 3, gracze: gr });
+for (const m of ['zamek', 'las', 'miasto', 'port']) {
+  const d = sym(m); ok(`${m}: bez wyboru jest dzień`, d.mapa.pogoda === 'dzien' && GRA.zasiegWzroku(d, d.gracze[1], 80) === 80);
+  for (const p of ['noc', 'deszcz']) { if (!GRA.POGODA_MAP[m].includes(p)) { ok(`${m}: ${p} niedostępna, zostaje dzień`, sym(m, p).mapa.pogoda === 'dzien'); continue; }
+    const s = sym(m, p), br = (q) => q.mapa.bryly.map((b) => [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.mat, b.kule, b.wzrok, b.ruch].join()).join(';'), g = s.gracze[1], W = GRA.POGODY[p];
+    ok(`${m} ${p}: te same ściany, starty i punkty`, br(s) === br(d) && JSON.stringify(s.mapa.punkty) === JSON.stringify(d.mapa.punkty) && s.gracze.every((q, i) => q.x === d.gracze[i].x && q.z === d.gracze[i].z));
+    ok(`${m} ${p}: świeci więcej lamp niż w dzień`, s.mapa.swiatla.length > d.mapa.ksztalty.filter((k) => k.typ === 'lampa' || k.typ === 'pochodnia').length - 1, s.mapa.swiatla.length + '');
+    Object.assign(g, { x: 900, y: 0, z: 900, ostStrzal: -99 }); s.czas = 50; const c80 = GRA.zasiegWzroku(s, g, 80), c45 = GRA.zasiegWzroku(s, g, 45); ok(`${m} ${p}: boty widzą krócej`, c80 <= W.daleko && c45 <= 45 * W.wzrok + 1e-9 && c45 > 15, `Normalny ${c80.toFixed(0)} m, Łatwy ${c45.toFixed(0)} m`);
+    g.ostStrzal = s.czas - 0.3; ok(`${m} ${p}: strzał zdradza na chwilę`, GRA.zasiegWzroku(s, g, 80) > c80); g.ostStrzal = s.czas - 2; ok(`${m} ${p}: po chwili znowu krócej`, GRA.zasiegWzroku(s, g, 80) === c80);
+    if (p === 'noc') { const l = s.mapa.swiatla[0]; Object.assign(g, { x: l.x, y: l.y - 1.5, z: l.z }); const j = GRA.zasiegWzroku(s, g, 80); ok(`${m} noc: pod lampą widać dalej, ale nie jak w dzień`, j > c80 && j < 80, j.toFixed(0) + ' m'); }
+    if (p === 'deszcz') ok(`${m} deszcz: kroki słychać z mniejszej odległości`, W.kroki < 1, `${(13 * W.kroki).toFixed(1)} m zamiast 13 m`); }
+}
+// ten sam wróg 35 m przed botem: w dzień zauważony, w ciemności nie
+for (const [p, ma] of [['dzien', true], ['noc', false]]) { const s = sym('miasto', p), b = new GRA.Boty(s, 'normalny'), [a, w] = s.gracze; s.faza = 'walka'; s.licznik = 99; s.mapa.swiatla = []; s.swiat.widac = () => true; Object.assign(a, { x: 0, y: 0, z: 25.5, yaw: -Math.PI / 2 }); Object.assign(w, { x: 35, y: 0, z: 25.5 }); const B = b.lista[0]; B.yaw = a.yaw; for (let i = 0; i < 6; i++) B._wzrok(0.08); ok(`Miasto ${p}: wróg 35 m dalej ${ma ? 'zauważony' : 'niewidoczny'}`, !!B.cel === ma); }
+console.log(zle ? `ŹLE: ${zle}` : 'OK'); process.exit(zle ? 1 : 0);

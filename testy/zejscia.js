@@ -2,7 +2,7 @@
 // node testy/zejscia.js [mapa]
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 let zle = 0;
 for (const mapa of process.argv[2] ? [process.argv[2]] : ['zamek', 'miasto', 'port', 'las']) {
   const s = new GRA.Symulacja({ mapa, doWygranej: 3, ziarno: 5, gracze: ['A', 'B'].map((d, i) => ({ nazwa: 'g' + i, druzyna: d, bot: i > 0 })) }), g = s.gracze[0], naw = new GRA.Nawigacja(s.swiat, s.mapa.granice);

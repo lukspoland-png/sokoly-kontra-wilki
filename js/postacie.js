@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const GRA = G.GRA, Z = GRA.zasoby;
-  GRA.ZASOBY_POSTACI = ['m_zolnierzA', 'm_zolnierzB', 'szkielet', 'm_m4', 'm_dlonie', 'skora'];
+  GRA.ZASOBY_POSTACI = ['m_zolnierzA', 'm_zolnierzB', 'szkielet', 'glowy', 'm_m4', 'm_dlonie', 'skora'];
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z), kw = () => new THREE.Quaternion();
   const STROJ = { A: { plamy: ['#707d8b', '#4e5967', '#99a4ad', '#2b333d'] }, B: { plamy: ['#998263', '#705940', '#b39e7d', '#403021'] } };
 
@@ -105,6 +105,8 @@
     };
     m.customProgramCacheKey = () => 'dlon' + d; return (pamD[d] = m);
   }
+  // lewa dłoń jako lustrzane odbicie prawej
+  const lustro = (g) => { const h = g.clone(); for (const n of ['position', 'normal']) { const a = h.attributes[n]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)); a.needsUpdate = true; } if (h.attributes.tangent) h.deleteAttribute('tangent'); const x = h.index; if (x) for (let i = 0; i < x.count; i += 3) { const t = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, t); } h.computeBoundingSphere(); return h; };
   function cazki() { // szczypce do przewodów: dwa ramiona na sworzniu
     const g = new THREE.Group(), st = new THREE.MeshStandardMaterial({ color: 0x9aa0a4, roughness: 0.35, metalness: 0.85 }), gu = new THREE.MeshStandardMaterial({ color: 0xc8372a, roughness: 0.7 }); for (const z of [1, -1]) { const r = new THREE.Group(), a = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.008, 0.055), st), b = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0075, 0.11, 10), gu); a.position.set(z * 0.0055, 0, -0.03); b.rotation.x = Math.PI / 2; b.rotation.z = z * -0.12; b.position.set(z * 0.014, 0, 0.055); r.add(a, b); g.add(r); if (z > 0) g.a = r; else g.d = r; } const s = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.012, 12), st); g.add(s); return g;
   }
@@ -126,7 +128,7 @@
       if (this.g) return; this.g = new THREE.Group(); this.sc.add(this.g); this.m = {}; this.dl = []; const dlon = (b, n) => { const g = Z.geo('m_dlonie', n); g.computeBoundingSphere(); const m = new THREE.Mesh(g); m.name = n; m.frustumCulled = false; b.add(m); this.dl.push(m); return m; };
       for (const n of GRA.KOLEJNOSC) { const b = (this.m[n] = new THREE.Group()), br = GRA.bronModel(n); b.br = br; b.add(br); b.visible = false; for (const k of ['magazynek', 'zamek', 'czolenko']) b[k] = br.getObjectByName(k); if (DLUGA[n]) { b.p = dlon(b, 'kar_p'); b.l = dlon(b, 'kar_l'); b.mg = dlon(b, 'kar_m'); b.mg.visible = false; } else if (n === 'pistolet') { b.p = dlon(b, 'pis_p'); b.l = dlon(b, 'pis_l'); } else if (n === 'noz') { b.p = dlon(b, 'kar_p'); b.p.geometry = chudyRekaw(b.p.geometry); } else b.p = dlon(b, 'gra_p'); this.g.add(b); }
       // bomba w dłoniach (podkładanie) i cążki (rozbrajanie)
-      if (GRA.modelBomby) { const b = (this.mb = new THREE.Group()); b.b = GRA.modelBomby(); b.b.zegar('--:--'); b.add(b.b); b.l = dlon(b, 'kar_l'); b.p = dlon(b, 'gra_p'); b.c = cazki(); b.add(b.c); b.visible = false; this.g.add(b); }
+      if (GRA.modelBomby) { const b = (this.mb = new THREE.Group()); b.b = GRA.modelBomby(); b.b.zegar('--:--'); b.add(b.b); b.l = dlon(b, 'kar_l'); b.p = dlon(b, 'gra_p'); b.q = dlon(b, 'gra_p'); b.q.geometry = lustro(b.q.geometry); b.c = cazki(); b.add(b.c); b.visible = false; this.g.add(b); }
       this.ogien = new THREE.Sprite(new THREE.SpriteMaterial({ map: gwiazda(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); this.ogien.visible = false; this.g.add(this.ogien);
       // czerwona kropka i lekko zabarwione szkło
       const kc = document.createElement('canvas'); kc.width = kc.height = 64; const q = kc.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,170,1)'); gr.addColorStop(0.2, 'rgba(255,50,30,1)'); gr.addColorStop(0.34, 'rgba(255,20,10,.55)'); gr.addColorStop(1, 'rgba(255,0,0,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
@@ -135,7 +137,7 @@
       const sz = (this.szklo = new THREE.Mesh(new THREE.PlaneGeometry(SZ.w * 2, SZ.h * 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { niebo: { value: new THREE.Color(0.6, 0.75, 1) }, faza: { value: 0 } }, vertexShader: 'varying vec2 u; varying vec3 v; varying vec3 n; void main(){ u = uv * 2.0 - 1.0; vec4 p = modelViewMatrix * vec4(position, 1.0); v = normalize(-p.xyz); n = normalize(normalMatrix * vec3(0.0, 0.16, 1.0)); gl_Position = projectionMatrix * p; }',
         fragmentShader: 'uniform vec3 niebo; uniform float faza; varying vec2 u; varying vec3 v; varying vec3 n; void main(){ float f = 0.17 + 0.70 * pow(1.0 - abs(dot(v, n)), 2.2); vec3 r = reflect(-v, n); float sm = smoothstep(0.10, 0.0, abs(u.x * 0.9 + u.y * 0.45 - 0.35 + faza + r.x * 0.6)) * 0.22 + smoothstep(0.04, 0.0, abs(u.x * 0.9 + u.y * 0.45 - 0.08 + faza + r.x * 0.6)) * 0.14; float br = smoothstep(0.80, 1.0, max(abs(u.x), abs(u.y))); vec3 pow_ = mix(vec3(0.35, 0.62, 1.0), vec3(1.0, 0.45, 0.30), clamp(0.5 + u.y * 0.6 + r.x, 0.0, 1.0)); vec3 c = niebo * f + pow_ * (f * 0.55 + br * 0.10) + sm; gl_FragColor = vec4(c, clamp(f * 0.9 + sm + br * 0.22, 0.0, 0.85)); }' }))); sz.position.set(0, OPT, SZ.z + 0.002); sz.renderOrder = 2; this.kolim = new THREE.Group(); this.kolim.add(this.kropka, sz); this.m.karabin.add(this.kolim);
       // odbicia na metalu: proste studio (niebo, horyzont, ziemia) zamiast czerni
-      this.oto = {};
+      this.oto = {}; this.jasno = 1; // jak jasno jest tam, gdzie stoi gracz (noc, deszcz)
     }
     otoczenie(ren, sw) { // mapa odbić z barw światła mapy
       const id = [sw.gora, sw.dol].join(); if (!this.oto[id]) { const s = new THREE.Scene(), g = new THREE.SphereGeometry(5, 24, 16), c = [], p = g.attributes.position, a = new THREE.Color(sw.gora), b = new THREE.Color(sw.dol), k = new THREE.Color(); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 5, x = p.getX(i) / 5; if (y > 0) k.copy(a).multiplyScalar(0.55 + 1.6 * Math.exp(-Math.pow((y - 0.55) * 4, 2)) + (x < -0.5 ? 1.3 : 0)); else k.copy(b).multiplyScalar(0.35 + 0.3 * (1 + y)); c.push(k.r, k.g, k.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); const pm = new THREE.PMREMGenerator(ren); this.oto[id] = pm.fromScene(s, 0.03).texture; pm.dispose(); g.dispose(); }
@@ -144,10 +146,10 @@
     ustaw(druzyna) { this.przygotuj(); this.s = true; const m = matDloni(druzyna); for (const d of this.dl) d.material = m; this.pop = ''; this.po = 0; this.rz = null; }
     cios(mocny) { this.ct = 0; this.cm = mocny; this.strona = mocny ? 1 : -(this.strona || -1); } // kolejne szybkie cięcia na przemian z prawej i z lewej
     _bomba(r, dt) { // podkładanie: dłonie trzymają skrzynkę i wstukują kod; rozbrajanie: cążki przecinają kolejne przewody
-      const m = this.mb, k = plyn(this.bo, 0.5, 1); m.visible = this.bo > 0.5 && !!r; if (!m.visible) return; const t = (this.boT = (this.boT || 0) + dt), po = r.co === 'podklada', u = r.t / r.ile; m.b.visible = po; m.l.visible = true; m.c.visible = !po;
+      const m = this.mb, k = plyn(this.bo, 0.5, 1); m.visible = this.bo > 0.5 && !!r; if (!m.visible) return; const t = (this.boT = (this.boT || 0) + dt), po = r.co === 'podklada', u = r.t / r.ile; m.b.visible = po; m.l.visible = po; m.q.visible = m.c.visible = !po;
       m.position.set(0, -0.17 - (1 - k) * 0.3 - (po ? plyn(u, 0.75, 1) * 0.07 : 0), -0.46); m.rotation.set(po ? 0.42 : 0.12, 0, 0);
       if (po) { m.b.position.set(-0.01, 0.0, 0); m.b.scale.setScalar(0.56); const s = Math.abs(Math.sin(t * 7)) * 0.012; m.l.position.set(-0.085, 0.045, 0.19); m.l.rotation.set(0, -0.35, 0.1); m.p.position.set(0.040, 0.105 - s, 0.075); m.p.rotation.set(-0.55, 0.25, 0.1); }
-      else { const c = Math.sin(t * 2.6), sc = plyn(Math.max(0, Math.sin(t * 2.6)), 0.55, 1); m.p.position.set(0.045 + c * 0.012, -0.005, 0.05 + Math.cos(t * 1.3) * 0.012); m.p.rotation.set(-0.5, 0.35, 0.1); m.l.position.set(-0.115, -0.03, 0.20); m.l.rotation.set(0.1, -0.15, 0.2); m.c.scale.setScalar(1.35); m.c.position.set(0.030 + c * 0.012, 0.055, -0.045 + Math.cos(t * 1.3) * 0.012); m.c.rotation.set(0.25, 0.42, 0.2); m.c.a.rotation.y = 0.05 + (1 - sc) * 0.16; m.c.d.rotation.y = -0.05 - (1 - sc) * 0.16; }
+      else { const c = Math.sin(t * 2.6), sc = plyn(Math.max(0, Math.sin(t * 2.6)), 0.55, 1); const oz = Math.cos(t * 1.3) * 0.012, ox = c * 0.012, roz = (1 - sc) * 0.022; m.p.position.set(0.062 + roz + ox, -0.005, 0.05 + oz); m.p.rotation.set(-0.5, 0.35, 0.1); m.q.position.set(-0.062 - roz + ox, -0.005, 0.05 + oz); m.q.rotation.set(-0.5, -0.35, -0.1); m.c.scale.setScalar(1.35); m.c.position.set(ox, 0.055, -0.045 + oz); m.c.rotation.set(0.25, 0, 0); m.c.a.rotation.y = 0.05 + (1 - sc) * 0.16; m.c.d.rotation.y = -0.05 - (1 - sc) * 0.16; }
     }
     strzal(b) { this.kick = Math.min(1.6, this.kick + (b === 'strzelba' || b === 'snajperka' ? 1.5 : b === 'tur' ? 0.75 : 1)); this.pompa = b === 'strzelba' ? 0.62 : b === 'snajperka' ? ZAMEK : 0; this.og = 0.045; this.bok = (Math.random() - 0.5) * 2; this.ogien.material.rotation = Math.random() * 6; }
     aktualizuj(g, dt, mx, my, aspekt) {

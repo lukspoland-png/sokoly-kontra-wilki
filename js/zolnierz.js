@@ -37,17 +37,32 @@
     if (KM[d + jak]) return KM[d + jak]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), l = GRA.losowy(8); g.fillStyle = d === 'A' ? '#2b323b' : '#4a3b28'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 32) { g.fillStyle = d === 'A' ? '#3d4651' : '#66533a'; g.fillRect(0, y + 6, 128, 18); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, y + 24, 128, 3); for (let x = 0; x < 128; x += 32) g.fillRect(x, y + 6, 2, 18); } const o = g.getImageData(0, 0, 128, 128); for (let i = 0; i < o.data.length; i += 4) { const v = (l() - 0.5) * 22; for (let k = 0; k < 3; k++) o.data[i + k] += v; } g.putImageData(o, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (KM[d + jak] = GRA.oprawa(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), {}));
   }
   const matP = {};
-  function material(d, jak) {
-    const id = d + jak; if (matP[id]) return matP[id]; const n = 'm_zolnierz' + d, t = (k) => { const q = Z.tex(n, k); q.anisotropy = 8; return q; }; let m;
+  // własna naszywka na prawym ramieniu, rysowana w shaderze w układzie spoczynku, więc jedzie razem z rękawem
+  const NASZ = () => `uniform vec4 nasP; varying vec3 vNas;
+float znakN(vec2 p){ int n = int(nasP.w); float r = length(p);
+ if (n == 0) return step(abs(p.x - 0.12 + p.y * 0.45 - (p.y > 0.0 ? 0.0 : 0.02)), 0.20 - 0.20 * abs(p.y) + (p.y * p.y < 0.02 ? 0.12 : 0.0)) * step(abs(p.y), 0.80);
+ if (n == 1) { float k = mod(atan(p.x, p.y) + 6.9115, 1.25664) - 0.62832; return step(r, 0.74 * mix(1.0, 0.44, abs(k) / 0.62832)); }
+ if (n == 2) return step(-0.50, p.y) * max(step(p.y, 0.62 - 1.35 * abs(p.x + 0.18)), step(p.y, 0.22 - 1.25 * abs(p.x - 0.36)));
+ if (n == 3) return step(r, 0.68) * step(0.56, length(p - vec2(0.30, 0.16)));
+ if (n == 4) return step(length(p - vec2(0.46, 0.0)), 0.80) * step(length(p + vec2(0.46, 0.0)), 0.80) * step(0.045, abs(p.x));
+ return max(step(length((p + vec2(0.0, 0.26)) * vec2(0.9, 1.15)), 0.36), max(step(length(vec2(abs(p.x) - 0.42, p.y - 0.22)), 0.17), step(length(p - vec2(0.0, 0.46)), 0.18))); }`;
+  const NAS_R = '\n if (vNas.z > 0.25 && abs(vNas.x) < 1.0 && abs(vNas.y) < 1.0) { float rm = step(0.84, max(abs(vNas.x), abs(vNas.y))); diffuseColor.rgb = mix(mix(vec3(0.030, 0.034, 0.040), nasP.rgb, znakN(vNas.xy)), nasP.rgb * 0.7, rm); }';
+  function material(d, jak, wy) {
+    const id = wy.id + jak; if (matP[id]) return matP[id]; const n = 'm_zolnierz' + d, t = (k) => { const q = Z.tex(n, k); q.anisotropy = 8; return q; }; let m;
     if (jak === 'niska') m = new THREE.MeshLambertMaterial({ map: t('diff') });
     else m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), aoMap: t('arm'), aoMapIntensity: 0.8, metalness: 1, roughness: 1 });
-    m.onBeforeCompile = (s) => {
+    m.color.setRGB(...wy.bar); m.onBeforeCompile = (s) => {
+      s.uniforms.grubP = { value: wy.grub }; const w0 = wzor(), pa = w0.poz[w0.nr.upperarm_r], os = w0.poz[w0.nr.lowerarm_r].clone().sub(pa), sr = pa.clone().addScaledVector(os, 0.77); os.normalize(); const nz = v3(-0.2, 1, 0).addScaledVector(os, -v3(-0.2, 1, 0).dot(os)).normalize(), bo = v3().crossVectors(os, nz);
+      Object.assign(s.uniforms, { nasP: { value: new THREE.Vector4(...(d === 'A' ? [0.42, 0.66, 1.0] : [1.0, 0.50, 0.16]), wy.zn) }, nasS: { value: sr }, nasO: { value: os }, nasB: { value: bo }, nasN: { value: nz } }); s.fragmentShader = NASZ() + '\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + NAS_R);
+      s.vertexShader = 'uniform float grubP; uniform vec3 nasS, nasO, nasB, nasN; varying vec3 vNas;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec3 dN = position - nasS; vNas = vec3(dot(dN, nasB) / 0.032, -dot(dN, nasO) / 0.032, abs(dot(dN, nasN)) < 0.10 ? dot(normal, nasN) : -1.0); }\n { float kG = grubP * smoothstep(1.50, 1.38, position.y) * smoothstep(0.45, 0.85, position.y); transformed.x += kG * clamp(position.x, -0.17, 0.17); transformed.z += kG * 1.6 * clamp(position.z - 0.02, -0.16, 0.10); }');
+      // noc i deszcz: opaski i naszywki drużyny są odblaskowe, a krawędź sylwetki łapie światło księżyca, żeby wroga dało się zobaczyć i rozpoznać
+      if (GRA.wariant) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 kO = diffuseColor.rgb; float oP = ${d === 'A' ? 'smoothstep(0.10, 0.30, kO.b - max(kO.r, kO.g * 0.9))' : 'smoothstep(0.16, 0.40, kO.r - kO.b * 1.2 - kO.g * 0.35)'}; float kR = pow(1.0 - max(0.0, dot(normal, normalize(vViewPosition))), 2.5); outgoingLight += ${GRA.wariant === 'N' ? (d === 'A' ? 'kO * oP * 0.40 + vec3(0.016, 0.034, 0.080) * kR + kO * 0.045' : 'kO * oP * 0.38 + vec3(0.070, 0.040, 0.018) * kR + kO * 0.062') : 'kO * oP * 0.22'}; }\n#include <opaque_fragment>`);
       if (jak === 'niska') return; s.uniforms.splot = { value: splot() };
       s.fragmentShader = 'uniform sampler2D splot;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 armP = texture2D(roughnessMap, vMapUv).rgb; float tkP = smoothstep(0.7, 0.8, armP.g); float spP = texture2D(splot, vMapUv * 90.0).r - 0.5; diffuseColor.rgb *= 1.0 + spP * 0.42 * tkP;')
         // proste odbicie nieba w szkle i na plastiku, gdy mapa nie ma pełnych odbić
-        .replace('#include <opaque_fragment>', '#ifndef USE_ENVMAP\n { vec3 rP = reflect(-normalize(vViewPosition), normal); vec3 rS = (vec4(rP, 0.0) * viewMatrix).xyz; float glP = (1.0 - armP.g) * (1.0 - armP.g); float frP = 0.05 + 0.6 * pow(1.0 - max(0.0, dot(normal, normalize(vViewPosition))), 4.0); outgoingLight += mix(vec3(0.10, 0.09, 0.08), vec3(0.62, 0.72, 0.86), smoothstep(-0.15, 0.45, rS.y)) * frP * glP * 1.1; }\n#endif\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', '#ifndef USE_ENVMAP\n { vec3 rP = reflect(-normalize(vViewPosition), normal); vec3 rS = (vec4(rP, 0.0) * viewMatrix).xyz; float glP = (1.0 - armP.g) * (1.0 - armP.g); float frP = 0.05 + 0.6 * pow(1.0 - max(0.0, dot(normal, normalize(vViewPosition))), 4.0); outgoingLight += mix(vec3(0.10, 0.09, 0.08), vec3(0.62, 0.72, 0.86) * odbS, smoothstep(-0.15, 0.45, rS.y)) * frP * glP * 1.1; }\n#endif\n#include <opaque_fragment>');
     };
-    m.customProgramCacheKey = () => 'zolnierz' + (jak === 'niska'); return (matP[id] = GRA.oprawa(m, {}));
+    m.customProgramCacheKey = () => 'zolnierz' + (jak === 'niska') + (GRA.wariant ? d : ''); return (matP[id] = GRA.oprawa(m, {}));
   }
 
   // ---------------------------------------------------------------- mieszanie ruchu
@@ -74,15 +89,16 @@
   let LOD = [7, 24], MC = null; const PUDLO = new THREE.BoxGeometry(1, 1, 1);
 
   GRA.Postac = class {
-    constructor(scena, druzyna, nazwa, swoj, jak) {
+    constructor(scena, druzyna, nazwa, swoj, jak, nr) {
+      const wy = (this.wyglad = GRA.WYGLAD[druzyna][(nr || 0) % 3]), cz = (l) => GRA.cialoPostaci(geo(druzyna, l), druzyna, l, wy.bez, wy.id);
       const w = wzor(); this.k = w.lok.map((p, i) => { const b = new THREE.Bone(); b.name = w.kosci[i]; b.position.copy(p); return b; }); w.rodz.forEach((r, i) => r >= 0 && this.k[r].add(this.k[i])); this.K = {}; w.kosci.forEach((n, i) => (this.K[n] = this.k[i]));
       this.szk = new THREE.Skeleton(this.k, w.poz.map((p) => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z))); this.grupa = new THREE.Group(); this.grupa.rotation.order = 'YXZ'; this.cialo = new THREE.Group(); this.grupa.add(this.cialo); this.cialo.add(this.k[0]); this.cialo.position.y = 0.027;
-      this.lod = ['0', '1', '2'].map((l, i) => { const m = new THREE.SkinnedMesh(geo(druzyna, l), material(druzyna, jak)); m.bind(this.szk, new THREE.Matrix4()); m.frustumCulled = true; m.boundingSphere = m.geometry.boundingSphere; m.receiveShadow = true; m.visible = i === 1; m.name = 'zolnierz' + l; this.cialo.add(m); return m; });
+      this.lod = ['0', '1', '2'].map((l, i) => { const m = new THREE.SkinnedMesh(cz(l), material(druzyna, jak, wy)); m.bind(this.szk, new THREE.Matrix4()); m.frustumCulled = true; m.boundingSphere = m.geometry.boundingSphere; m.receiveShadow = true; m.visible = i === 1; m.name = 'zolnierz' + l; this.cialo.add(m); return m; }); this.glowa = new GRA.Glowa(wy.id, jak, this.szk, this.cialo);
       this.bron = {}; for (const n of GRA.KOLEJNOSC) { const b = (this.bron[n] = GRA.bronModel(n, jak !== 'wysoka')); b.visible = false; b.rotation.order = 'YXZ'; b.mag = b.getObjectByName('magazynek'); b.czo = b.getObjectByName('czolenko'); this.grupa.add(b); }
       this.kam = new THREE.SkinnedMesh(geoKamizelki(druzyna), matKamizelki(druzyna, jak)); this.kam.bind(this.szk, new THREE.Matrix4()); this.kam.frustumCulled = false; this.kam.visible = false; this.cialo.add(this.kam);
       this.cien = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: GRA.teksturaKropki(), color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false })); this.cien.rotation.x = -Math.PI / 2; this.cien.position.y = 0.025; this.grupa.add(this.cien);
       if (jak !== 'niska') { // bryły rzucające cień: widzi je tylko kamera słońca (warstwa 3)
-        GRA.cienieRuchome = true; const mc = MC || (MC = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })), c = (this.rzuca = new THREE.SkinnedMesh(geo(druzyna, jak === 'wysoka' ? '1' : '2'), mc)); c.bind(this.szk, new THREE.Matrix4()); c.frustumCulled = false; c.layers.set(3); this.cialo.add(c);
+        GRA.cienieRuchome = true; const mc = MC || (MC = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })), c = (this.rzuca = new THREE.SkinnedMesh(GRA.cialoPostaci(geo(druzyna, jak === 'wysoka' ? '1' : '2'), druzyna, jak === 'wysoka' ? '1' : '2', wy.bez.filter((n) => n === 'plecak'), wy.id + 'c'), mc)); c.bind(this.szk, new THREE.Matrix4()); c.frustumCulled = false; c.layers.set(3); this.cialo.add(c);
         const kl = (n, x, y, z, w, h, d) => { const q = new THREE.Mesh(PUDLO, mc); q.scale.set(w, h, d); q.position.set(x, y, z); q.layers.set(3); this.bron[n].add(q); }; kl('karabin', 0, 0.02, -0.42, 0.022, 0.022, 0.34); kl('karabin', 0, 0.02, -0.14, 0.05, 0.06, 0.32); kl('karabin', 0, 0, 0.12, 0.04, 0.085, 0.2); kl('karabin', 0, 0, 0.3, 0.035, 0.09, 0.16); kl('karabin', 0, -0.13, 0, 0.025, 0.17, 0.06); kl('karabin', 0, 0.09, 0.03, 0.04, 0.045, 0.08); kl('pistolet', 0, 0.05, -0.08, 0.03, 0.04, 0.2); kl('noz', 0, 0.08, 0.075, 0.006, 0.17, 0.032); for (const n of ['strzelba', 'pm', 'kos', 'snajperka', 'tur']) { const s = n !== 'pm'; if (n === 'snajperka') { kl(n, 0, 0.033, -0.6, 0.026, 0.026, 0.22); kl(n, 0, 0.088, -0.01, 0.045, 0.045, 0.33); } if (n === 'kos' || n === 'tur') kl(n, 0, -0.08, -0.06, n === 'tur' ? 0.06 : 0.022, 0.13, n === 'tur' ? 0.11 : 0.045); kl(n, 0, 0.018, s ? -0.33 : -0.27, 0.035, 0.045, s ? 0.44 : 0.33); kl(n, 0, 0.02, 0, 0.04, 0.07, 0.22); kl(n, 0, 0, 0.24, 0.035, 0.08, 0.2); if (!s) kl(n, 0, -0.09, -0.065, 0.022, 0.17, 0.045); }
       } else GRA.cienieRuchome = false;
       if (swoj) {
@@ -120,7 +136,7 @@
     ustawPoze(rozw) { const w = wzor(), q = this.poza.q, k = this.k; for (let i = 0, j = 0; i < w.lanc.length; i++, j += 4) k[w.lanc[i]].quaternion.set(q[j], q[j + 1], q[j + 2], q[j + 3]).normalize(); k[0].position.copy(w.lok[0]).addScaledVector(this.poza.p, rozw || 1); }
     // g - stan gracza; x,y,z - pozycja wygładzona między krokami; kam - kamera (poziom szczegółów)
     aktualizuj(g, x, y, z, dt, kam, swiat) {
-      const G3 = this.grupa, K = this.K, w = wzor(), sc = this.cialo; this.t += dt; const odl = kam ? kam.position.distanceTo(A1.set(x, y + 1, z)) * (kam.fov / 75) : 5, kL = this.bliz, nl = odl < LOD[0] * kL ? 0 : odl < LOD[1] * kL ? 1 : 2; this.lod.forEach((m, i) => (m.visible = i === nl && !this.ukryty)); this.poziom = nl; this.kam.visible = g.pancerz > 0 && !this.ukryty;
+      const G3 = this.grupa, K = this.K, w = wzor(), sc = this.cialo; this.t += dt; const odl = kam ? kam.position.distanceTo(A1.set(x, y + 1, z)) * (kam.fov / 75) : 5, kL = this.bliz, nl = odl < LOD[0] * kL ? 0 : odl < LOD[1] * kL ? 1 : 2; this.lod.forEach((m, i) => (m.visible = i === nl && !this.ukryty)); this.poziom = nl; this.glowa.poziom(nl, !this.ukryty); this.kam.visible = g.pancerz > 0 && !this.ukryty;
       if (!g.zywy) return this.umiera(g, x, y, z, dt, swiat);
       if (!this.zyl) { this.zyl = true; this.pad = 0; this.dol = null; this.palS = {}; for (const n in this.bron) this.bron[n].visible = false; this.stopy.l.m = this.stopy.r.m = 0; }
       const kucC = clamp((GRA.POSTAC.H_STOI - g.h) / (GRA.POSTAC.H_STOI - GRA.POSTAC.H_KUCA), 0, 1), gl = (s) => 1 - Math.exp(-dt * s); this.kuc += (kucC - this.kuc) * gl(13); this.kick *= Math.exp(-dt * 15); this.bol *= Math.exp(-dt * 7);
@@ -140,7 +156,7 @@
       const n = g.bron, kar = !!DLUGA[n], srt = n === 'strzelba', pis = n === 'pistolet', gr = !kar && !pis, poch = g.pitch, pr = A7.set(c, 0, -s).clone(); if (this.cel !== n || !this.bron[n].visible) { if (this.cel !== n) this.zmiana = 1; this.cel = n; for (const q in this.bron) { const b = this.bron[q]; b.visible = q === n; if (q !== n) this.grupa.remove(b); else if (b.parent !== this.grupa) this.grupa.add(b); } } /* w scenie zostaje tylko broń trzymana w ręku: niewidoczne też kosztują */ this.zmiana = Math.max(0, this.zmiana - dt * 3.4);
       const skr = kar ? -0.55 : pis ? -0.08 : 0.2, prz = -0.10 - V * 0.012 - ku * 0.16 - (g.robi ? 0.34 : 0), rz = this.rzutFaza(g, dt), SP = ['spine_01', 'spine_02', 'spine_03'];
       SP.forEach((k, i) => { const wa = [0.45, 0.75, 1][i], b = K[k]; b.getWorldQuaternion(Q1); Q2.setFromAxisAngle(OY, g.yaw + (skr + rz.skr) * wa); Q2.multiply(A_q.setFromAxisAngle(OX, prz * [0.6, 0.9, 1][i] + poch * [0.18, 0.36, 0.55][i] - this.bol * 0.18 * wa)); Q1.slerp(Q2, [0.55, 0.8, 0.9][i]); this.swiat(b, Q1); });
-      Q2.setFromAxisAngle(OY, g.yaw + skr * 0.25); Q2.multiply(A_q.setFromAxisAngle(OX, poch * 0.75 - 0.06)); Q2.multiply(A_q.setFromAxisAngle(OZ, kar ? -0.16 : 0)); K.neck_01.getWorldQuaternion(Q1).slerp(Q2, 0.6); this.swiat(K.neck_01, Q1); Q2.setFromAxisAngle(OY, g.yaw).multiply(A_q.setFromAxisAngle(OX, poch * 0.95 - 0.05)).multiply(A_q.setFromAxisAngle(OZ, kar ? -0.13 : 0)); this.swiat(K.head, Q2);
+      Q2.setFromAxisAngle(OY, g.yaw + skr * 0.25); Q2.multiply(A_q.setFromAxisAngle(OX, poch * 0.75 - 0.06)); Q2.multiply(A_q.setFromAxisAngle(OZ, kar ? -0.16 : 0)); K.neck_01.getWorldQuaternion(Q1).slerp(Q2, 0.6); this.swiat(K.neck_01, Q1); Q2.setFromAxisAngle(OY, g.yaw).multiply(A_q.setFromAxisAngle(OX, poch * 0.95 - 0.05)).multiply(A_q.setFromAxisAngle(OZ, kar ? -0.13 : 0)); const cel = g.celuje || this.kick > 0.05 || prz_0(g) || V > 1.2; this.glowa.ruch(dt, !cel); Q2.multiply(A_q.setFromAxisAngle(OY, this.glowa.gx)).multiply(A_q.setFromAxisAngle(OX, this.glowa.gy)); this.swiat(K.head, Q2); this.glowa.aktualizuj(dt, g, cel);
       for (const q of ['l', 'r']) { K['clavicle_' + q].quaternion.identity(); K['clavicle_' + q].updateMatrixWorld(true); }
       // --- broń: kolba w dołku barku, oś na linii wzroku
       const b = this.bron[n], bark = G3.worldToLocal(B9.setFromMatrixPosition(K.upperarm_r.matrixWorld)), glo = G3.worldToLocal(A3.setFromMatrixPosition(K.head.matrixWorld)), prz_ = g.przel > 0 ? 1 - g.przel / GRA.BRONIE[n].przeladowanie : -1, pq = srt ? (this.lad = lerp(this.lad || 0, prz_ >= 0 ? 0.8 : 0, gl(10))) : prz_ >= 0 ? plyn(prz_, 0, 0.14) * (1 - plyn(prz_, 0.86, 1)) : 0, zm = this.zmiana * this.zmiana, px = poch - pq * 0.12 + this.kick * 0.035 - zm * 0.8, cp = Math.cos(px), sp = Math.sin(px), kb = this.kick;
@@ -186,15 +202,16 @@
     }
     umiera(g, x, y, z, dt, swiat) {
       const w = wzor(), G3 = this.grupa, b = this.bron[this.cel]; if (this.znak) this.znak.visible = false; this.cien.visible = false;
-      if (this.zyl) { this.zyl = false; this.tS = 0; const l = SMIERC[(this.kierPad || 1) > 0 ? 0 : 1]; this.rodz = l[(Math.random() * l.length) | 0]; this.szS = this.rodz === 'smierc1' ? 2 : 1.25; for (const s of ['l', 'r']) { this.palS[s] = ''; this.palce(s, 0.35); this.K['upperarm_' + s].position.copy(w.lok[w.nr['upperarm_' + s]]); } this.K.pelvis.position.copy(w.lok[0]);
+      if (this.zyl) { this.zyl = false; this.tS = 0; this.glowa.smierc(); const l = SMIERC[(this.kierPad || 1) > 0 ? 0 : 1]; this.rodz = l[(Math.random() * l.length) | 0]; this.szS = this.rodz === 'smierc1' ? 2 : 1.25; for (const s of ['l', 'r']) { this.palS[s] = ''; this.palce(s, 0.35); this.K['upperarm_' + s].position.copy(w.lok[w.nr['upperarm_' + s]]); } this.K.pelvis.position.copy(w.lok[0]);
         const wys = b.position.y, h = swiat && swiat.promien({ x, y: y + 0.6, z }, { x: 0, y: -1, z: 0 }, 6, 'kule'); void h; this.upB = { p: b.position.clone(), q: b.quaternion.clone(), v: v3((Math.random() - 0.5) * 0.7, 0.5, -0.7 - Math.random() * 0.5), w: v3(-3 - Math.random() * 2, (Math.random() - 0.5) * 3, 5 + Math.random() * 3), lezy: false, wys }; b.visible = !!U[this.cel].l; if (b.mag) { b.mag.position.set(0, 0, 0); b.mag.visible = true; } this.gY = y; }
       this.tS += dt * this.szS; G3.position.set(x, y, z); const P = this.poza.czysc().dodaj(this.rodz, this.tS, 1), k = plyn(this.tS, 0, 0.3); if (k < 1) for (let i = 0; i < P.q.length; i += 4) { const d = P.q[i] * this.stara[i] + P.q[i + 1] * this.stara[i + 1] + P.q[i + 2] * this.stara[i + 2] + P.q[i + 3] * this.stara[i + 3] < 0 ? -1 : 1; for (let j = 0; j < 4; j++) P.q[i + j] = lerp(this.stara[i + j] * d, P.q[i + j], k); }
       this.ustawPoze(1); if (k < 1) this.K.pelvis.position.lerp(this.staraP, 1 - k);
       const u = this.upB; if (!u.lezy) { u.v.y -= 9.8 * dt; b.position.addScaledVector(u.v, dt); A1.copy(u.w).multiplyScalar(dt); b.quaternion.multiply(Q1.setFromEuler(new THREE.Euler(A1.x, A1.y, A1.z))); if (b.position.y < 0.05) { u.lezy = true; b.position.y = 0.045; u.kon = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, new THREE.Euler().setFromQuaternion(b.quaternion, 'YXZ').y, Math.PI / 2, 'YXZ')); } } else if (u.kon) b.quaternion.slerp(u.kon, 1 - Math.exp(-dt * 16));
     }
-    trafiony() { this.bol = 1; }
+    trafiony() { this.bol = 1; this.glowa.trafiony(); }
     usun(sc) { sc.remove(this.grupa); this.szk.dispose(); this.cien.geometry.dispose(); this.cien.material.dispose(); if (this.znak) { this.znak.material.map.dispose(); this.znak.material.dispose(); } }
   };
+  const prz_0 = (g) => g.przel > 0 || !!g.robi || !!g.rzut;
   const B1 = v3(), B2 = v3(), B3 = v3(), B4 = v3(), B5 = v3(), B6 = v3(), B7 = v3(), B8 = v3(), B9 = v3(), A_q = kw(), OX = v3(1, 0, 0), OZ = v3(0, 0, 1);
   GRA.ZOL_LOD = (a, b) => { LOD = [a, b]; };
 })(window);

@@ -12,6 +12,8 @@ Gra nie zawiera żadnych plików z Counter-Strike'a. Wszystkie obce tekstury i m
 
 Siatka ludzkiego ciała (base mesh), kształty sylwetki i twarzy (targets) oraz wagi szkieletu: podstawa obu żołnierzy. Zasoby graficzne projektu są na CC0 (plik `LICENSE.ASSETS.md`).
 
+Twarze sześciu żołnierzy: kształty głów, miny, zdjęcia skóry i oczy z pakietu „MakeHuman system assets” (CC0, https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip), wymieszane i przerobione. Postacie są zmyślone, nie przedstawiają prawdziwych osób.
+
 ## Mesh2Motion (https://github.com/scottpetrovic/mesh2motion-app, CC0)
 
 Ruchy postaci: postój, chód, bieg, kucanie, skok i upadki, przeniesione na własny szkielet (plik `LICENSE-CC0.MD`).
@@ -25,7 +27,7 @@ Ruchy postaci: postój, chód, bieg, kucanie, skok i upadki, przeniesione na wł
 
 ## Własne, z kodu
 
-Ciężarówka z kontenerem i wózek widłowy w Porcie (bez prawdziwych marek i logo). Ogień, dym i błysk wybuchów, płonąca plama Mołotowa, leje, wyrwy, osmalenia i odłamki (liczone w całości w kodzie, bez obcych obrazków). Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, strzelba „Żubr”, pistolet maszynowy „Osa”, karabinek „Kos”, karabin snajperski „Puszczyk” z lunetą, karabin maszynowy „Tur”, nóż, ikony i okno sklepu, koktajl Mołotowa, kamizelka na żołnierzu, skrzynki z zaopatrzeniem, autobus z wnętrzem i szybami, meble, lampy, plakaty, obrazy i pozostałe drobiazgi (`js/meble.js`), gruz, leje, ruiny, odłamki szkła, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
+Nocne i deszczowe niebo, krople, kałuże i szum deszczu. Nakrycia głowy, okulary, chusty, słuchawki, zarost i naszywki żołnierzy (bez znaków prawdziwych jednostek). Ciężarówka z kontenerem i wózek widłowy w Porcie (bez prawdziwych marek i logo). Ogień, dym i błysk wybuchów, płonąca plama Mołotowa, leje, wyrwy, osmalenia i odłamki (liczone w całości w kodzie, bez obcych obrazków). Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, strzelba „Żubr”, pistolet maszynowy „Osa”, karabinek „Kos”, karabin snajperski „Puszczyk” z lunetą, karabin maszynowy „Tur”, nóż, ikony i okno sklepu, koktajl Mołotowa, kamizelka na żołnierzu, skrzynki z zaopatrzeniem, autobus z wnętrzem i szybami, meble, lampy, plakaty, obrazy i pozostałe drobiazgi (`js/meble.js`), gruz, leje, ruiny, odłamki szkła, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
 
 ## Biblioteka
 

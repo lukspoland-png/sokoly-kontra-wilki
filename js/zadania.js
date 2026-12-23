@@ -40,12 +40,12 @@
     // ---- atak: niosący idzie podłożyć, reszta go osłania, po podłożeniu pilnują bomby
     _atak(b) {
       const s = this.s, g = this.g, d = this.d; if (!d.miejsce) d.miejsce = this.los.z(s.miejsca);
-      if (b.stan === 'niesie' && b.kto === g.id) { const m = d.miejsce; return this._zad('podklada' + m.nr, () => { const L = this.n.wokol(m, m.r - 0.9); return Object.assign({}, L.length ? this.los.z(L) : m, { o: { r: 0.7, robi: 'podklada', pilnie: s.licznik < s.dlRundy - 25, prze: true } }); }); }
+      if (b.stan === 'niesie' && b.kto === g.id) { const m = d.miejsce; return this._zad('podklada' + m.nr, () => { const L = this.n.wokol(m, m.r - 0.9); return Object.assign({}, L.length ? this.los.z(L) : m, { o: { r: 0.7, robi: 'podklada', pilnie: true, prze: true } }); }); }
       if (b.stan === 'niesie') {
         const n = s.gracze[b.kto]; if (!n.bot || !d.kto.has(n.id)) { // bombę niesie człowiek: boty idą z nim, a gdy zwleka, sprawdzają najbliższe miejsce
           const m = s.miejsca.slice().sort((p, q) => odl(n, p) - odl(n, q))[0]; if (odl(n, m) < 26) d.miejsce = m; else if (s.licznik > s.dlRundy - 40) return this._zaKims(n, 'oslania');
         }
-        const m = d.miejsce, e = Math.floor((s.czas + g.id * 7) / 17); return this._zad('oslona' + m.nr + '/' + e, () => { const q = this._miejsceObok(m, 2.5, 8); return Object.assign({}, q, { o: { r: 1, patrz: kat(m, { x: m.x + 10, z: m.z + this.los.zakres(-9, 9) }), luz: true } }); });
+        const m = d.miejsce, e = Math.floor((s.czas + g.id * 7) / 17); return this._zad('oslona' + m.nr + '/' + e, () => { const q = this._miejsceObok(m, 2.5, 8); return Object.assign({}, q, { o: { r: 1, patrz: kat(m, { x: m.x + 10, z: m.z + this.los.zakres(-9, 9) }), pilnie: true } }); }); // osłona idzie razem z niosącym, bez zbaczania po skrzynki
       }
       if (b.stan === 'lezy') { // najbliższy podnosi, reszta osłania
         if (this._najblizszy(b) === this) return this._zad('podnosi' + b.odKiedy.toFixed(1), () => ({ x: b.x, y: b.y, z: b.z, o: { r: 0.5, pilnie: true, podejdz: true } }));
@@ -61,7 +61,13 @@
         if (!czl && this._najblizszy(b) === this) return this._zad('rozbraja', () => ({ x: b.x, y: b.y, z: b.z, o: { r: 1.15, robi: 'rozbraja', pilnie: true, podejdz: true, prze: true } }));
         return this._zad('oslaniaSapera', () => { const q = this._miejsceObok(b, 2.5, 7); return Object.assign({}, q, { o: { r: 1.2, patrz: kat(b, q), pilnie: true } }); });
       }
-      if (this.miejsceO === undefined) { const i = d.obr = (d.obr === undefined ? Math.floor(this.los() * 2) : d.obr + 1); this.miejsceO = M[i % M.length]; this.krazy = !this.p.zwykly && i % 3 === 2 && this.los() < 0.4; }
+      if (this.miejsceO === undefined) { const i = d.obr = (d.obr === undefined ? Math.floor(this.los() * 2) : d.obr + 1); this.miejsceO = M[i % M.length]; this.krazy = !this.p.zwykly && i % 3 === 2; }
+      // obrońców jest mniej niż atakujących: ten, kto został, nie szuka walki, tylko czai się poza zasięgiem wzroku i wraca, gdy bomba już tyka
+      const zy = (dr) => s.gracze.filter((w) => w.zywy && w.druzyna === dr).length; if (s.licznik > 25 && zy(g.druzyna) < zy(s.atak)) return this._zad('czaiSie' + this.miejsceO.nr, () => {
+        const m = this.miejsceO, L = this.n.wokol(m, 21, 4).filter((n) => odl(n, m) > 12 && luzno(n)); let naj = null, bw = -1e9;
+        for (let i = 0; i < 16 && L.length; i++) { const n = this.los.z(L); let w = this.los() * 3 - odl(n, g) * 0.25; if (s.swiat.widac({ x: n.x, y: n.y + 1.5, z: n.z }, { x: m.x, y: m.y + 1, z: m.z })) w -= 8; for (const q of d.meldunki.values()) w -= Math.max(0, 18 - odl(q, n)) * 0.5; if (w > bw) { bw = w; naj = n; } }
+        return naj && Object.assign({}, naj, { o: { r: 1, pilnie: true, patrz: kat(naj, m), rozgl: 0.9 } });
+      });
       // meldunek o wrogu przy innym miejscu: część obrońców tam idzie
       for (const q of d.meldunki.values()) for (const m of M) if (m !== this.miejsceO && odl(q, m) < 17 && s.czas - q.czas < 3 && !(this.zmianaO > s.czas)) { this.zmianaO = s.czas + 9; if (this.los() < 0.35) { this.miejsceO = m; this.krazy = false; } }
       if (this.krazy && s.licznik > 40) return null; const m = this.miejsceO, e = Math.floor((s.czas + g.id * 5) / 19);
