@@ -2,7 +2,7 @@
 // 1) dzień jest domyślny i bez zmian, 2) nocą i w deszczu ściany, przejścia i miejsca startu są te same, 3) boty widzą i słyszą gorzej, w świetle lampy i po strzale widać lepiej.
 const fs = require('fs'), vm = require('vm'), path = require('path'), K = path.join(__dirname, '..'); let zle = 0;
 const ok = (n, w, o) => { if (!w) zle++; console.log(`${w ? 'dobrze' : 'ŹLE   '}  ${n}${o ? ': ' + o : ''}`); };
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
 const gr = [0, 1].map((i) => ({ nazwa: 'B' + i, druzyna: i ? 'B' : 'A', bot: true })), sym = (mapa, pogoda) => new GRA.Symulacja({ mapa, pogoda, ziarno: 3, gracze: gr });
 for (const m of ['zamek', 'las', 'miasto', 'port']) {
   const d = sym(m); ok(`${m}: bez wyboru jest dzień`, d.mapa.pogoda === 'dzien' && GRA.zasiegWzroku(d, d.gracze[1], 80) === 80);

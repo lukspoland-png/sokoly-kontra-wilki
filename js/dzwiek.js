@@ -183,6 +183,10 @@
         case 'rozbrojona': o = this.kan(null, 1, 0.2); this.ton(o, 'square', 1180, 420, 0.1, 0.3); this.ton(o, 'triangle', 523, 523, 0.16, 0.2, 0.32); break;
         case 'bombaLezy': if (!(o = this.kan(moj ? null : p, 24))) return; this.ton(o, 'sine', 120, 58, 0.5, 0.12); this.sz(o, 'bandpass', 1500, 700, 2, 0.35, 0.08); break;
         case 'bombaWzieta': if (!(o = this.kan(moj ? null : p, 18))) return; this.sz(o, 'bandpass', 900, 2200, 2, 0.3, 0.15); this.ton(o, 'triangle', 660, 880, 0.1, 0.09, 0.06); break;
+        case 'flagaWzieta': o = this.kan(null, 1, 0.2); (p.nasza ? [392, 523, 659] : [494, 392, 494]).forEach((f, i) => this.ton(o, 'triangle', f, f, 0.17, 0.16, i * 0.1)); break;
+        case 'flagaWrocila': o = this.kan(null, 1, 0.15); this.ton(o, 'triangle', 440, 440, 0.13, 0.12); this.ton(o, 'triangle', 587, 587, 0.13, 0.22, 0.11); break;
+        case 'flagaPunkt': o = this.kan(null, 1, 0.3); (p.nasza ? [523, 659, 784] : [392, 330, 262]).forEach((f, i) => { this.ton(o, 'triangle', f, f, 0.18, 0.3, i * 0.11); this.ton(o, 'sine', f / 2, f / 2, 0.1, 0.3, i * 0.11); }); break;
+        case 'powrot': o = this.kan(null); this.sz(o, 'bandpass', 500, 1900, 1.5, 0.16, 0.24); this.ton(o, 'triangle', 330, 494, 0.12, 0.2, 0.05); break;
         case 'rozkaz': o = this.kan(null); this.ton(o, 'triangle', 700, 700, 0.12, 0.05); this.ton(o, 'triangle', 940, 940, 0.12, 0.07, 0.07); break;
         case 'odpowiedz': o = this.kan(null); this.sz(o, 'bandpass', 2300, 1700, 6, 0.16, 0.05); this.ton(o, 'triangle', 520, 520, 0.07, 0.05, 0.05); this.ton(o, 'triangle', 640, 640, 0.07, 0.06, 0.12); this.sz(o, 'bandpass', 2100, 1500, 6, 0.12, 0.04, 0.2); break;
         case 'blysk': if (!(o = this.kan(p, 90, 0.8))) return; this.sz(o, 'highpass', 1400, 700, 0.5, 1.2, 0.24); this.ton(o, 'square', 720, 150, 0.35, 0.09); break;

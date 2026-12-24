@@ -14,7 +14,7 @@
       const x = o.x + d.x * h.t + h.nx * 0.6, z = o.z + d.z * h.t + h.nz * 0.6, y = o.y + d.y * h.t; return { x, y: this.swiat.podloga(x, y + (h.ny > 0.5 ? 0.3 : 0.05), z), z };
     },
     _komenda(g, k) {
-      if (!GRA.ROZKAZY[k.co] || !g.zywy) return; const L = this.gracze.filter((w) => w.bot && w.zywy && w !== g && w.druzyna === g.druzyna && (k.kogo === null || k.kogo === undefined || k.kogo === w.id));
+      if (!GRA.ROZKAZY[k.co] || !g.zywy || this.tryb === 'kazdy') return; const L = this.gracze.filter((w) => w.bot && w.zywy && w !== g && w.druzyna === g.druzyna && (k.kogo === null || k.kogo === undefined || k.kogo === w.id));
       if (!L.length) { this.zd('rozkazNie', { id: g.id, powod: 'Nie ma kto wykonać rozkazu' }); return; }
       const p = k.co === 'pilnuj' ? this.miejsceWzroku(g) : null; if (k.co === 'pilnuj' && !p) { this.zd('rozkazNie', { id: g.id, powod: 'Popatrz na ziemię w miejscu, którego mają pilnować' }); return; }
       const nr = (this.nrRozk = (this.nrRozk || 0) + 1); L.forEach((w, i) => { w.polec = k.co === 'odwolaj' ? null : Object.assign({ co: k.co, kto: g.id, nr, kol: i, yaw: g.yaw }, p); });

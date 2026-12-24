@@ -15,7 +15,7 @@
     }
     zamow(n) { if (this.otwarty && this.kolejka.length < 4) this.kolejka.push(n); }
     gotowe() { this.gotow = true; if (this.naZamknij) this.naZamknij(); }
-    otworz() { if (this.otwarty) return; this.otwarty = true; this.pam = ''; $('sklep').classList.add('on'); document.body.classList.add('wsklepie'); }
+    otworz() { if (this.otwarty) return; this.otwarty = true; this.pam = ''; this.za = null; $('sklep').classList.add('on'); document.body.classList.add('wsklepie'); }
     zamknij() { this.otwarty = false; this.kolejka.length = 0; $('sklep').classList.remove('on'); document.body.classList.remove('wsklepie'); }
     // klawisze działają tylko przy otwartym sklepie; true = klawisz zużyty
     klawisz(k) {
@@ -23,7 +23,7 @@
     }
     rozkaz(r) { if (!r.zakup && this.kolejka.length) r.zakup = this.kolejka.shift(); r.gotow = !!this.gotow; }
     aktualizuj(s, g) {
-      if (!this.otwarty) return; const t = Math.max(0, Math.ceil(s.licznik)); if (this.t !== t) { this.t = t; $('sklepCzas').textContent = `${t} s`; $('sklepCzas').className = t <= 5 ? 'malo' : ''; }
+      if (!this.otwarty) return; const po = !g.zywy && s.odrodzenia, t = Math.max(0, Math.ceil(po ? g.wraca + GRA.SKLEP_CZEKA - s.czas : s.licznik)); if (this.za !== po) { this.za = po; $('sklepZa').textContent = po ? 'Czekam jeszcze' : s.odrodzenia ? 'Start za' : 'Runda za'; } if (this.t !== t) { this.t = t; $('sklepCzas').textContent = `${t} s`; $('sklepCzas').className = t <= 5 ? 'malo' : ''; }
       const ma = (id) => (id === 'kamizelka' ? g.pancerz : GRA.BRONIE[id].granat ? g.ammo[id].mag : g.glowna === id || g.znal === id), st = GRA.TOWARY.map((q) => [ma(q.id), s.czemuNie(g, q.id)]), pam = JSON.stringify([g.kasa, st, g.glowna, g.znal, g.stos.length]); if (pam === this.pam) return; this.pam = pam;
       $('sklepKasa').textContent = zl(g.kasa); $('btnCofnij').disabled = !g.stos.length; const Z = s.zestaw(g); $('btnZestaw').disabled = !Z.length; $('zestawOpis').textContent = Z.length ? Z.map((n) => (GRA.TOWAR[n].nazwa.match(/„(.+)”/) || [0, { kamizelka: 'kamizelka', odlamkowy: 'granat odłamkowy', blysk: 'granat oślepiający', molotow: 'Mołotow' }[n]])[1]).join(' + ') : 'masz już wszystko, na co cię stać';
       GRA.TOWARY.forEach((q, i) => { const m = st[i][0], nie = st[i][1].replace(/\d+/, (q) => zl(q).slice(0, -3)), b = this.b[i], B = GRA.BRONIE[q.id]; b.className = nie ? (m && !/Brakuje/.test(nie) ? 'mam' : 'nie') : ''; b.setAttribute('aria-disabled', !!nie); b.querySelector('u').textContent = q.id === 'kamizelka' ? (m >= 100 ? 'masz' : nie || (m > 0 ? `zostało ${Math.ceil(m)}%` : '')) : B.granat ? (nie && !/uniesiesz/.test(nie) ? nie : `masz ${m} z ${GRA.MAKS[q.id]}`) : m ? 'masz' : nie; });

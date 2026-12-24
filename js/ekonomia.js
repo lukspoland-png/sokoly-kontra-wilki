@@ -21,7 +21,7 @@
   const kopia = (g) => ({ glowna: g.glowna, znal: g.znal, pancerz: g.pancerz, bron: g.bron, ammo: JSON.parse(JSON.stringify(g.ammo)) });
 
   Object.assign(GRA.Symulacja.prototype, {
-    _wyplac(g, ile, za) { const n = Math.min(GRA.KASA.maks, g.kasa + Math.round(ile)) - g.kasa; if (n <= 0) return; g.kasa += n; g.zarobil += n; this.zd('kasa', { id: g.id, ile: n, za }); },
+    _wyplac(g, ile, za) { if (this.tryb === 'noze') return; const n = Math.min(GRA.KASA.maks, g.kasa + Math.round(ile)) - g.kasa; if (n <= 0) return; g.kasa += n; g.zarobil += n; this.zd('kasa', { id: g.id, ile: n, za }); },
     _wyplataRundy(kto) {
       const K = GRA.KASA; for (const d of ['A', 'B']) {
         let ile = K.remis, za = 'remis'; if (kto === d) { ile = K.wygrana; za = 'wygrana'; this.pasmoStrat[d] = 0; } else if (kto) { ile = Math.min(K.przegranaMaks, K.przegrana + K.seria * this.pasmoStrat[d]++); za = 'przegrana'; }
@@ -29,16 +29,18 @@
         for (const g of this.gracze) if (g.druzyna === d) this._wyplac(g, ile * (g.wyplata || 1), za); // na Łatwym człowiek dostaje za rundę o jedną czwartą więcej
       }
     },
+    // przed rundą, a w trybach z powrotami także po śmierci, w oczekiwaniu na powrót; na noże sklepu nie ma
+    mozeKupic(g) { return this.tryb !== 'noze' && (this.faza === 'przygotowanie' || (!!this.odrodzenia && this.faza === 'walka' && !g.zywy)); },
     // pusty tekst = można kupić; inaczej powód po polsku
     czemuNie(g, id) {
-      const t = GRA.TOWAR[id]; if (!t) return 'Nie ma takiego towaru'; if (this.faza !== 'przygotowanie') return 'Zakupy tylko przed rundą';
+      const t = GRA.TOWAR[id]; if (!t) return 'Nie ma takiego towaru'; if (!this.mozeKupic(g)) return 'Zakupy tylko przed rundą';
       if (id === 'kamizelka' ? g.pancerz >= 100 : B[id].granat ? g.ammo[id].mag >= GRA.MAKS[id] : g.glowna === id || g.znal === id) return B[id] && B[id].granat ? 'Więcej nie uniesiesz' : 'Już masz';
       return g.kasa < t.cena ? `Brakuje ${t.cena - g.kasa} zł` : '';
     },
     // broń główna do ręki, z pełną amunicją
     daj(g, id) { if (g.glowna !== id) g.ammo[g.glowna] = { mag: 0, zapas: 0 }; g.glowna = id; g.ammo[id] = { mag: B[id].magazynek, zapas: B[id].zapas }; g.bron = id; g.przel = 0; g.zmiana = 0.3; },
     _kup(g, id) {
-      if (this.faza !== 'przygotowanie') return;
+      if (!this.mozeKupic(g)) return;
       if (id === 'cofnij') { const s = g.stos.pop(); if (!s) return; g.kasa += s.cena; Object.assign(g, s.przed); this.zd('zwrot', { id: g.id, co: s.co, ile: s.cena }); return; }
       if (id === 'zestaw') { for (const n of this.zestaw(g)) this._kup(g, n); return; }
       const nie = this.czemuNie(g, id); if (nie) { this.zd('zakupNie', { id: g.id, co: id, powod: nie }); return; }
@@ -51,6 +53,6 @@
       let k = g.kasa; const L = [], bierz = (n) => { if (k >= GRA.TOWAR[n].cena) { k -= GRA.TOWAR[n].cena; L.push(n); return true; } return false; };
       if (g.glowna === 'kos') bierz('karabin') || g.znal === 'pm' || bierz('pm'); if (g.pancerz < 50) bierz('kamizelka'); for (const n of ['odlamkowy', 'blysk', 'molotow']) if (!g.ammo[n].mag) bierz(n); return L;
     },
-    _zakupy(g) { const r = g.rozkaz; if (r.zakup) { const z = r.zakup; r.zakup = null; this._kup(g, z); } if (r.gotow) g.gotow = true; },
+    _zakupy(g) { const r = g.rozkaz; if (this.tryb === 'noze') r.zakup = null; if (r.zakup) { const z = r.zakup; r.zakup = null; this._kup(g, z); } if (r.gotow) g.gotow = true; },
   });
 })(typeof window !== 'undefined' ? window : globalThis);

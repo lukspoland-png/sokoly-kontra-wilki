@@ -3,7 +3,7 @@
 // 3) strefy trafień są identyczne dla wszystkich sześciu postaci, 4) każda głowa ma komplet danych (twarz, oczy, miny).
 const fs = require('fs'), vm = require('vm'), path = require('path'), K = path.join(__dirname, '..'); let zle = 0;
 const ok = (n, w, o) => { if (!w) zle++; console.log(`${w ? 'dobrze' : 'ŹLE   '}  ${n}${o ? ': ' + o : ''}`); };
-globalThis.window = globalThis; for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
+globalThis.window = globalThis; for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
 GRA.zasoby = { dane: {}, geo() {}, tex() {} }; vm.runInThisContext(fs.readFileSync(path.join(K, 'js/glowy.js'), 'utf8'), 'glowy'); let G = null; globalThis.GRA_DANE = (n, d) => { G = d; }; vm.runInThisContext(fs.readFileSync(path.join(K, 'dane/glowy.js'), 'utf8'), 'dane');
 const W = GRA.WYGLAD, wsz = [...W.A, ...W.B], rozne = (L, f) => new Set(L.map((x) => JSON.stringify(f(x)))).size;
 ok('sześć różnych twarzy', rozne(wsz, (w) => w.id) === 6 && wsz.every((w) => G.os[w.id]), wsz.map((w) => w.id).join(' '));

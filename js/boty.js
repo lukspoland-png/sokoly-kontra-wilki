@@ -4,7 +4,7 @@
   const GRA = G.GRA, { katRoznica, clamp } = GRA;
   GRA.TRUDNOSC = {
     // Łatwy: boty później zauważają, bliżej widzą, mocno rozrzucają strzały; człowiek jest wytrzymalszy, ma pomoc w celowaniu i o jedną czwartą wyższą wypłatę za rundę
-    latwy: { nazwa: 'Łatwy', reakcja: [0.75, 1.3], blad: 0.09, skup: 1, minBlad: 0.024, obrot: 4, glowa: 0.03, granaty: 0.2, molotow: 0.25, skrzynki: 0.55, butle: 0.06, kamizelka: 0.3, noz: 0, nozTyl: false, zakupy: { bron: { karabin: 6, pm: 3, strzelba: 1, tur: 0.2 }, oszczedza: 0.4, kamizelka: 0.1, granaty: 0.25 }, przerwa: [0.5, 1], wzrok: 45, rozrzut: 0.028, bomba: { lont: 60, runda: 140 }, zBomba: { reakcja: 1.3, blad: 1.25, obrazenia: 0.8 }, czlowiek: { obrazenia: 0.55, pomoc: 0.1, wyplata: 1.25, wprawa: 1.4 } },
+    latwy: { nazwa: 'Łatwy', flagaLuz: true, reakcja: [0.75, 1.3], blad: 0.09, skup: 1, minBlad: 0.024, obrot: 4, glowa: 0.03, granaty: 0.2, molotow: 0.25, skrzynki: 0.55, butle: 0.06, kamizelka: 0.3, noz: 0, nozTyl: false, zakupy: { bron: { karabin: 6, pm: 3, strzelba: 1, tur: 0.2 }, oszczedza: 0.4, kamizelka: 0.1, granaty: 0.25 }, przerwa: [0.5, 1], wzrok: 45, rozrzut: 0.028, bomba: { lont: 60, runda: 140 }, zBomba: { reakcja: 1.3, blad: 1.25, obrazenia: 0.8 }, czlowiek: { obrazenia: 0.55, pomoc: 0.1, wyplata: 1.25, wprawa: 1.4 } },
     normalny: { nazwa: 'Normalny', reakcja: [0.38, 0.7], blad: 0.058, skup: 1.6, minBlad: 0.016, obrot: 6.5, glowa: 0.2, granaty: 0.7, molotow: 0.7, skrzynki: 0.75, butle: 0.35, noz: 0.2, zakupy: { bron: { karabin: 6, pm: 2, strzelba: 1.5, tur: 0.6, snajperka: 0.8 }, kamizelka: 0.6, granaty: 0.6 }, przerwa: [0.25, 0.55] },
     trudny: { nazwa: 'Trudny', reakcja: [0.17, 0.34], blad: 0.036, skup: 3, minBlad: 0.009, obrot: 10, glowa: 0.4, granaty: 1, molotow: 1, skrzynki: 0.9, butle: 0.6, noz: 0.4, zakupy: { bron: { karabin: 7, pm: 1.5, strzelba: 1.5, tur: 1, snajperka: 1.6 }, kamizelka: 0.9, granaty: 0.9 }, przerwa: [0.14, 0.35] },
   };
@@ -98,9 +98,10 @@
       if (this._idz(z)) { this.nieDojde = 0; return; } if (++this.nieDojde < 4) return; this.nieDojde = 0; if (this.g.polec) this.s._rozkazPrzepada(this.g, 'droga'); this.zad = null; this.zadT = 3; this._nowyCel();
     }
     _nowyCel() {
-      const g = this.g, P = this.s.mapa.punkty, c = this.s.czas;
+      const g = this.g, P = this.s.mapa.punkty, c = this.s.czas, tr = this.s.tr;
       if (this.celO && this.celO.n > 0 && this.los() < 0.65) { this.celO.n--; if (this._idz(this.celO)) { this.dluzej = true; return; } } // przerwana droga na dach czy do ładowni: dokończ
       if (this.podejrzany && c - this.podejrzany.czas < 9) { const q = this.podejrzany; this.podejrzany = null; if (this._idz(q)) return; }
+      if (tr && tr.poluje && this._poluj()) return;
       let m = null, bd = 1e9; for (const q of this.d.meldunki.values()) { const d = Math.hypot(q.x - g.x, q.z - g.z); if (d < bd) { bd = d; m = q; } }
       if (m && this.los() < 0.7 && this._idz(m)) return;
       // patrol: chętniej punkty dalsze od własnego startu; im dłużej trwa runda, tym agresywniej
@@ -162,7 +163,7 @@
 
     krok(dt) {
       const g = this.g, s = this.s, r = g.rozkaz, los = this.los, c = s.czas;
-      if (!g.zywy) return;
+      if (!g.zywy) { if (s.odrodzenia && s.faza === 'walka') this._zakupyPoSmierci(); return; }
       r.przod = r.bok = 0; r.skok = r.kuc = r.cicho = r.strzal = r.celuj = r.przeladuj = r.uzyj = false; r.bron = null;
       if (s.faza === 'przygotowanie') { r.yaw = this.yaw; r.pitch = 0; if (!this.koszyk) this.koszyk = this._plan(); r.zakup = this.koszyk.shift() || null; r.gotow = !r.zakup; return; }
       r.gotow = false;
@@ -201,13 +202,13 @@
       } else if (this.cel && !(zad && (zad.uparty || (g.robi && g.robi.co === 'rozbraja' && g.robi.ile - g.robi.t < 1.6)))) { // walka
         const w = this.cel, v = this.widzi.get(w.id), o = s.oczy(g), d = Math.hypot(w.x - g.x, w.z - g.z);
         const wys = !v || v.co === 'glowa' || this.wGlowe ? w.y + w.h - 0.18 : w.y + w.h * 0.54, k = GRA.katy(w.x + w.vx * 0.04 - o.x, wys - o.y, w.z + w.vz * 0.04 - o.z);
-        const gotowy = v && c - v.od > v.reak; this._namierzButle(w, o, dt, gotowy); const nb = this.naButle; if (nb) Object.assign(k, GRA.katy(nb.w.x - o.x, nb.w.y + 0.75 - o.y, nb.w.z - o.z));
+        const gotowy = v && c - v.od > v.reak && !(w.ochrona > c), noze = s.tryb === 'noze'; this._namierzButle(w, o, dt, gotowy); const nb = this.naButle; if (nb) Object.assign(k, GRA.katy(nb.w.x - o.x, nb.w.y + 0.75 - o.y, nb.w.z - o.z));
         this.blad = Math.max(this.p.minBlad + (Math.hypot(w.vx, w.vz) > 3 ? 0.01 : 0) + (v && v.co === 'glowa' ? 0.012 : 0), this.blad * Math.exp(-dt * this.p.skup * (gotowy ? 1 : 0.3)));
         this.bladX += (los.zakres(-1, 1) * 2.2 - this.bladX) * dt * 5; this.bladY += (los.zakres(-1, 1) * 2.2 - this.bladY) * dt * 5;
         chceYaw = k.yaw + this.bladX * this.blad; chcePitch = k.pitch + this.bladY * this.blad * 0.6 - g.punch * 0.95; szyb *= 1.5;
         const celnie = Math.abs(katRoznica(g.yaw, k.yaw)) < Math.max(0.035, 0.5 / Math.max(d, 1)) && Math.abs(g.pitch + g.punch - k.pitch) < Math.max(0.05, 0.7 / Math.max(d, 1));
         this.przerwa -= dt; const lun = !!bron.luneta; if (lun) r.celuj = g.przel <= 0;
-        if (bron.bialy) { if (gotowy && d < 1.55 && g.nast <= 0 && Math.abs(katRoznica(g.yaw, k.yaw)) < 0.5) { if (s.zaPlecami(g, w) || los() < 0.3) r.celuj = true; else r.strzal = true; } }
+        if (bron.bialy) { if (gotowy && d < 1.55 && g.nast <= 0 && !(noze && this.przerwa > 0) && Math.abs(katRoznica(g.yaw, k.yaw)) < 0.5) { if (s.zaPlecami(g, w) || los() < 0.3) r.celuj = true; else r.strzal = true; if (noze) this.przerwa = GRA.NOZ[r.strzal ? 'szybki' : 'mocny'].odstep + los.zakres(...this.p.przerwa); } }
         else if (lun && !(g.celuje && g.celT > this.p.reakcja[1] + 0.35)) { /* najpierw spokojnie przez lunetę */ }
         else if (gotowy && celnie && this.przerwa <= 0 && g.przel <= 0) {
           if (bron.auto) { r.strzal = true; this.seria += dt; if (this.seria > (d < 10 ? 1 : d < 25 ? 0.45 : 0.24)) { this.seria = 0; this.przerwa = los.zakres(this.p.przerwa[0], this.p.przerwa[1]) * (d < 10 ? 0.5 : 1); } }
@@ -220,6 +221,7 @@
         const bx = Math.cos(k.yaw), bz = -Math.sin(k.yaw), fx = -Math.sin(k.yaw), fz = -Math.cos(k.yaw), ciag = bron.bialy ? 1 : g.przel > 0 ? -0.8 : lun ? 0 : bron.srut && d > 13 ? 0.7 : d > 30 ? 0.35 : d < 5 ? -0.5 : 0;
         const st = bron.bialy || (lun && g.przel <= 0) ? 0 : g.przel > 0 && !this.strafe ? (this.pasmo > 0 ? 1 : -1) : this.strafe;
         idzX = bx * st + fx * ciag; idzZ = bz * st + fz * ciag; r.kuc = !!this.kuc && g.przel <= 0;
+        if (noze) { r.kuc = false; const q = this._dojdz(w, d); if (q) { idzX = q[0]; idzZ = q[1]; } else if (d < 3.2) { const cof = this.przerwa > 0.25 && d < 1.9 ? -0.7 : d > 1.2 ? 1 : 0.2; idzX = bx * this.strafe * 0.8 + fx * cof; idzZ = bz * this.strafe * 0.8 + fz * cof; } } // po ciosie odskakuje i krąży, zamiast stać w miejscu
         if (zad && zad.prze && this.droga && this.iDr < this.droga.length && d > 7) { const w1 = this.droga[this.iDr], l = Math.hypot(w1.x - g.x, w1.z - g.z); if (l < 0.5) this.iDr++; else { idzX = (w1.x - g.x) / l; idzZ = (w1.z - g.z) / l; r.kuc = false; } } // niosący bombę i saper strzelają w biegu
         if (zad && zad.nr && !plonie && Math.hypot(zad.x - g.x, zad.z - g.z) > 2) { const l = Math.hypot(zad.x - g.x, zad.z - g.z); idzX = (zad.x - g.x) / l; idzZ = (zad.z - g.z) / l; } // „pilnuj tu”: w walce nie oddala się od swojego miejsca
         // nie spadaj z murów podczas uników
@@ -247,8 +249,8 @@
         if (przyS) { chceYaw = Math.atan2(-(przyS.x - g.x), -(przyS.z - g.z)); chcePitch = -0.5; szyb = 7; this.czasS = (this.czasS || 0) + dt; if (this.czasS > 0.45 && Math.abs(katRoznica(chceYaw, g.yaw)) < 0.5) { r.uzyj = !g.uzyjPop; this.droga = null; } if (this.czasS > 2.5) { this.idePo = null; this.czasS = 0; } }
         else if (wC) { this.czekaj = 0; this.utkT = 0; chceYaw = wC.yaw; chcePitch = wC.pitch; szyb = 4; if (wC.x !== undefined) { idzX = wC.x; idzZ = wC.z; } else if (!g.robi && !r.uzyj) { if (pod) chceYaw = Math.atan2(-(pod.x - g.x), -(pod.z - g.z)); ustep = this._ustap(); if (ustep) { idzX = ustep[0]; idzZ = ustep[1]; } } }
         else if (this.czekaj > 0 && !(zad && zad.pilnie)) { this.czasS = 0; this.czekaj -= dt; chceYaw = this.rozgl + Math.sin(c * 1.7 + g.id) * 0.7; if (pod) chceYaw = Math.atan2(-(pod.x - g.x), -(pod.z - g.z)); szyb = 3.5; }
-        else if (!this.droga || this.iDr >= this.droga.length) {
-          if (this.droga && !zad && (this.dluzej || los() < 0.75) && !pod) { this.czekaj = this.dluzej ? los.zakres(2.5, 7) : los.zakres(1.2, 4.5); this.rozgl = this.yaw; if (s.mapa.wybuchowe && s.wybuchowePrzy(g.x, g.y, g.z, 4.5, 'butla')) this.czekaj = 0.05; }
+        else if (!this.droga || this.iDr >= this.droga.length || (s.tryb === 'noze' && c > (this.polT || 0) && s.dlRundy - s.licznik > 10 && !this.licze && !this.n.licz && (this.droga = null) === null)) {
+          if (this.droga && !zad && (this.dluzej || los() < 0.75) && !pod) { this.czekaj = this.dluzej ? los.zakres(2.5, 7) : los.zakres(1.2, 4.5); this.rozgl = this.yaw; if (s.mapa.wybuchowe && s.wybuchowePrzy(g.x, g.y, g.z, 4.5, 'butla')) this.czekaj = 0.05; if (s.tr && s.tr.poluje) this.czekaj *= s.tryb === 'noze' ? 0.12 : 0.4; }
           if (this.n.licz || this.licze) { /* inny bot właśnie liczył trasę: ten poczeka jeden krok (1/60 s) */ } else {
           if (this.droga && this.dluzej) this.celO = null; this.droga = null; this.dluzej = false; this.idePo = null; if (zad) this._idzZad(zad); else this._nowyCel(); if (!this.droga && !this.licze) this.czekaj = 0.4; }
         } else {
@@ -297,16 +299,16 @@
   GRA.Boty = class {
     constructor(sym, trudnosc, nawigacja) {
       this.s = sym; this.naw = nawigacja || new GRA.Nawigacja(sym.swiat, sym.mapa.granice);
-      const d = { A: new Druzyna(), B: new Druzyna() }, p = GRA.TRUDNOSC[trudnosc] || GRA.TRUDNOSC.normalny;
+      const d = {}, p = GRA.TRUDNOSC[trudnosc] || GRA.TRUDNOSC.normalny; for (const g of sym.gracze) if (!d[g.druzyna]) d[g.druzyna] = new Druzyna();
       for (const g of sym.gracze) { const c = (!g.bot && p.czlowiek) || {}; g.odpornosc = (c.obrazenia || 1) * (!g.bot && sym.bomba && p.zBomba ? p.zBomba.obrazenia : 1); g.kamizelka = g.bot && p.kamizelka ? p.kamizelka : 0.5; g.nozTyl = g.bot ? p.nozTyl !== false : true; g.pomoc = c.pomoc || 0; g.wprawa = c.wprawa || 1; g.wyplata = c.wyplata || 1; g.rozrzutPlus = g.bot ? p.rozrzut || 0 : 0; }
       if (sym.BO) { Object.assign(sym.BO, p.bomba); if (sym.dlRundy && sym.faza === 'walka') sym.dlRundy = sym.BO.runda; }
       // Łatwy z bombą: przeciwnicy człowieka reagują jeszcze wolniej, bo gracz ma na głowie także zadanie
       const q = p.zBomba, lzej = q && Object.assign({}, p, { reakcja: p.reakcja.map((v) => v * q.reakcja), blad: p.blad * q.blad, minBlad: p.minBlad * q.blad });
       this.d = d; this.lista = sym.gracze.filter((g) => g.bot).map((g) => new Bot(sym, g, this.naw, sym.bomba && p.zBomba && sym.gracze.some((w) => !w.bot && w.druzyna !== g.druzyna) ? lzej : p, d[g.druzyna]));
     }
-    krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !(this.lista.includes(t) || (this.s.bomba && t.s === this.s))) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } this.d.A.notuj(this.s.czas); this.d.B.notuj(this.s.czas); for (const b of this.lista) b.krok(dt); }
+    krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !(this.lista.includes(t) || (this.s.bomba && t.s === this.s))) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } for (const k in this.d) this.d[k].notuj(this.s.czas); for (const b of this.lista) b.krok(dt); }
     zdarzenia(lista) {
-      for (const z of lista) { if (z.typ === 'runda') for (const b of this.lista) b.reset(); else for (const b of this.lista) b.slysz(z); }
+      for (const z of lista) { if (z.typ === 'runda') for (const b of this.lista) b.reset(); else if (z.typ === 'powrot') { for (const b of this.lista) if (b.g.id === z.id) b._powrot(); } else if (z.typ === 'smierc' && this.s.odrodzenia) { for (const b of this.lista) if (b.g.id === z.id) b.koszyk = null; } else for (const b of this.lista) b.slysz(z); }
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

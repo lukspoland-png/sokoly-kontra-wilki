@@ -8,7 +8,7 @@ Z dysku:
 
 1. Otwórz folder `CS` na pulpicie (`Desktop\Cloude\CS`).
 2. Kliknij dwa razy **`index.html`**. Gra otworzy się w przeglądarce (najlepiej Chrome albo Edge).
-3. Wybierz tryb (**Bomba** albo **Wybij wszystkich**) i mapę, a na niektórych mapach także pogodę, potem kliknij **Graj**. Kursor zniknie — myszą się teraz rozglądasz.
+3. Wybierz mapę i jeden z pięciu trybów (**Bomba**, **Wybij wszystkich**, **Flaga**, **Walka na noże**, **Każdy na każdego**), a na niektórych mapach także pogodę, potem kliknij **Graj**. Kursor zniknie — myszą się teraz rozglądasz.
 4. **Esc** = pauza i odzyskanie kursora.
 
 Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj czarnego okna podczas grania.
@@ -39,7 +39,7 @@ Ten sam link. Gra sama rozpoznaje telefon i włącza sterowanie palcami oraz lż
 | nad nimi | Granat, Oślep., Mołotow z liczbą sztuk; widać tylko te, które masz |
 | obok „Strzał”, gdy jest potrzebny | Podłóż / Rozbrój (przytrzymaj), Otwórz skrzynkę, Sklep |
 | dół, środek | broń główna, pistolet, broń ze skrzynki, nóż |
-| lewa strona | Cicho oraz Rozkazy: Za mną, Pilnuj tu, Odwołaj, Komu?, Odłóż bombę, Wyniki |
+| lewa strona | Cicho oraz Rozkazy: Za mną, Pilnuj tu, Odwołaj, Komu?, Odłóż bombę albo flagę, Wyniki. W trybie Każdy na każdego zamiast Rozkazów są od razu Wyniki |
 | prawa góra | Pauza |
 
 **Granat:** przytrzymaj przycisk, wyceluj żółtymi kropkami, puść. Krótkie stuknięcie rzuca od razu. Żeby nie rzucać, przesuń palec na czerwone pole. Potem wraca poprzednia broń.
@@ -56,12 +56,12 @@ Gdy telefon obrócisz pionowo albo przejdziesz do innej aplikacji, gra się zatr
 | Spacja, C, Shift | skok, kucanie, cichy chód |
 | R | przeładowanie |
 | **E** | naciśnij: otwarcie skrzynki z zaopatrzeniem; przytrzymaj: podłożenie albo rozbrojenie bomby |
-| **G** | odłożenie bomby na ziemię |
+| **G** | odłożenie bomby albo flagi na ziemię |
 | **Z** | rozkaz „Za mną” |
 | **X** | rozkaz „Pilnuj tu” (miejsce, na które patrzysz) |
 | **T** | odwołanie rozkazu |
 | **F** | komu wydajesz rozkaz: wszystkim albo jednemu koledze |
-| **B** | sklep (tylko przed rundą) |
+| **B** | sklep (przed rundą, a w trybach Flaga i Każdy na każdego także po śmierci) |
 | 1 2 3 4 lub kółko | broń główna, pistolet, granat odłamkowy, granat oślepiający |
 | **5** | koktajl Mołotowa |
 | **6** | druga broń, znaleziona w skrzynce (strzelba „Żubr” albo pistolet maszynowy „Osa”) |
@@ -69,6 +69,56 @@ Gdy telefon obrócisz pionowo albo przejdziesz do innej aplikacji, gra się zatr
 | Q, Tab, Esc | poprzednia broń, tabela wyników, pauza |
 
 Kucaj klawiszem **C**, nie Ctrl: Ctrl+W zamyka kartę przeglądarki.
+
+## Nowe tryby
+
+Działają na wszystkich mapach, także w nocy i w deszczu, na komputerze i na telefonie.
+
+### Flaga
+
+Każda drużyna ma flagę w kole przed swoją bazą. Zabierz flagę przeciwnika i dobiegnij z nią do swojego koła. Wygrywa drużyna, która pierwsza zbierze **3 flagi**.
+
+- Flagę bierze się przez dotknięcie. Niosącego widać na ekranie i minimapie obu drużyn. Biega normalnie i może strzelać.
+- Gdy niosący zginie albo odłoży flagę (**G**), flaga leży na ziemi. Przeciwnik może ją podnieść i nieść dalej. Gdy dotknie jej ktoś z drużyny, do której należy, od razu wraca do bazy. Gdy nikt jej nie ruszy, wraca sama po 20 sekundach, więc nigdy nie utknie.
+- Punkt liczy się także wtedy, gdy Twoja flaga jest akurat zabrana.
+- Po śmierci wracasz po **7 sekundach** po swojej stronie mapy.
+- Mecz trwa najwyżej 10 minut. Przy remisie jest dogrywka: 2 minuty, następna flaga wygrywa. Potem decydują zabójstwa.
+- Boty atakują, bronią, gonią niosącego i osłaniają swojego. Rozkazy „Za mną” i „Pilnuj tu” działają.
+
+### Walka na noże
+
+Tylko noże: bez broni palnej, granatów, sklepu, pieniędzy i skrzynek. Gra się **rundami, tak jak w zwykłym meczu**, bo wtedy każde starcie się liczy. Liczbę wygranych rund wybierasz w menu.
+
+- Cios w plecy zabija od razu, z przodu trzeba trafić kilka razy.
+- Runda trwa najwyżej 100 sekund. Po 40 sekundach wszystkich widać na minimapie, a boty idą prosto na siebie.
+- Gdy czas się skończy, wygrywa drużyna, w której żyje więcej osób, a przy równej liczbie ta, która ma więcej zdrowia.
+
+### Każdy na każdego
+
+Bez drużyn: pięć botów walczy z Tobą i ze sobą nawzajem. Wygrywa ten, kto pierwszy zabije **20 razy**.
+
+- Wracasz po **3 sekundach**, z dala od innych.
+- Miejsca w tabeli widać cały czas po lewej, a pełną tabelę pod **Tab** (na telefonie przycisk Wyniki). Na minimapie pojawia się ten, kto strzela w pobliżu.
+- Po 10 minutach wygrywa ten, kto ma najwięcej zabójstw, a przy równej liczbie ten, kto rzadziej ginął.
+- Rozkazów nie ma, bo nie ma kolegów.
+
+### Powroty do gry i sklep (Flaga, Każdy na każdego)
+
+- Po powrocie przez 2,5–3 sekundy nic Cię nie zrani (niebieska poświata). Ochrona znika, gdy zaatakujesz albo weźmiesz flagę. Broń na telefonie nie strzela sama do chronionych.
+- Zaczynasz z 2000 zł i masz 20 sekund na zakupy. Potem sklep otwierasz tylko po śmierci: **B** albo przycisk Sklep. Z otwartym sklepem możesz czekać najwyżej 20 sekund dłużej.
+- Główna broń zostaje po śmierci, a naboje wracają. Kamizelka, granaty i broń ze skrzynki przepadają.
+- Pieniądze dostajesz za zabójstwa, a we Fladze także za doniesienie (500 zł, koledzy po 200 zł) i odzyskanie flagi (100 zł).
+- Skrzynki napełniają się po 45 sekundach. Zburzone ściany zostają zburzone do końca meczu.
+
+### Ile trwa mecz
+
+Zmierzone w meczach samych botów (Normalny) i z udawanym początkującym graczem (Łatwy):
+
+| Tryb | Łatwy | Normalny |
+|---|---|---|
+| Flaga | zwykle ok. 5 min (1,5–10) | zwykle ok. 5 min (1,5–9) |
+| Walka na noże, do 5 rund | zwykle 4–5 min | zwykle 3–4 min |
+| Każdy na każdego | zwykle 3–4 min | zwykle ok. 4 min |
 
 ## Tryb z bombą
 
@@ -220,6 +270,10 @@ Kolejne mapy w tej samej wizycie wczytują się na komputerze w 1–5 s.
 **Znane słabości:**
 
 - Na prawdziwym telefonie grała dotąd jedna osoba, na jednym aparacie. Resztę sprawdzono w emulacji (Android 640×360 i 915×412, iPhone 844×390, tablet) i krótko w silniku Safari. Emulacja nie mierzy prędkości telefonu. Przy procesorze sztucznie zwolnionym 4 razy starsza wersja miała w Mieście ok. 28–33 kl./s i wczytywała się 24–29 s; po przyspieszeniu wczytywania tego nie powtórzono.
+- Nowe tryby grały dotąd tylko boty i program udający początkującego gracza. Długość meczów i ceny mogą wymagać poprawek po prawdziwej grze.
+- Czas meczu na flagi jest nierówny: od półtorej minuty do pełnych 10 minut. Boty nie umawiają się na wspólny atak.
+- Na Łatwym w trybie Każdy na każdego i na noże udawany początkujący wygrywa prawie zawsze. Kto chce trudniej, niech wybierze Normalny.
+- Swojej niesionej flagi nie widzisz w rękach, informuje o niej tylko czerwony napis u góry.
 - Na telefonie grafika jest prostsza: mniejsze i gładkie tekstury, nieruchome twarze bez bród, w menu nieruchome tło.
 - W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, w 65–70% w Porcie i tylko w ok. 30% w Lesie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
 - W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund, w Lesie czasem tylko 30%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
@@ -259,6 +313,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/kafle.js` — tylko komputer: mapa pocięta na kwadraty 12×12 m, rysują się tylko widoczne. `js/plynnosc.js` — tylko komputer: pilnuje płynności i ostrości.
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/pogoda.js` — odmiany map: światło, lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
+- `js/tryby.js` — zasady nowych trybów (działa w Node); `js/tryby-boty.js` — co robią w nich boty; `js/widok-trybow.js` — flagi, koła baz i poświata ochrony.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
@@ -268,6 +323,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/trudnosc.js [poziom] [katalog] [ziarno] [tryb] [dzien|noc|deszcz]` — porównanie poziomów trudności na symulowanym początkującym graczu.
 - `testy/dotyk.js` — rozpoznawanie urządzenia, kilka palców naraz, autostrzał, granat jednym gestem.
 - `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
+- `testy/tryby.js [mapa]` — zasady trybów Flaga, Walka na noże i Każdy na każdego.
+- `testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [pogoda] [nowicjusz]` — mecze botów w nowych trybach i czas gry.
 - `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
 - `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.

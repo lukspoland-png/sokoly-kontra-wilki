@@ -6,7 +6,7 @@
   Object.assign(GRA.Symulacja.prototype, {
     _noz(g, r, dt, stoi) {
       if (g.cios) { g.cios.t -= dt; if (g.cios.t <= 0 && !g.cios.byl) { g.cios.byl = true; this._ciosTrafia(g, g.cios.mocny); } if (g.nast <= 0) g.cios = null; }
-      else if ((r.strzal || r.celuj) && g.nast <= 0 && g.zmiana <= 0 && !stoi) { const m = !r.strzal, N = m ? GRA.NOZ.mocny : GRA.NOZ.szybki; g.nast = N.odstep; g.cios = { t: N.zamach, mocny: m, byl: false }; this.zd('cios', { id: g.id, mocny: m, x: g.x, y: g.y + 1, z: g.z }); }
+      else if ((r.strzal || r.celuj) && g.nast <= 0 && g.zmiana <= 0 && !stoi) { const m = !r.strzal, N = m ? GRA.NOZ.mocny : GRA.NOZ.szybki; g.nast = N.odstep; g.ochrona = 0; g.cios = { t: N.zamach, mocny: m, byl: false }; this.zd('cios', { id: g.id, mocny: m, x: g.x, y: g.y + 1, z: g.z }); }
       g.spustPop = r.strzal || r.celuj;
     },
     // czy "a" stoi za plecami "w": w patrzy w tę samą stronę, z której przychodzi cios

@@ -1,6 +1,6 @@
 // Zasady trybu z bombą: node testy/bomba.js [mapa]
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const mapa = process.argv[2] || 'miasto'; let zle = 0; const spr = (n, w, d) => { if (!w) zle++; console.log(`  ${w ? 'ok ' : 'ŹLE'} ${n}${d !== undefined ? ' (' + d + ')' : ''}`); };
 let zd = []; const krok = (s, t) => { for (let i = 0; i < t * 60; i++) { s.krok(); zd.push(...s.zdarzenia); s.zdarzenia = []; } }, byl = (t, f) => zd.filter((z) => z.typ === t && (!f || f(z))), daj = (r, o) => Object.assign(r.rozkaz, o);
 const nowa = (o) => { const s = new GRA.Symulacja(Object.assign({ mapa, tryb: 'bomba', ziarno: 7, doWygranej: 3, gracze: [0, 1, 2, 3, 4, 5].map((i) => ({ nazwa: 'G' + i, druzyna: i < 3 ? 'A' : 'B', bot: true })) }, o)); zd = []; for (const g of s.gracze) g.rozkaz.yaw = g.yaw; krok(s, 3.1); return s; };

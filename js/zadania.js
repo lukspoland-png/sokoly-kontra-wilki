@@ -23,10 +23,10 @@
     _zad(k, f) { if (this.zad && this.zad.k === k) return this.zad; const z = f(); return z && Object.assign({ k, r: 0.8, x: z.x, y: z.y, z: z.z }, z.o); },
     // wybierane co 0,2 s; null = bot szuka wroga po swojemu
     _zadanie() {
-      const s = this.s, g = this.g, b = s.bomba, atak = b && g.druzyna === s.atak; if (s.faza !== 'walka') return null;
+      const s = this.s, g = this.g, b = s.bomba, atak = b && g.druzyna === s.atak; if (s.faza !== 'walka') return null; if (g.flaga) return this._zFlaga();
       if (b && b.stan === 'podlozona') { const u = this._uciekaj(b, atak); if (u) return u; }
       if (g.polec) { const z = this._zRozkazu(g.polec, b); if (z) return z; }
-      return b ? (atak ? this._atak(b) : this._obrona(b)) : null;
+      return b ? (atak ? this._atak(b) : this._obrona(b)) : s.flagi ? this._zFlaga() : null;
     },
     // przy bombie nie przerywa, gdy nikt go akurat nie trafia i ma obok kogoś do osłony
     _uparcie(z) { if (!z || !z.robi) return; const g = this.g, s = this.s, b = s.bomba; z.uparty = s.coZBomba(g) === z.robi && s.czas - (this.ranny || -9) > 1.2 && (!this.cel || odl(this.cel, g) > 9) && (s.gracze.some((w) => w !== g && w.zywy && w.druzyna === g.druzyna && odl(w, g) < 22) || (z.robi === 'rozbraja' && b.lont < s.BO.rozbrajanie + 5)); },
