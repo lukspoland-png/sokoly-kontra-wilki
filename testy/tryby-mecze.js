@@ -1,7 +1,7 @@
 // Mecze botów w nowych trybach: node testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [dzien|noc|deszcz] [nowicjusz]
 // Sprawdza, czy każdy mecz się kończy, i podaje czas gry. „nowicjusz” = pierwszą postacią gra ktoś, kto udaje początkującego człowieka.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const [, , tryb = 'flaga', mapa = 'zamek', ILE = '4', poziom = 'normalny', ZI = '100', pogoda = 'dzien', kto = ''] = process.argv, now = kto === 'nowicjusz';
 let nies = 0, zac = 0, bez = 0; const czasy = [], rundyT = [], wygr = {}, pow = {}, miejsca = {}, n = {}, ja = { z: 0, s: 0, w: 0, m: 0, miejsca: [] }, naj = [];
 for (let nr = 0; nr < +ILE; nr++) {

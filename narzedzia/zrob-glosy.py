@@ -18,7 +18,7 @@ OKRZYKI = {
     'odwolaj': ['Działam dalej po swojemu', 'Przyjęte, ruszam'], 'droga': ['Nie dojdę tam'], 'czas': ['Kończy się czas, idę podłożyć!'], 'bomba': ['Bomba podłożona, lecimy rozbroić!'],
 }
 # pojedyncze krótkie słowa ten głos wymawia niewyraźnie, więc mówi to samo dłuższym zdaniem
-ZAMIANY = {'darkman': {'granat': ['Leci granat!', 'Uwaga, rzucam granat!'], 'uwaga': ['Uwaga, granat!', 'Uciekaj, granat!'], 'wrog': ['Mamy tu wroga!', 'Widzę wroga!', 'Jest tutaj!']}}
+ZAMIANY = {'mc_speech': {'start': ['No to ruszamy!', 'Idziemy naprzód!']}, 'darkman': {'start': ['No to ruszamy!', 'Idziemy naprzód!'], 'granat': ['Leci granat!', 'Uwaga, rzucam granat!'], 'uwaga': ['Uwaga, granat!', 'Uciekaj, granat!'], 'wrog': ['Mamy tu wroga!', 'Widzę wroga!', 'Jest tutaj!']}}
 SPOKOJNE = {'zaMna', 'pilnuj', 'odwolaj', 'droga', 'wygrana'}
 # folder: (model, przesunięcie w półtonach, tempo)
 GLOSY = {'glos1': ('darkman', -2.0, 1.0), 'glos2': ('mc_speech', 0.8, 1.0), 'glos3': ('darkman', 1.5, 0.94), 'glos4': ('mc_speech', -2.6, 0.96)}

@@ -1,13 +1,13 @@
 // Zasady trybów Flaga, Walka na noże i Każdy na każdego: node testy/tryby.js [mapa]
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'autostrzal']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja', 'autostrzal']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 let zle = 0, zd = []; const spr = (n, w, d) => { if (!w) zle++; console.log(`  ${w ? 'ok ' : 'ŹLE'} ${n}${d !== undefined ? ' (' + d + ')' : ''}`); };
 const krok = (s, t) => { for (let i = 0; i < t * 60; i++) { s.krok(); zd.push(...s.zdarzenia); s.zdarzenia = []; } }, byl = (t, f) => zd.filter((z) => z.typ === t && (!f || f(z)));
 const nowa = (mapa, tryb, czlowiek, o) => { zd = []; const s = new GRA.Symulacja(Object.assign({ mapa, tryb, ziarno: 7, doWygranej: 3, gracze: [0, 1, 2, 3, 4, 5].map((i) => ({ nazwa: 'G' + i, druzyna: i < 3 ? 'A' : 'B', bot: !(czlowiek && !i) })) }, o)); for (const g of s.gracze) g.rozkaz.yaw = g.yaw; return s; };
 const walka = (s) => { for (let i = 0; i < 60 * 40 && s.faza !== 'walka'; i++) krok(s, 1 / 60); return s; };
 const na = (s, g, x, z, y) => { g.x = x; g.z = z; g.y = s.swiat.podloga(x, y === undefined ? 2 : y + 0.6, z); g.vx = g.vy = g.vz = 0; g.rozkaz.przod = g.rozkaz.bok = 0; }, zabij = (s, g, kto) => { g.ochrona = 0; s.rana(g, 999, kto || null, kto ? 'karabin' : 'upadek', false, null, true); };
 const daleko = (s) => s.gracze.forEach((g) => { const p = s.mapa.starty[g.druzyna === 'A' ? 'A' : 'B']; if (p) na(s, g, ...p[g.id % 3]); });
-for (const mapa of process.argv[2] ? [process.argv[2]] : ['zamek', 'las', 'miasto', 'port']) {
+for (const mapa of process.argv[2] ? [process.argv[2]] : ['zamek', 'las', 'miasto', 'port', 'lotnisko', 'stacja']) {
   console.log(mapa);
   { // FLAGA
     let s = walka(nowa(mapa, 'flaga')); const f = s.flagi, [a, b, c, d, e] = s.gracze, naw = new GRA.Nawigacja(s.swiat, s.mapa.granice);

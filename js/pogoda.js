@@ -23,7 +23,7 @@
   // z mapy dziennej robi wariant: światło, mgła, zapalone latarnie i okna. Bryły (ściany, przejścia) zostają te same.
   GRA.zPogoda = (mapa, pogoda) => {
     const p = GRA.jakaPogoda(mapa.id, pogoda); mapa.pogoda = p; mapa.warunki = GRA.POGODY[p]; if (p === 'dzien') return mapa;
-    const Z = (p === 'noc' ? NOC : DESZCZ)[mapa.id], noc = p === 'noc'; mapa.niebo = Z.niebo; mapa.slonce = Z.slonce; mapa.swiatlo = Z.swiatlo; mapa.lampyMoc = Z.lampy;
+    const Z = (mapa.odmiany && mapa.odmiany[p]) || (p === 'noc' ? NOC : DESZCZ)[mapa.id], noc = p === 'noc'; mapa.niebo = Z.niebo; mapa.slonce = Z.slonce; mapa.swiatlo = Z.swiatlo; mapa.lampyMoc = Z.lampy;
     for (const k of mapa.ksztalty) if (k.typ === 'lampa' || k.typ === 'pochodnia') { k.zas = (k.zas || (k.typ === 'pochodnia' ? 6 : 5)) * Z.zas; if (k.typ === 'pochodnia') k.moc = 1.25; }
     const dod = [], lampa = (x, y, z, r, kolor, zas, moc, cicha) => dod.push({ typ: 'lampa', x, y, z, r, kolor, zas, moc, bez: cicha });
     for (const k of mapa.ksztalty) if (k.n === 'm_latarnia') lampa(k.x, k.y + 4.15, k.z, noc ? 1.7 : 1.2, 0xffc478, noc ? 13 : 9, noc ? 1.5 : 1); // latarnie uliczne

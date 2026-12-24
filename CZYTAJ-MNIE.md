@@ -243,8 +243,12 @@ Przed każdą rundą masz 20 sekund na zakupy. Sklep otwiera się sam. Kupujesz 
 | Las | jar, rzeka z mostem i kładkami, chaty, tartak, ambony | do 170 s |
 | Miasto | rynek, sklepy z wnętrzami, autobus z otwartymi drzwiami, podwórka, dachy, przejście podziemne | do 170 s |
 | Port | labirynt kontenerów, suwnica, magazyn z antresolą, statek z ładownią | do 180 s |
+| Lotnisko | hala odpraw z taśmą bagażową i bramkami, poczekalnia na piętrze, rękaw, samolot, do którego się wchodzi, dwa hangary, cysterny, wózki i autobusy | do 180 s |
+| Stacja | dworzec „Zalesin Główny” z kasami i tablicą odjazdów, perony, przejście podziemne, kładka, pociąg z otwartymi drzwiami, wagony towarowe, nastawnia, lokomotywownie | do 180 s |
 
 Na każdej mapie jest co najmniej 6 osobnych tras między bazami. W wodzie idzie się wolno; na brzeg wracasz schodami albo łagodnym zejściem.
+
+Lotnisko i Stacja pobierają się dopiero po wybraniu (razem z zapowiedziami ok. 0,15 MB każda, reszta plików jest wspólna z innymi mapami). Co pół minuty do minuty słychać tam zapowiedź z megafonu albo samolot czy pociąg w oddali. Zapowiedzi wyłącza ta sama opcja co głosy żołnierzy. Nazwy stacji, miejscowości i przewoźników są wymyślone.
 
 ## Pogoda i pora dnia
 
@@ -256,6 +260,8 @@ Wybierasz w menu, pod trybem gry. Domyślny jest dzień.
 | Miasto | tak | tak | tak |
 | Port | tak | — | tak |
 | Las | tak | — | — |
+| Lotnisko | tak | tak | — |
+| Stacja | tak | — | tak |
 
 - **Noc:** świecą księżyc, latarnie, pochodnie i okna, a strzał na moment rozjaśnia okolicę. Opaski na ramionach lekko świecą, żeby było widać, kto swój. Latarki nie ma.
 - **Deszcz:** mokre nawierzchnie, kałuże, krople i szum. Pod dachem i w podziemiach jest sucho i ciszej.
@@ -267,7 +273,7 @@ W każdej drużynie są trzy różne postacie: inna twarz, karnacja, sylwetka, n
 
 ## Stan gry (24.12.2026)
 
-**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, cztery mapy, noc i deszcz, różni żołnierze z ruchomą twarzą, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
+**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, sześć map, noc i deszcz, różni żołnierze z ruchomą twarzą, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
 | Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
 |---|---|---|---|---|
@@ -303,6 +309,14 @@ Wczytanie mapy od kliknięcia „Graj”, w sekundach:
 
 Kolejne mapy w tej samej wizycie wczytują się na komputerze w 1–5 s.
 
+Lotnisko i Stacja, ten sam laptop, Średnia 1366×768, pełna ostrość, przeglądarka bez okna:
+
+| Mapa | Klatki na sekundę | Bez ograniczenia do 60 | Od „Graj” do gry |
+|---|---|---|---|
+| Miasto (dla porównania) | 60 | 89 | 7,7–8,6 s |
+| Lotnisko | 59–60 | 89, nocą 86 | 7–9 s, nocą 9–11 s |
+| Stacja | 60 | 77, w deszczu 81 | ok. 9 s, w deszczu ok. 11 s |
+
 **Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na padzie.
 
 **Znane słabości:**
@@ -311,7 +325,6 @@ Kolejne mapy w tej samej wizycie wczytują się na komputerze w 1–5 s.
 - Nowe tryby grały dotąd tylko boty i program udający początkującego gracza. Długość meczów i ceny mogą wymagać poprawek po prawdziwej grze.
 - Czas meczu na flagi jest nierówny: od półtorej minuty do pełnych 10 minut. Boty nie umawiają się na wspólny atak.
 - Na Łatwym w trybie Każdy na każdego i na noże udawany początkujący wygrywa prawie zawsze. Kto chce trudniej, niech wybierze Normalny.
-- Swojej niesionej flagi nie widzisz w rękach, informuje o niej tylko czerwony napis u góry.
 - Na telefonie grafika jest prostsza: mniejsze i gładkie tekstury, nieruchome twarze bez bród, w menu nieruchome tło.
 - W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, w 65–70% w Porcie i tylko w ok. 30% w Lesie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
 - W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund, w Lesie czasem tylko 30%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
@@ -337,6 +350,8 @@ Kolejne mapy w tej samej wizycie wczytują się na komputerze w 1–5 s.
 - Przy szybkim biegu stopy nadal lekko się ślizgają.
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
+- Lotnisko i Stację sprawdzały dotąd tylko boty i zrzuty ekranu, nie prawdziwi gracze. Na telefonie sprawdzono je tylko w emulacji. Pojazdami nie da się jeździć, a pociąg i samolot stoją.
+- Na Stacji bot potrafi czasem na kilka sekund zaciąć się przy drzwiach pociągu. W walce na flagi na Lotnisku wyniki meczów są nierówne: w jednej serii Wilki wygrały 7 z 9, w innych było równo albo na odwrót.
 - Głosy żołnierzy są z syntezatora, więc brzmią trochę sztucznie, a krzyk to głośniejsza mowa. Cztery postacie powstały z dwóch głosów. Sprawdził je program do rozpoznawania mowy, a nie człowiek. Muzyki też nikt jeszcze nie słuchał.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
@@ -355,6 +370,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/tryby.js` — zasady nowych trybów (działa w Node); `js/tryby-boty.js` — co robią w nich boty; `js/widok-trybow.js` — flagi, koła baz i poświata ochrony.
 - `js/poligon.js` — plac treningowy; `js/trening.js` — zasady strzelnicy i kroki samouczka (oba działają w Node); `js/widok-treningu.js` — tarcze, manekiny, karta samouczka i flaga w ręku gracza.
 - `js/okrzyki.js` — kto, kiedy i co krzyczy (działa w Node); `js/glosy.js` — odtwarzanie okrzyków i muzyki. `narzedzia/zrob-glosy.py` i `zrob-muzyke.py` zrobiły nagrania, `narzedzia/pakuj-dzwieki.ps1` pakuje je do `dane/`.
+- `js/mapy-dalsze.js` — mapy pobierane dopiero po wybraniu (obrazki do menu są w `mapy/`); `js/modele-wspolne.js`, `modele-lotnisko.js`, `modele-stacja.js` — ich modele. `narzedzia/zrob-zapowiedzi.py` zrobił zapowiedzi z folderu `zapowiedzi/`.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
@@ -373,6 +389,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
 - `testy/pietra.js <mapa> [mecze] [poziom]` — jak często boty bywają na piętrach, dachach i w podziemiach.
+- `testy/nowe-mapy.js` — Lotnisko i Stacja: pobieranie dopiero po wybraniu, wszystkie tryby i pogody, zapowiedzi.
 - `testy/wyglad.js [mapa]` — czy nic nie zasłania zejść i czy żadna rzecz nie wisi w powietrzu.
 - `testy/zejscia.js [mapa]` — zwykły gracz schodzi i wchodzi każdymi schodami, także po granacie i po resecie rundy.
 - `testy/wybuchowe.js` — butle i gaśnice: strzał, granat, ogień, łańcuch, zaliczenie zabójstwa, zasłona, nowa runda.

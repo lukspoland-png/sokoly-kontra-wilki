@@ -1,7 +1,7 @@
 // Granie na telefonie (bez przeglądarki): node testy/dotyk.js
 // 1) rozpoznawanie urządzenia, 2) autostrzał: wróg, kolega, ściana, liście, proszek, noc, sklep, śmierć, oślepienie, każda broń, 3) kilka palców naraz, granat jednym gestem, bomba.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'urzadzenie', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'autostrzal']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'urzadzenie', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja', 'autostrzal']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 let zle = 0; const ok = (w, t) => { console.log(w ? 'dobrze ' : 'ŹLE    ', t); if (!w) zle++; };
 
 // ---- 1. urządzenie

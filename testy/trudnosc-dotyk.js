@@ -2,7 +2,7 @@
 // W roli człowieka ktoś, kto celuje kciukiem: później reaguje, wolniej obraca, gorzej trafia w cel. Raz sam naciska strzał, raz strzela za niego autostrzał.
 // Pomoc w celowaniu (lekkie przyciąganie) tu nie działa, więc prawdziwa gra na telefonie jest odrobinę łatwiejsza.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'autostrzal']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja', 'autostrzal']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);
 const TRYB = process.argv[3] || 'bomba', ZI = +(process.argv[4] || 500), nawig = {}, wyn = {};
 for (const poziom of process.argv[2] ? [process.argv[2]] : ['latwy', 'normalny', 'trudny']) for (const auto of [true, false]) {
   let w = 0, p = 0, z = 0, sm = 0, str = 0, traf = 0;

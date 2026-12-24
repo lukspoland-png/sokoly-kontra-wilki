@@ -94,7 +94,7 @@
     zegary: [718, 44, 220, 98, (g, w, h) => { g.fillStyle = '#15171a'; g.fillRect(0, 0, w, h); for (const [x, r] of [[50, 36], [128, 36], [188, 22]]) { g.strokeStyle = '#d8dcd8'; g.lineWidth = 3; g.beginPath(); g.arc(x, 50, r, 0, 7); g.stroke(); g.strokeStyle = '#e04028'; g.beginPath(); g.moveTo(x, 50); g.lineTo(x - r * 0.6, 50 + r * 0.4); g.stroke(); for (let i = 0; i < 9; i++) { const a = 2.4 + i * 0.56; g.fillStyle = '#d8dcd8'; g.fillRect(x + Math.cos(a) * r * 0.8 - 1, 50 + Math.sin(a) * r * 0.8 - 1, 3, 3); } } }],
   };
   GRA.grafika = (n) => { const r = RYS[n]; return [(r[0] + 1) / 1024, 1 - (r[1] + r[3] - 1) / 1024, (r[0] + r[2] - 1) / 1024, 1 - (r[1] + 1) / 1024]; };
-  GRA.RYSUNKI = RYS;
+  GRA.RYSUNKI = RYS; GRA.RYSOWANE = P; // dalsze mapy dokładają tu własne
   // chorągiew: płótno z bordiurą, herbem i ząbkowanym dołem
   function flaga(t, c2, zl, herb) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d', { willReadFrequently: true }); g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 440); g.lineTo(192, 508); g.lineTo(128, 440); g.lineTo(64, 508); g.lineTo(0, 440); g.closePath(); g.clip(); g.fillStyle = t; g.fillRect(0, 0, 256, 512); g.fillStyle = c2; g.fillRect(0, 0, 128, 512);

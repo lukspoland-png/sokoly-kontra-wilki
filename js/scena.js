@@ -173,7 +173,7 @@
   }
   GRA.materialSceny = material;
   // odbicie nieba bez pełnego PBR: [siła, rozmycie]
-  const BLASK = { szyba: [0.22, 1], okno: [0.16, 2], lakier: [0.10, 3], karoseria: [0.10, 1.5], metal: [0.08, 4], kontener: [0.04, 5], stal: [0.05, 5], blacha: [0.06, 5], m_auto: [0.06, 3] };
+  const BLASK = { gres: [0.10, 2.5], szyba: [0.22, 1], okno: [0.16, 2], lakier: [0.10, 3], karoseria: [0.10, 1.5], metal: [0.08, 4], kontener: [0.04, 5], stal: [0.05, 5], blacha: [0.06, 5], m_auto: [0.06, 3] };
   // zbyt kontrastowe zdjęcia przybliżamy do średniej barwy
   const KONTRAST = { stal: 0.7, kamien: 0.5, bruk: 0.8, dachowka: 0.75, cegla: 0.8, siano: 0.8 };
   function zlagodz(m, mat) {

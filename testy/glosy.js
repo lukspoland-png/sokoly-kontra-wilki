@@ -1,6 +1,6 @@
 // Okrzyki żołnierzy bez dźwięku: node testy/glosy.js
 const fs = require('fs'), vm = require('vm'), path = require('path'), K = path.join(__dirname, '..');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'autostrzal', 'okrzyki']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), { filename: f });
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja', 'autostrzal', 'okrzyki']) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), { filename: f });
 let zle = 0; const spr = (n, w, d) => { if (!w) zle++; console.log(`  ${w ? 'ok ' : 'ŹLE'} ${n}${d !== undefined ? ' (' + d + ')' : ''}`); };
 const TR = process.argv[2] ? [process.argv[2]] : ['bomba', 'eliminacja', 'flaga', 'noze', 'kazdy'];
 { // nagrania

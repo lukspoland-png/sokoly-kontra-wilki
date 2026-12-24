@@ -2,9 +2,9 @@
 // 1) żadna widoczna powierzchnia nie zakrywa miejsca, po którym się chodzi (np. trawa nad schodami do lochów),
 // 2) nic nie wisi w powietrzu: każdy słupek ma pod sobą oparcie, a każda rzecz styka się (także pośrednio) z podłożem.
 const fs = require('fs'), vm = require('vm'), path = require('path');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) { const p = path.join(__dirname, '../js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), f); }
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja']) { const p = path.join(__dirname, '../js', f + '.js'); if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), f); }
 const WISZACE = ['wisi', 'jarz', 'zyrandol', 'latarenka', 'zarowka', 'autobus', 'kabina', 'pranie']; let zle = 0;
-for (const id of process.argv[2] ? [process.argv[2]] : ['zamek', 'las', 'miasto', 'port']) {
+for (const id of process.argv[2] ? [process.argv[2]] : ['zamek', 'las', 'miasto', 'port', 'lotnisko', 'stacja']) {
   const m = GRA.MAPY[id](), w = new GRA.Swiat(m), T = m.teren || null, D = m.dno || 0, L = [], f = (v) => v.toFixed(2), blad = [];
   // pudełko z tego, co widać; rek i model: punkt zaczepienia
   for (const k of m.ksztalty) {
@@ -40,7 +40,7 @@ for (const id of process.argv[2] ? [process.argv[2]] : ['zamek', 'las', 'miasto'
   // rekwizyty i modele: punkt zaczepienia musi czegoś dotykać
   for (const o of L) { const k = o.k; if (!o.pkt || !['rek', 'model', 'pochodnia', 'flaga', 'posag'].includes(k.typ) || !gr(o) || ['autobus', 'kabina'].includes(k.n)) continue; if (L.some((q) => q !== o && q.k.typ === 'pret' && odc(q.k, k.x, k.y, k.z) < 0.06)) continue; if (podp(k.x, k.y, k.z)) continue; if (NIEP.some((q) => odl(q, k.x, k.y, k.z) < (WISZACE.includes(k.n) ? 0.12 : k.typ === 'model' ? 0.16 : 0.14))) continue; if (k.typ === 'model' && L.some((q) => q !== o && q.k.typ === 'model' && Math.hypot(q.k.x - k.x, q.k.z - k.z) < 0.5 && Math.abs(q.k.y + (q.k.h || 0) - k.y) < 0.16)) continue; if (['zarowka', 'pranie'].includes(k.n) && L.some((q) => q.k.typ === 'pret' && odc(q.k, k.x, k.y, k.z) < 0.08)) continue; blad.push(`bez oparcia: ${o.t} (${f(k.x)}, ${f(k.y)}, ${f(k.z)})`); }
   // poświata lampy musi mieć przy sobie oprawę: klosz, żarówkę, słup albo świecący klocek
-  for (const o of L) { const k = o.k; if (k.typ !== 'lampa' || !gr(o)) continue; if (L.some((q) => q !== o && q.k.typ !== 'podloga' && q.k.typ !== 'lampa' && (q.k.typ === 'rek' && Math.hypot(q.k.x - k.x, q.k.z - k.z) < ({ ciezarowka: 4.8, widlowy: 1 }[q.k.n] || 0.35) && Math.abs(q.k.y - k.y) < 2.4 || pudl(q, k.x, k.y, k.z) < 0.35))) continue; blad.push(`światło bez lampy (${f(k.x)}, ${f(k.y)}, ${f(k.z)})`); }
+  for (const o of L) { const k = o.k; if (k.typ !== 'lampa' || !gr(o)) continue; if (L.some((q) => q !== o && q.k.typ !== 'podloga' && q.k.typ !== 'lampa' && (q.k.typ === 'rek' && Math.hypot(q.k.x - k.x, q.k.z - k.z) < ({ ciezarowka: 4.8, widlowy: 1, cysterna: 4.8, ciagnik: 1, samolot: 20, szynobus: 20, lokomotywa: 6, lampaP: 0.8, wagonK: 1, semafor: 0.6, wieza: 1 }[q.k.n] || 0.35) && Math.abs(q.k.y - k.y) < ({ samolot: 7, szynobus: 4, lokomotywa: 4, wieza: 28, lampaP: 4, wagonK: 4, semafor: 5 }[q.k.n] || 2.4) || pudl(q, k.x, k.y, k.z) < 0.35))) continue; blad.push(`światło bez lampy (${f(k.x)}, ${f(k.y)}, ${f(k.z)})`); }
   const U = [...new Set(blad)]; console.log(`${id}: rzeczy ${L.length}, miejsc do chodzenia ${naw.dobre.length}, błędów ${U.length}`); for (const b of U.slice(0, process.argv[3] ? 200 : 25)) console.log('  ŹLE:', b); zle += U.length;
 }
 console.log(zle ? 'BŁĘDY: ' + zle : 'OK'); process.exitCode = zle ? 1 : 0;

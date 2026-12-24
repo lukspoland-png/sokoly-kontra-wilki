@@ -132,6 +132,7 @@
     return n;
   };
 
+  GRA.narzPojazdow = narz;
   // brud: błoto i kurz u dołu, nieregularne zacieki i ogniska rdzy na krawędziach stali
   const brud = (g, mats, wys, sila) => { const sz = (x, y, z) => 0.5 + 0.25 * Math.sin(x * 5.1 + y * 2.3 + z * 3.7) + 0.25 * Math.sin(x * 11.3 - y * 7.9 + z * 9.1 + 1.7), bl = new THREE.Color(0x5e5140), rd = new THREE.Color(0x6e3a20); for (const m of mats) { const s = g(m), p = s.p, c = s.c; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1], q = sz(p[i], y, p[i + 2]), t = Math.max(0, Math.min(0.72, (1 - y / wys) * sila * (0.45 + q))), r = m === ST ? Math.max(0, q - 0.55) * 0.9 : 0; for (let k = 0; k < 3; k++) { const b = [bl.r, bl.g, bl.b][k], e = [rd.r, rd.g, rd.b][k]; c[i + k] += (b - c[i + k]) * t; c[i + k] += (e - c[i + k]) * r; } } } };
 

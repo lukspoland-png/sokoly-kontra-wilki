@@ -34,6 +34,14 @@
       }
       if (co) src.start(t, q.m.od, q.m.dl);
     },
+    // ---- zapowiedzi z megafonu (stacja, lotnisko): osobny mały plik, pobierany dopiero w trakcie meczu na tej mapie
+    async wczytajZapowiedzi(mapa) { if (!['stacja', 'lotnisko'].includes(mapa) || (this.zap && this.zap.mapa === mapa)) return; this.zap = null; try { const d = await wczytaj('zapowiedzi-' + mapa); if (this._tlo === mapa) this.zap = { mapa, l: d.l, b: [], i: (Math.random() * d.l.length) | 0 }; } catch (e) { /* bez zapowiedzi gra działa dalej */ } },
+    async zapowiedz() {
+      const z = this.zap; if (!z || z.mapa !== this._tlo || !this.glosyWl || !this.c || this.c.state !== 'running') return 0; const i = z.i++ % z.l.length;
+      try { const q = z.b[i] || (z.b[i] = await (async () => { const b = await rozpakuj(this.c, bajty(z.l[i]), SR); return { b, m: GRA.zmierzGlos(b.getChannelData(0), b.sampleRate) }; })()); if (!q.m || z !== this.zap || this._tlo !== z.mapa) return 0; const c = this.c, t = c.currentTime + 0.05, w = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), su = c.createGain(), po = c.createGain(); a.type = 'highpass'; a.frequency.value = 420; b.type = 'lowpass'; b.frequency.value = 3400; su.gain.value = 0.16; po.gain.value = 0.34; w.connect(a); a.connect(b); b.connect(su); b.connect(po); su.connect(this.gluchy); po.connect(this.pog);
+        (z.mapa === 'stacja' ? [587, 740, 880] : [784, 622]).forEach((f, j) => { const o = c.createOscillator(), g = c.createGain(), s = t + j * 0.36; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.42, s + 0.012); g.gain.exponentialRampToValueAtTime(0.002, s + 1.1); o.connect(g); g.connect(w); o.start(s); o.stop(s + 1.15); });
+        const s = c.createBufferSource(), g = c.createGain(), dl = Math.min(12, q.b.duration - q.m.od); s.buffer = q.b; g.gain.value = q.m.g * 1.25; s.connect(g); g.connect(w); s.start(t + 1.35, q.m.od, dl); return dl + 1.4; } catch (e) { z.l.splice(i, 1); z.b = []; if (!z.l.length) this.zap = null; return 0; }
+    },
     // ---- muzyka w menu
     async muzyka(gra) { // gra = ma być słychać
       this.muzMa = gra; if (gra && this.muzGl > 0 && !this.muz && !this._muW && this.c) {
