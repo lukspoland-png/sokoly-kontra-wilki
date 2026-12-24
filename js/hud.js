@@ -40,7 +40,7 @@
     radio(kto, tekst) { const e = document.createElement('div'), f = $('radio'); e.innerHTML = `<i>${esc(kto)}:</i> ${tekst}`; f.append(e); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => (e.style.opacity = 0), 3200); setTimeout(() => e.remove(), 3700); }
     // jedno zdanie: co teraz zrobić (tryb z bombą)
     coRobic(s, ja) {
-      if (s.flagi && s.faza !== 'mecz' && s.faza !== 'koniec') return this.coZFlaga(s, ja); const b = s.bomba; if (!b || s.faza === 'mecz' || s.faza === 'koniec') return ['', false]; const at = ja.druzyna === s.atak, M = s.miejsca.map((m) => `<b>${m.nr}</b> (${m.nazwa})`).join(' albo '), I = IK.bomba;
+      if (s.trening) return ['', false]; if (s.flagi && s.faza !== 'mecz' && s.faza !== 'koniec') return this.coZFlaga(s, ja); const b = s.bomba; if (!b || s.faza === 'mecz' || s.faza === 'koniec') return ['', false]; const at = ja.druzyna === s.atak, M = s.miejsca.map((m) => `<b>${m.nr}</b> (${m.nazwa})`).join(' albo '), I = IK.bomba;
       if (b.stan === 'podlozona') return at ? [`${I}Bomba podłożona! <b>Nie daj jej rozbroić</b> i odejdź przed wybuchem`, false] : [`${I}Bomba tyka na miejscu <b>${b.miejsce}</b>! Podejdź i <b>przytrzymaj ${K('E', 'Rozbrój')}</b>`, true];
       if (!at) return [`Bronisz: nie daj podłożyć bomby na miejscu ${M}`, false]; if (b.stan === 'lezy') return [`${I}Bomba leży na ziemi. <b>Wejdź na nią</b>, żeby ją podnieść`, true];
       if (b.kto === ja.id) return s.miejsceTu(ja.x, ja.y, ja.z) && s.faza === 'walka' ? [`${I}Jesteś na miejscu. Stań i <b>przytrzymaj ${K('E', 'Podłóż')}</b>`, true] : [`${I}<b>Masz bombę.</b> Zanieś ją na miejsce ${M}`, false]; return [`${I}Bombę niesie <b>${esc(s.gracze[b.kto].nazwa)}</b>. Osłaniaj w drodze na miejsce ${M}`, false];
@@ -53,6 +53,7 @@
     // znaczniki w świecie: miejsca podłożenia, bomba, punkty pilnowane przez kolegów
     znaczniki(s, ja, kam) {
       const L = [], b = s.bomba, at = b && ja.druzyna === s.atak, W = innerWidth, H = innerHeight, gra = s.faza === 'walka' || s.faza === 'przygotowanie';
+      if (s.kurs) for (const q of s.kurs.znaki) L.push({ k: q.k, kl: 'kurs', t: '▼', op: q.op, x: q.x, y: q.y, z: q.z, brzeg: q.brzeg });
       if (b && gra) { const po = b.stan === 'podlozona', le = b.stan === 'lezy' && at; if (!po && !le) for (const m of s.miejsca) L.push({ k: 'm' + m.nr, kl: '', t: m.nr, x: m.x, y: m.y + 2.9, z: m.z, brzeg: at && b.kto === ja.id }); if (po || le) L.push({ k: 'b', kl: 'bomba', t: IK.bomba, x: b.x, y: b.y + 0.75, z: b.z, brzeg: true }); }
       if (s.flagi && gra && !(this.kom > 0 && !ja.zywy)) { const m = s.flagi[ja.druzyna], w = s._wrogaFlaga(ja); if (ja.flaga) L.push({ k: 'cel', kl: 'fa', t: IK.flaga, op0: 'baza ', x: m.bx, y: m.by + 2.9, z: m.bz, brzeg: true }); else L.push({ k: 'fb', kl: 'fb' + (w.stan === 'baza' ? '' : ' ruch'), t: IK.flaga, x: w.x, y: w.y + 2.9, z: w.z, brzeg: true }); if (m.stan !== 'baza') L.push({ k: 'fa', kl: 'fa ruch', t: IK.flaga, x: m.x, y: m.y + 2.9, z: m.z, brzeg: true }); }
       if (gra) for (const w of s.gracze) if (w.zywy && w.polec && w.polec.co === 'pilnuj' && w.druzyna === ja.druzyna) { const o = L.find((q) => q.nr === w.polec.nr); if (o) o.op += ', ' + esc(w.nazwa); else L.push({ k: 'p' + w.polec.nr, nr: w.polec.nr, kl: 'straz', t: '⛨', op: 'pilnuje: ' + esc(w.nazwa), x: w.polec.x, y: w.polec.y + 1.15, z: w.polec.z }); }
@@ -67,7 +68,7 @@
     // koledzy: kto żyje, kto ma jaki rozkaz
     druzyna(s, ja, kogo) {
       if (s.tryb === 'kazdy') { if (s.faza === 'mecz') return ''; const L = s.ranking(), n = GRA.dotyk ? 4 : 6, W = L.slice(0, n); if (!W.includes(ja)) W[n - 1] = ja; return W.map((w) => `<div class="rk ${w === ja ? 'wyb' : ''} ${w.zywy ? '' : 'nz'}"><i>${L.indexOf(w) + 1}.</i><span>${esc(w.nazwa)}</span><b>${w.zabicia}</b></div>`).join(''); }
-      const L = s.gracze.filter((w) => w !== ja && w.druzyna === ja.druzyna); if (s.faza === 'mecz' || !L.some((w) => w.bot)) return '';
+      const L = s.gracze.filter((w) => w !== ja && w.druzyna === ja.druzyna && !w.schowany); if (s.faza === 'mecz' || !L.some((w) => w.bot)) return '';
       return L.map((w) => `<div class="${!w.zywy ? 'nz' : kogo === null || kogo === w.id ? 'wyb' : ''}">${esc(w.nazwa)}${s.maBombe && s.maBombe(w) ? ' <em>ma bombę</em>' : w.flaga ? ' <em>ma flagę</em>' : ''} <s>· ${!w.zywy ? (s.odrodzenia ? `wraca za ${Math.ceil(s.ilePowrot(w))} s` : 'nie żyje') : w.robi ? (w.robi.co === 'podklada' ? 'podkłada bombę' : 'rozbraja bombę') : w.polec ? `</s><em>${w.polec.kto === ja.id ? GRA.ROZKAZY[w.polec.co].stan : 'ma rozkaz'}</em><s>` : 'bez rozkazu'}</s></div>`).join('') + (ja.zywy && !GRA.dotyk ? `<p><kbd>Z</kbd> za mną <kbd>X</kbd> pilnuj tu <kbd>T</kbd> odwołaj<br><kbd>F</kbd> rozkaz dla: <em>${kogo === null ? 'wszyscy' : esc(s.gracze[kogo].nazwa)}</em></p>` : '');
     }
     // zburzone rzeczy znikają też z mapki

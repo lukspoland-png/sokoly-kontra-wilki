@@ -40,14 +40,14 @@
     // opcje: {mapa, pogoda: 'dzien' | 'noc' | 'deszcz', gracze:[{nazwa, druzyna, bot}], doWygranej, ziarno, tryb: klucz z GRA.TRYBY ('bomba', 'eliminacja', 'flaga', 'noze', 'kazdy')}
     constructor(o) {
       this.mapa = GRA.MAPY[o.mapa](); if (GRA.zPogoda) GRA.zPogoda(this.mapa, o.pogoda);
-      const tryb = GRA.TRYBY && GRA.TRYBY[o.tryb] ? o.tryb : 'eliminacja'; this.doWygranej = o.doWygranej || 5; this.tr = null; if (this._przedMapa) this._przedMapa(tryb, this.mapa); // nowe tryby: js/tryby.js
+      const tryb = (GRA.TRYBY && GRA.TRYBY[o.tryb]) || (GRA.TRENING && GRA.TRENING[o.tryb]) ? o.tryb : 'eliminacja'; this.doWygranej = o.doWygranej || 5; this.tr = null; if (this._przedMapa) this._przedMapa(tryb, this.mapa); // nowe tryby: js/tryby.js
       this.swiat = new GRA.Swiat(this.mapa);
       this.los = GRA.losowy(o.ziarno || (Date.now() & 0xffffff));
       this.wynik = { A: 0, B: 0 }; this.tryb = tryb; this.strona = { A: 'A', B: 'B' }; this.bomba = null;
       this.runda = 0; this.czas = 0; this.zdarzenia = []; this.granaty = []; this.ognie = []; this.nrG = 0; if (this._zerujWybuchowe) this._zerujWybuchowe();
       this.gracze = o.gracze.map((g, i) => ({
         id: i, nazwa: g.nazwa, druzyna: tryb === 'kazdy' ? 'p' + i : g.druzyna, stroj: g.druzyna, ochrona: 0, bot: !!g.bot, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, h: H_STOI, yaw: 0, pitch: 0, naZiemi: true,
-        zywy: false, hp: 100, pancerz: 0, glowna: 'kos', znal: null, bron: 'kos', ammo: {}, kasa: GRA.KASA.start, zarobil: 0, stos: [], gotow: false, zabicia: 0, smierci: 0, asysty: 0, rozkaz: GRA.pustyRozkaz(),
+        zywy: false, hp: 100, pancerz: 0, glowna: 'kos', znal: null, bron: 'kos', ammo: {}, kasa: GRA.KASA.start, zarobil: 0, stos: [], gotow: false, zabicia: 0, smierci: 0, asysty: 0, rozkaz: GRA.pustyRozkaz(), tarcza: g.tarcza || null, schowany: !!g.schowany,
       }));
       this.skrzynki = (this.mapa.zapasy || []).map((z, i) => Object.assign({ id: i, otwarta: false }, z));
       this.ludzie = this.gracze.some((g) => !g.bot); this.pasmoStrat = { A: 0, B: 0 }; if (tryb === 'kazdy') for (const g of this.gracze) this.strona[g.druzyna] = g.stroj;
@@ -81,12 +81,12 @@
       const dt = GRA.KROK;
       this.czas += dt; this.licznik -= dt;
       if (this.faza === 'mecz') return;
-      for (const g of this.gracze) if (g.zywy) this._gracz(g, dt);
+      for (const g of this.gracze) if (g.tarcza) this._tarcza(g, dt); else if (g.zywy) this._gracz(g, dt);
       if (this.faza === 'przygotowanie' && this.ludzie && this.licznik > 1.5 && this.gracze.every((g) => g.bot || g.gotow)) this.licznik = 1.5; // wszyscy ludzie gotowi: zaraz zaczynamy
       this._rozsun(dt);
       this._granaty(dt); this._ognie(dt); if (this._wybuchowe) this._wybuchowe(dt);
       if (this.faza === 'przygotowanie' && this.licznik <= 0) { this.faza = 'walka'; this.licznik = this.dlRundy = this.bomba ? this.BO.runda : this.tr ? this.tr.czas : this.mapa.czasRundy || GRA.CZAS.runda; this.zd('start', {}); }
-      else if (this.faza === 'walka' && this.bomba) this._zasadyBomby(dt); else if (this.faza === 'walka' && this.tr) this._zasadyTrybu(dt);
+      else if (this.trening) this._zasadyTreningu(dt); else if (this.faza === 'walka' && this.bomba) this._zasadyBomby(dt); else if (this.faza === 'walka' && this.tr) this._zasadyTrybu(dt);
       else if (this.faza === 'walka') {
         const a = this.zywi('A').length, b = this.zywi('B').length;
         if (!a || !b) this._koniecRundy(a ? 'A' : b ? 'B' : null, a || b ? 'eliminacja' : 'remis');
@@ -102,7 +102,7 @@
 
     _gracz(g, dt) {
       const r = g.rozkaz, stoi = this.faza === 'przygotowanie', B = GRA.BRONIE[g.bron];
-      if (stoi) this._zakupy(g); else r.zakup = null;
+      if (stoi || this.trening) this._zakupy(g); else r.zakup = null;
       g.yaw = r.yaw; g.pitch = GRA.clamp(r.pitch, -1.5, 1.5);
       g.oslep = Math.max(0, g.oslep - dt); g.nast -= dt; g.zmiana = Math.max(0, g.zmiana - dt);
       g.seria = Math.max(0, g.seria - dt * (g.nast > 0 ? 0 : 9)); g.punch *= Math.exp(-dt * (g.nast > 0 ? 3 : 9));
@@ -311,9 +311,9 @@
         let dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz); if (l >= 0.66) continue; if (l < 0.01) { dx = 1; dz = 0; l = 1; }
         const p = (0.66 - Math.min(l, 0.66)) * 0.25; dx = dx / l * p; dz = dz / l * p;
         // człowieka koledzy nie spychają ani nie blokują: ustępuje zawsze bot
-        const lA = !a.bot && b.bot && a.druzyna === b.druzyna, lB = a.bot && !b.bot && a.druzyna === b.druzyna; if (a.robi || b.robi) continue;
-        if (!lA && this.swiat.wolne(a.x - dx, a.y, a.z - dz, a.h) && this.swiat.grunt(a.x - dx, a.z - dz) <= a.y + 0.02) { a.x -= dx; a.z -= dz; }
-        if (!lB && this.swiat.wolne(b.x + dx, b.y, b.z + dz, b.h) && this.swiat.grunt(b.x + dx, b.z + dz) <= b.y + 0.02) { b.x += dx; b.z += dz; }
+        const lA = !a.bot && b.bot && a.druzyna === b.druzyna, lB = a.bot && !b.bot && a.druzyna === b.druzyna; if (a.robi || b.robi || a.tarcza && b.tarcza) continue;
+        if (!lA && !a.tarcza && this.swiat.wolne(a.x - dx, a.y, a.z - dz, a.h) && this.swiat.grunt(a.x - dx, a.z - dz) <= a.y + 0.02) { a.x -= dx; a.z -= dz; }
+        if (!lB && !b.tarcza && this.swiat.wolne(b.x + dx, b.y, b.z + dz, b.h) && this.swiat.grunt(b.x + dx, b.z + dz) <= b.y + 0.02) { b.x += dx; b.z += dz; }
       }
     }
     // Zrzut stanu do wysłania przez sieć (przyszły multiplayer: serwer -> klienci)

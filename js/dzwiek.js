@@ -159,6 +159,7 @@
         case 'cios': this.probka('noz', moj ? null : p, { g: moj ? (p.mocny ? 0.5 : 0.4) : 0.45, zasieg: 9, echo: 0.03, los: 0.1 }); break;
         case 'ciosTraf': this.probka(p.cel >= 0 ? 'nozCialo' : 'nozSciana', moj ? null : p, { g: p.cel >= 0 ? 0.75 : 0.4, zasieg: 12, echo: 0.08, los: 0.08 }); break;
         case 'zakup': case 'zwrot': this.probka('kasa', null, { g: n === 'zakup' ? 0.4 : 0.25, zasieg: 1, echo: 0, los: 0.05 }); break;
+        case 'tarcza': { o = this.kan(moj ? null : p, 90, 0.22); if (!o) break; const w = 1 + Math.random() * 0.12; for (const [f, v, a] of [[1240, 0.3, 0.5], [2790, 0.2, 0.34], [4480, 0.1, 0.2]]) this.ton(o, 'sine', f * w, f * w * 0.995, v, a); this.sz(o, 'highpass', 3000, 2000, 0.7, 0.3, 0.025); break; } // kula w stalową tarczę
         case 'zakupNie': o = this.kan(null); this.ton(o, 'triangle', 220, 180, 0.2, 0.12); break;
         case 'skrzynka': this.probka('skrzynka', moj ? null : p, { g: 0.5, zasieg: 22, echo: 0.1, los: 0.03 }); break;
         case 'sciana': this.probka('sciana', p, { g: 1.15, zasieg: 85, echo: 0.35, los: 0.07 }); break;

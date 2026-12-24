@@ -304,7 +304,7 @@
       if (sym.BO) { Object.assign(sym.BO, p.bomba); if (sym.dlRundy && sym.faza === 'walka') sym.dlRundy = sym.BO.runda; }
       // Łatwy z bombą: przeciwnicy człowieka reagują jeszcze wolniej, bo gracz ma na głowie także zadanie
       const q = p.zBomba, lzej = q && Object.assign({}, p, { reakcja: p.reakcja.map((v) => v * q.reakcja), blad: p.blad * q.blad, minBlad: p.minBlad * q.blad });
-      this.d = d; this.lista = sym.gracze.filter((g) => g.bot).map((g) => new Bot(sym, g, this.naw, sym.bomba && p.zBomba && sym.gracze.some((w) => !w.bot && w.druzyna !== g.druzyna) ? lzej : p, d[g.druzyna]));
+      this.d = d; this.lista = sym.gracze.filter((g) => g.bot && !g.tarcza).map((g) => new Bot(sym, g, this.naw, sym.bomba && p.zBomba && sym.gracze.some((w) => !w.bot && w.druzyna !== g.druzyna) ? lzej : p, d[g.druzyna]));
     }
     krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !(this.lista.includes(t) || (this.s.bomba && t.s === this.s))) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } for (const k in this.d) this.d[k].notuj(this.s.czas); for (const b of this.lista) b.krok(dt); }
     zdarzenia(lista) {

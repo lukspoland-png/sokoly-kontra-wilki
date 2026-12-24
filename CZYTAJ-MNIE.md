@@ -25,6 +25,44 @@ Gdy komputer nie nadąża, gra oszczędza najpierw na rzeczach mniej widocznych:
 
 **Laptop z dwiema kartami graficznymi:** Chrome zwykle używa słabszej. W Windows wejdź w Ustawienia → System → Ekran → Grafika, wybierz Chrome i ustaw „Wysoka wydajność”, potem uruchom Chrome od nowa. W teście na takim laptopie Las przy pełnej ostrości przyspieszył z ok. 40 do 58 kl./s.
 
+## Strzelnica i samouczek
+
+Oba są w menu obok przycisku **Graj**.
+
+**Samouczek** trwa około 3 minut i ma 11 kroków: chodzenie, rozglądanie, strzelanie, celowanie, przeładowanie, kucanie, granat, nóż od tyłu, sklep, rozkazy i bomba. Krok zalicza się, gdy go zrobisz. Klawisz **N** (na telefonie „Pomiń”) pomija krok, a pauza pozwala wyjść. Kto uruchamia grę pierwszy raz, dostaje jedną propozycję samouczka i może odmówić.
+
+**Strzelnica** nie ma limitu czasu ani wrogów. Tarcze stoją od 8 do 60 metrów, trzy jeżdżą po szynach, obok są tarcze za murkiem na granaty i dwa manekiny na nóż. Klawisz **B** (albo „Sklep”) daje każdą broń i wszystkie granaty za darmo. Dalekie i ruchome tarcze są warte więcej punktów, głowa podwójnie.
+
+Klawisz **E** (na telefonie „Próba”) zaczyna próbę na 60 sekund. Najlepszy wynik zapamiętuje przeglądarka.
+
+## Muzyka i głosy żołnierzy
+
+W menu i w pauzie są osobno: **Głośność gry**, **Muzyka w menu** (suwak do zera wyłącza) i **Głosy żołnierzy**. Muzyka zaczyna się po pierwszym kliknięciu, bo wcześniej przeglądarka nie pozwala na dźwięk, i cichnie przy wejściu do meczu.
+
+Żołnierze krzyczą po polsku, np. „Granat!”, „Osłaniaj mnie!”, „Mam flagę!”, i odpowiadają na rozkazy. Kolegów słychać z miejsca, gdzie stoją, a z daleka także przez radio. Wrogów słychać tylko z bliska.
+
+### Jak podmienić okrzyki na własne nagrania
+
+1. Nagraj okrzyk telefonem albo komputerem. Może to być plik mp3, m4a, wav albo ogg.
+2. Otwórz folder `glosy`. Są w nim cztery foldery: `glos1`, `glos2`, `glos3` i `glos4`. Każdy to inny żołnierz.
+3. Nazwij nagranie tak jak plik, który zastępujesz, np. `granat-1.mp3`, i wrzuć je w jego miejsce. Nagranie `granat-1.m4a` albo `.wav` też zadziała, a stary plik mp3 może wtedy zostać.
+4. Kliknij dwa razy **`PODMIEN-GLOSY.bat`** w folderze gry. Nic nie instaluje.
+5. Otwórz grę od nowa. Żeby zmianę usłyszeli też inni, trzeba jeszcze wysłać ją na stronę.
+
+Ciszę na początku i różną głośność gra wyrównuje sama. Możesz dodać kolejne wersje: `granat-3`, `granat-4`. Możesz też podmienić muzykę: plik `muzyka/menu.mp3`, ale musi mieć pół sekundy zapasu, a po nim pętlę długości 76,8 s.
+
+| Nazwa pliku | Kiedy |
+|---|---|
+| `granat`, `uwaga` | rzuca granat; granat wroga leży tuż obok |
+| `oslona`, `dostalem`, `padl` | ma mało zdrowia; dostał; zginął kolega |
+| `laduje`, `wrog`, `mamgo` | przeładowuje; zaczyna strzelać do wroga; trafił go na dobre |
+| `podkladam`, `podlozona`, `rozbrajam`, `rozbrojona`, `mambombe` | bomba |
+| `flaga`, `naszaflaga`, `wrocila` | ma flagę wroga; wróg zabrał naszą; nasza wróciła |
+| `start`, `wygrana` | początek i wygrana runda |
+| `zaMna`, `pilnuj`, `odwolaj`, `droga`, `czas`, `bomba` | odpowiedzi na rozkazy. Tekst na ekranie jest stały, więc nagraj te same słowa (są w `js/okrzyki.js`) |
+
+Nagrywaj tylko siebie albo kogoś, kto się na to zgodził.
+
 ## Na telefonie i tablecie
 
 Ten sam link. Gra sama rozpoznaje telefon i włącza sterowanie palcami oraz lżejszą grafikę. Laptop z ekranem dotykowym i myszą zostaje przy myszy. Gdyby gra się pomyliła: menu → **Sterowanie** → „Palce na ekranie” albo „Klawiatura i mysz”. Trzymaj telefon poziomo.
@@ -44,7 +82,7 @@ Ten sam link. Gra sama rozpoznaje telefon i włącza sterowanie palcami oraz lż
 
 **Granat:** przytrzymaj przycisk, wyceluj żółtymi kropkami, puść. Krótkie stuknięcie rzuca od razu. Żeby nie rzucać, przesuń palec na czerwone pole. Potem wraca poprzednia broń.
 
-Gdy telefon obrócisz pionowo albo przejdziesz do innej aplikacji, gra się zatrzymuje. Pierwszy mecz pobiera ok. 3,2–3,5 MB, następne mapy mniej, bo część plików jest wspólna. Na iPhonie strona nie może sama włączyć pełnego ekranu; pomaga „Udostępnij → Do ekranu początkowego”.
+Gdy telefon obrócisz pionowo albo przejdziesz do innej aplikacji, gra się zatrzymuje. Pierwszy mecz pobiera ok. 3,5 MB, a potem w tle jeszcze 0,6 MB muzyki i 0,7 MB głosów. Następne mapy mniej, bo część plików jest wspólna. Na iPhonie strona nie może sama włączyć pełnego ekranu; pomaga „Udostępnij → Do ekranu początkowego”.
 
 ## Sterowanie na komputerze
 
@@ -299,6 +337,7 @@ Kolejne mapy w tej samej wizycie wczytują się na komputerze w 1–5 s.
 - Przy szybkim biegu stopy nadal lekko się ślizgają.
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
+- Głosy żołnierzy są z syntezatora, więc brzmią trochę sztucznie, a krzyk to głośniejsza mowa. Cztery postacie powstały z dwóch głosów. Sprawdził je program do rozpoznawania mowy, a nie człowiek. Muzyki też nikt jeszcze nie słuchał.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
 ## Dla programisty
@@ -314,6 +353,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/pogoda.js` — odmiany map: światło, lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
 - `js/tryby.js` — zasady nowych trybów (działa w Node); `js/tryby-boty.js` — co robią w nich boty; `js/widok-trybow.js` — flagi, koła baz i poświata ochrony.
+- `js/poligon.js` — plac treningowy; `js/trening.js` — zasady strzelnicy i kroki samouczka (oba działają w Node); `js/widok-treningu.js` — tarcze, manekiny, karta samouczka i flaga w ręku gracza.
+- `js/okrzyki.js` — kto, kiedy i co krzyczy (działa w Node); `js/glosy.js` — odtwarzanie okrzyków i muzyki. `narzedzia/zrob-glosy.py` i `zrob-muzyke.py` zrobiły nagrania, `narzedzia/pakuj-dzwieki.ps1` pakuje je do `dane/`.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
 - `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
@@ -325,6 +366,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
 - `testy/tryby.js [mapa]` — zasady trybów Flaga, Walka na noże i Każdy na każdego.
 - `testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [pogoda] [nowicjusz]` — mecze botów w nowych trybach i czas gry.
+- `testy/trening.js` — strzelnica, wszystkie kroki samouczka i to, że zwykłe mecze się nie zmieniły.
+- `testy/glosy.js [tryb]` — komplet nagrań, przerwy między okrzykami i co słychać w którym trybie.
 - `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
 - `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.

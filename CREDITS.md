@@ -25,7 +25,22 @@ Ruchy postaci: postój, chód, bieg, kucanie, skok i upadki, przeniesione na wł
 | M4A1 Assault Rifle (karabin) | nisu | https://opengameart.org/content/m4a1-assault-rifle |
 | FPS arms (dłonie; pozy i rękawice własne) | para | https://opengameart.org/content/fps-arms-rigged-only |
 
+## Głosy żołnierzy
+
+Nagrania w `glosy/` zrobił syntezator mowy, a nie aktor. Potem zmieniono im wysokość, barwę i głośność, więc z dwóch głosów powstały cztery postacie. Nie naśladują nikogo znanego.
+
+| Co | Licencja | Adres |
+|---|---|---|
+| głos „darkman” (glos1, glos3), nagrania dawcy przekazane do publicznego zbioru | CC0 | https://github.com/OHF-Voice/voice-datasets |
+| głos „mc_speech” (glos2, glos4), zbiór The MC Speech Dataset | CC0 | https://www.kaggle.com/datasets/czyzi0/the-mc-speech-dataset |
+| modele głosów | MIT | https://huggingface.co/rhasspy/piper-voices |
+| Piper, program, który czyta tekst (użyty tylko do zrobienia nagrań, nie ma go w grze) | GPL-3.0 | https://github.com/OHF-Voice/piper1-gpl |
+
+Rozpoznawanie mowy faster-whisper (MIT) posłużyło tylko do sprawdzenia wymowy.
+
 ## Własne, z kodu
+
+Muzyka w menu (`muzyka/menu.mp3`): własna kompozycja policzona w `narzedzia/zrob-muzyke.py`, bez cudzych nagrań. Poligon, tarcze i manekiny.
 
 Nocne i deszczowe niebo, krople, kałuże i szum deszczu. Nakrycia głowy, okulary, chusty, słuchawki, zarost i naszywki żołnierzy (bez znaków prawdziwych jednostek). Ciężarówka z kontenerem i wózek widłowy w Porcie (bez prawdziwych marek i logo). Ogień, dym i błysk wybuchów, płonąca plama Mołotowa, leje, wyrwy, osmalenia i odłamki (liczone w całości w kodzie, bez obcych obrazków). Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, strzelba „Żubr”, pistolet maszynowy „Osa”, karabinek „Kos”, karabin snajperski „Puszczyk” z lunetą, karabin maszynowy „Tur”, nóż, ikony i okno sklepu, koktajl Mołotowa, kamizelka na żołnierzu, skrzynki z zaopatrzeniem, autobus z wnętrzem i szybami, meble, lampy, plakaty, obrazy i pozostałe drobiazgi (`js/meble.js`), gruz, leje, ruiny, odłamki szkła, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
 
