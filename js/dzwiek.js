@@ -1,8 +1,10 @@
 // DŹWIĘK: w całości syntezowany (Web Audio). Żadnych plików.
 (function (G) {
   'use strict';
-  const GRA = G.GRA, R = (a, b) => a + Math.random() * (b - a);
-  const TAU = Math.PI * 2, los = Math.random;
+  const GRA = G.GRA;
+  // Wzory wszystkich odgłosów. Ta funkcja nie zależy od reszty gry, bo jej treść dostaje też osobny wątek (niżej), który liczy próbki, nie zatrzymując obrazu.
+  function wytworz() {
+  const R = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2, los = Math.random;
 
   // --- Synteza próbka po próbce. Każdy dźwięk powstaje w kilku wariantach, żeby seria nie brzmiała jak zapętlenie.
   const bufor = (c, sek, kan, f) => { const b = c.createBuffer(kan, Math.ceil(sek * c.sampleRate), c.sampleRate); for (let k = 0; k < kan; k++) f(b.getChannelData(k), c.sampleRate, k); return b; };
@@ -67,6 +69,9 @@
     p_tur: [2, 4.2, (d, sr) => { metal(d, sr, 0.25, [900, 1700, 2600], 0.02, 0.9); suw(d, sr, 0.32, 0.2, 1500, 0.26); metal(d, sr, 1.05, [620, 1150, 1900], 0.03, 0.7); suw(d, sr, 1.1, 0.24, 1300, 0.28); dol(d, sr, 150, 75, 0.015, 0.035, 0.8, 2.2); metal(d, sr, 2.2, [560, 1050, 1900], 0.03, 1); for (let i = 0; i < 9; i++) metal(d, sr, 2.45 + i * 0.06 + los() * 0.02, [R(2600, 3600), R(4300, 5600)], 0.008, 0.32); dol(d, sr, 190, 90, 0.01, 0.03, 0.8, 3.08); metal(d, sr, 3.08, [760, 1500, 2500], 0.026, 1.15); suw(d, sr, 3.42, 0.14, 2000, 0.36); suw(d, sr, 3.6, 0.08, 2600, 0.34); dol(d, sr, 210, 95, 0.01, 0.025, 0.7, 3.7); metal(d, sr, 3.7, [1050, 1900, 3100], 0.02, 1.2); nasyc(d, 1.1, 0.82); }],
     p_pistolet: [2, 1.6, (d, sr) => { metal(d, sr, 0.14, [2600, 4100], 0.009, 0.6); suw(d, sr, 0.16, 0.12, 3600, 0.2); suw(d, sr, 0.7, 0.1, 3000, 0.2); dol(d, sr, 260, 130, 0.008, 0.015, 0.4, 0.8); metal(d, sr, 0.8, [1500, 2600, 4200], 0.012, 0.9); suw(d, sr, 1.16, 0.08, 4600, 0.28); metal(d, sr, 1.28, [2100, 3500, 5300, 7000], 0.013, 1.1); nasyc(d, 1.1, 0.7); }],
   };
+  return { R, TAU, los, bufor, szumOpad, WZOR };
+  }
+  const { R, TAU, los, bufor, szumOpad, WZOR } = wytworz();
 
   // --- Pogłos zależny od mapy: odpowiedź pomieszczenia/przestrzeni liczona z kodu
   const MIEJSCE = {
@@ -85,7 +90,17 @@
   const GOTOWE = {}, CZEKA = Object.keys(WZOR), CZ = { sampleRate: 48000, createBuffer: (k, l, s) => new AudioBuffer({ numberOfChannels: k, length: l, sampleRate: s }) };
   function jeden(n, reszta) { const t = GOTOWE[n] || (GOTOWE[n] = []); do t.push(bufor(CZ, WZOR[n][1], 1, WZOR[n][2])); while (reszta && t.length < WZOR[n][0]); return t; }
   GRA.dzwiekiKrok = () => { const n = CZEKA.find((q) => !GOTOWE[q] || GOTOWE[q].length < WZOR[q][0]); if (!n) return false; jeden(n); return true; };
-  if (G.AudioBuffer) { const dalej = () => { if (GRA.dzwiekiKrok()) setTimeout(dalej, 60); }; setTimeout(dalej, 400); }
+  const zwykle = () => { const dalej = () => { if (GRA.dzwiekiKrok()) setTimeout(dalej, 60); }; setTimeout(dalej, 400); }; // zapas, gdy przeglądarka nie da osobnego wątku
+  let watek = null, zostalo = 0, naKoniec = null;
+  if (G.AudioBuffer) try {
+    const kod = `(${wytworz})()`, url = URL.createObjectURL(new Blob([`const W = ${kod}; onmessage = (e) => { for (const n of e.data) for (let i = 0; i < W.WZOR[n][0]; i++) { let d; W.bufor({ sampleRate: 48000, createBuffer: (k, l) => { d = new Float32Array(l); return { getChannelData: () => d }; } }, W.WZOR[n][1], 1, W.WZOR[n][2]); postMessage([n, d], [d.buffer]); } };`], { type: 'text/javascript' }));
+    watek = new Worker(url); zostalo = CZEKA.reduce((s, n) => s + WZOR[n][0], 0); const koniec = () => { watek = null; URL.revokeObjectURL(url); if (naKoniec) naKoniec(); };
+    watek.onmessage = (e) => { const [n, d] = e.data, t = GOTOWE[n] || (GOTOWE[n] = []); zostalo--; if (t.length < WZOR[n][0]) { const b = CZ.createBuffer(1, d.length, 48000); b.copyToChannel(d, 0); t.push(b); } if (!zostalo && watek) { watek.terminate(); koniec(); } };
+    watek.onerror = (e) => { e.preventDefault && e.preventDefault(); if (watek) { watek.terminate(); koniec(); zwykle(); } };
+    watek.postMessage(CZEKA);
+  } catch (e) { watek = null; zwykle(); }
+  // na ekranie wczytywania: poczekaj na resztę próbek; gdy wątek zawiedzie, policz je tutaj
+  GRA.dzwiekiGotowe = async (oddech) => { if (!G.AudioBuffer) return; if (watek) await new Promise((ok) => { naKoniec = ok; setTimeout(ok, 9000); }); while (GRA.dzwiekiKrok()) await oddech(); };
 
   class Dzwiek {
     constructor() { this.c = null; this.glos = 0.7; this.uszy = { x: 0, y: 0, z: 0, yaw: 0 }; this.swiat = null; }

@@ -13,13 +13,14 @@
   let ren, luneta = false;
   try { ren = new THREE.WebGLRenderer({ canvas: $('gra'), antialias: TEL ? !TEL.oszczedna : U.jakosc !== 'niska', powerPreference: 'high-performance' }); } catch (e) { $('blad').style.display = 'flex'; return; }
   GRA.wygladzanie = ren.getContextAttributes().antialias; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; GRA.swiatloMapy && GRA.klebyTekstura(ren);
+  if (!TEL) GRA.kafleStart(ren);
   const kam = new THREE.PerspectiveCamera(75, 1, 0.05, 700); kam.rotation.order = 'YXZ';
   const wej = new GRA.Wejscie($('gra')), hud = new GRA.Hud(), sklep = new GRA.Sklep(), rece = new GRA.Rece();
   let deszczLicz = 0, stan = 'menu', scena = null, sym = null, boty = null, efe = null, ja = null, post = [], akum = 0, ost = 0, popP = [], camY = null, fov = 75, obs = -1, zgon = 0, tab = false, klatki = 0, wstrzas = 0, kyaw = 0, zegar = 0, wraca = false, bom = null, odp = [];
 
   let skala = 1, sumaKl = 0, ileKl = 0;
   const rozmiar = () => { // limit pikseli: płynność na zintegrowanej grafice
-    const max = TEL ? (TEL.oszczedna ? 0.45e6 : 0.7e6) : { niska: 0.75e6, srednia: 1.5e6, wysoka: 4e6 }[U.jakosc] || 1.5e6, w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(max / Math.max(1, w * h)))); ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); ostrosc();
+    const max = TEL ? (TEL.oszczedna ? 0.45e6 : 0.7e6) : { niska: 0.75e6, srednia: 2.1e6, wysoka: 4e6 }[U.jakosc] || 2.1e6, w = innerWidth, h = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(max / Math.max(1, w * h)))); ren.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); ostrosc();
   };
   // mniejsza ostrość = rysowanie w rogu tego samego płótna i powiększenie go stylem; przebudowa płótna zatrzymywała grę na 30-50 ms
   const ostrosc = () => { GRA.swiatloU.lodB.value = Math.log2(skala) - 0.3; ren.setViewport(0, 0, innerWidth * skala, innerHeight * skala); ren.domElement.style.transform = skala < 1 ? `scale(${(1 / skala).toFixed(5)})` : 'none'; };
@@ -27,7 +28,9 @@
   // (pierwsze sekundy meczu się nie liczą: karta graficzna dopiero wczytuje obrazy; gdy jest zapas, ostrość wraca)
   const TK = TEL ? 1.3 : 1, SMIN = TEL ? 0.5 : 0.65; let wolno = 0; // telefon: wystarczy ok. 45 kl./s, za to obraz może zejść niżej
   let rozgrz = 0, spok = 0, proba = 0, blok = 0, sumaN = 0, ileN = 0, cel = 0;
+  const pl = TEL ? null : new GRA.Plynnosc(ren, (s) => { skala = s; ostrosc(); });
   function pilnujPlynnosci(dt) {
+    if (pl) { pl.krok(dt); return; }
     if (dt > 0.1) return; if (rozgrz > 0) { rozgrz--; return; }
     // nagły tłok (wybuch tuż przed oczami): reakcja po kilku klatkach, a po chwili powrót do poprzedniej ostrości
     sumaN += dt; if (++ileN >= 10) { const s = sumaN / ileN; sumaN = ileN = 0; if (s > 0.0205 * TK && skala > SMIN + 0.01) { cel = Math.max(cel, skala); skala = Math.max(SMIN, skala * GRA.clamp(Math.sqrt((0.0155 * TK) / s), 0.7, 0.9)); ostrosc(); sumaKl = ileKl = 0; return; } }
@@ -42,29 +45,60 @@
 
   // ---- przygotowanie świata
   let sceId = '', prosba = 0;
-  const komun = (t) => { $('ladowanie').textContent = t; };
+  const komun = (t) => { $('ladTekst').textContent = t; };
+  // Wczytywanie idzie na raty: po każdym kawałku pracy przeglądarka dostaje chwilę na odświeżenie ekranu, a pasek pokazuje prawdziwy postęp.
+  let wczytuje = false, ostOdd = 0, czekaSc = false;
+  const klatka = () => new Promise((ok) => { const dalej = () => { ostOdd = performance.now(); ok(); }, t = setTimeout(dalej, 30); requestAnimationFrame(() => { clearTimeout(t); setTimeout(dalej, 0); }); });
+  const KAN = new MessageChannel(), KOL = []; KAN.port1.onmessage = () => { ostOdd = performance.now(); KOL.shift()(); }; // szybka przerwa: przeglądarka sama wciska w nią rysowanie, gdy jest pora
+  const oddech = () => (performance.now() - ostOdd > 60 ? new Promise((ok) => { KOL.push(ok); KAN.port2.postMessage(0); }) : null);
+  const pasek = (u, t) => { if (t) komun(t); $('ladPasek').style.transform = `scaleX(${u.toFixed(3)})`; $('ladTor').setAttribute('aria-valuenow', Math.round(u * 100)); };
+  // tekstury na kartę po jednej, zamiast wszystkich naraz w pierwszej klatce
+  async function tekstury(o, dalej, po) { await GRA.zasoby.naKarte(ren, dalej, po && ((u) => po(u * 0.9))); if (!dalej()) return; const L = new Set(); o.traverse((s) => { for (const m of [].concat(s.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) if (m[k] && m[k].image && !m[k].isRenderTargetTexture) L.add(m[k]); }); let i = 0; for (const t of L) { ren.initTexture(t); if (po) po(0.9 + 0.1 * ++i / L.size); await oddech(); if (!dalej()) return; } }
+  // Gdy gracz jest w menu, po cichu szykujemy to, co i tak będzie potrzebne: ręce i broń, żołnierzy, shadery i tekstury. Klik w „Graj” przerywa po bieżącym kroku.
+  const dogrzane = new Set(); let telRaz = false;
+  async function dogrzej(mapa) {
+    const nr = prosba, dalej = () => !wczytuje && stan === 'menu' && !sym && nr === prosba, czek = (ms) => new Promise((ok) => setTimeout(ok, ms)); await czek(TEL ? 900 : 500); if (!dalej()) return;
+    try {
+      if (TEL) { if (telRaz) return; telRaz = true; /* tylko pierwsza wybrana mapa i bez budowania jej w menu: telefon ma mało pamięci */ await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI]); if (!dalej()) return; rece.ustaw('A'); await klatka(); if (!dalej()) return; rece.otoczenie(ren, mapa.swiatlo); await klatka(); if (!dalej()) return; await ren.compileAsync(rece.sc, rece.kam); if (dalej()) await tekstury(rece.sc, dalej); }
+      else if (!dogrzane.has(sceId)) {
+        const id = sceId, sc = scena; await tekstury(sc, dalej); if (!dalej()) return; rece.ustaw('A'); await klatka(); if (!dalej()) return; rece.otoczenie(ren, mapa.swiatlo); await klatka();
+        const g = new THREE.Group(), P = []; for (const d of ['A', 'B']) for (let i = 0; i < 3; i++) { if (!dalej()) return; P.push(new GRA.Postac(g, d, 'x', d === 'A' && i > 0, J(), i)); await klatka(); }
+        if (!dalej()) return; await ren.compileAsync(g, kam, sc); if (dalej()) await ren.compileAsync(rece.sc, rece.kam); if (dalej()) await tekstury(g, dalej); if (dalej()) await tekstury(rece.sc, dalej); for (const p of P) p.usun(g); if (!dalej()) return; dogrzane.add(id);
+      }
+      if (dalej() && !dogrzej.drogi) { dogrzej.drogi = true; const s = new GRA.Swiat(mapa); await klatka(); await new GRA.Nawigacja(s, mapa.granice).rozgrzej(() => { if (!dalej()) throw 0; return klatka(); }); }
+    } catch (e) { if (e) console.warn(e); }
+  }
   const bezBomby = () => { if (bom) bom.usun(); bom = null; };
-  async function zaladujScene(mapa) {
+  let budowa = null; // ta sama mapa właśnie się buduje w tle menu: czekamy na nią, zamiast zaczynać od nowa
+  async function zaladujScene(mapa, postep) {
+    const id = mapa.id + J() + (mapa.pogoda || 'dzien'); if (budowa && budowa.id === id) { budowa.postep = postep; await budowa.p; } else if (!(scena && sceId === id)) { const b = { id, postep }; b.p = nowaScena(mapa, id, (u) => b.postep && b.postep(u)); budowa = b; try { return await b.p; } finally { if (budowa === b) budowa = null; } }
     bezBomby();
-    const id = mapa.id + J() + (mapa.pogoda || 'dzien');
-    if (scena && sceId === id) { for (const p of post) if (p) p.usun(scena); post = []; scena.userData.ruiny.odbuduj(); efe.koniec(); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); return true; } // ta sama mapa: nie budujemy drugi raz
-    const nr = ++prosba; await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI], TEL && ((u) => komun(`Wczytuję mapę… ${Math.round(u * 100)}%`))); if (nr !== prosba) return false; // w międzyczasie wybrano inną mapę
-    sceId = id; sprzataj(); scena = GRA.zbudujScene(mapa, J(), ren); mapaSc = mapa.id; efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); ren.shadowMap.needsUpdate = true; return true; }
+    if (!(scena && sceId === id)) return false; { for (const p of post) if (p) p.usun(scena); post = []; scena.userData.ruiny.odbuduj(); efe.koniec(); efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); return true; } // ta sama mapa: nie budujemy drugi raz
+  }
+  async function nowaScena(mapa, id, postep) {
+    bezBomby(); const nr = ++prosba; await GRA.zasoby.laduj([...GRA.zasobyMapy(mapa), ...GRA.ZASOBY_POSTACI], (u) => postep(u * 0.4)); if (nr !== prosba) return false; // w międzyczasie wybrano inną mapę
+    sceId = ''; sprzataj(); const bud = GRA.budujScene(mapa, J(), ren); for (;;) { const w = bud.next(); if (w.done) { scena = w.value; break; } postep(0.4 + w.value * 0.6); await oddech(); if (nr !== prosba) return false; }
+    sceId = id; mapaSc = mapa.id; efe = new GRA.Efekty(scena, sym && sym.swiat); zapasy(mapa); ren.shadowMap.needsUpdate = true; return true; }
   let zap = null, mapaSc = ''; const zapasy = (mapa) => { if (zap && zap.sc === scena) zap.usun(); zap = new GRA.Zapasy(scena, mapa.zapasy || [], J()); };
   function sprzataj() { for (const p of post) if (p) p.usun(scena); post = []; if (scena) GRA.usunScene(scena); scena = null; efe = null; }
-  function podglad() { bezBomby(); D.swiat = null; if (TEL) { if (scena && mapaSc !== U.mapa) location.reload(); return; } /* telefon: bez trójwymiarowego tła w menu, a zmiana mapy zaczyna z czystą pamięcią */ zaladujScene(GRA.zPogoda(GRA.MAPY[U.mapa](), U.pogoda)).catch(bladDanych); }
-  function bladDanych(e) { console.error(e); $('ladowanie').classList.add('on'); komun(`Nie udało się wczytać plików gry. ${GRA.dotyk ? 'Sprawdź internet i odśwież stronę.' : 'Odśwież stronę (F5).'}`); }
+  function podglad() { bezBomby(); D.swiat = null; if (TEL) { if (scena && mapaSc !== U.mapa) location.reload(); else if (!scena) dogrzej(GRA.zPogoda(GRA.MAPY[U.mapa](), U.pogoda)); return; } /* telefon: bez trójwymiarowego tła w menu, a zmiana mapy zaczyna z czystą pamięcią */ const m = GRA.zPogoda(GRA.MAPY[U.mapa](), U.pogoda); czekaSc = true; zaladujScene(m).then(async (ok) => { if (!ok) return; const s = scena; if (!wczytuje) { await ren.compileAsync(s, kam); } if (s === scena) { czekaSc = false; if (!sym) dogrzej(m); } }).catch(bladDanych); }
+  function bladDanych(e) { console.error(e); wczytuje = false; $('ladowanie').classList.add('on', 'zle'); komun(`Nie udało się wczytać plików gry. ${GRA.dotyk ? 'Sprawdź internet i odśwież stronę.' : 'Odśwież stronę (F5).'}`); }
 
   const IMIONA = ['Borsuk', 'Zgrzyt', 'Iskra', 'Żbik', 'Kilof', 'Mgła', 'Pestka', 'Grom', 'Szyszka', 'Łoś', 'Cegła', 'Wicher'];
   function nowyMecz() {
-    komun('Buduję mapę…'); $('ladowanie').classList.add('on');
-    return new Promise((ok) => setTimeout(async () => { try {
+    wczytuje = true; const mapaN = GRA.LISTA_MAP.find((m) => m.id === U.mapa); $('ladMapa').textContent = mapaN ? mapaN.nazwa : ''; pasek(0.02, 'Wczytuję mapę…'); $('ladowanie').classList.remove('zle'); $('ladowanie').classList.add('on');
+    return new Promise((ok) => setTimeout(async () => { try { await klatka();
       const im = IMIONA.slice().sort(() => Math.random() - 0.5);
       // Lista graczy: tu w przyszłości trafią też gracze z sieci (bot: false + rozkazy z serwera)
       sym = new GRA.Symulacja({ mapa: U.mapa, pogoda: U.pogoda, tryb: U.tryb, doWygranej: +U.rundy, gracze: [{ nazwa: U.imie || 'Gracz', druzyna: 'A', bot: AUTO }, { nazwa: im[0], druzyna: 'A', bot: true }, { nazwa: im[1], druzyna: 'A', bot: true }, { nazwa: im[2], druzyna: 'B', bot: true }, { nazwa: im[3], druzyna: 'B', bot: true }, { nazwa: im[4], druzyna: 'B', bot: true }] });
-      boty = new GRA.Boty(sym, U.trudnosc); ja = sym.gracze[0]; await zaladujScene(sym.mapa); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo, sym.mapa.pogoda === 'deszcz');
-      post = sym.gracze.map((g, i) => new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, J(), sym.gracze.slice(0, i).filter((q) => q.druzyna === g.druzyna).length)); /* wygląd zależy od miejsca w drużynie, więc jest stały przez cały mecz */ if (sym.bomba) bom = new GRA.WidokBomby(scena, sym, J()); odp = []; wej.kogo = hud.kogo = null; rece.ustaw(ja.druzyna); rece.otoczenie(ren, sym.mapa.swiatlo); hud.nowa(sym.mapa); const w = sym.mapa.swiatlo; rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7);
-      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); if (TEL) { komun('Przygotowuję grafikę…'); const cz = Promise.all([ren.compileAsync(scena, kam), ren.compileAsync(rece.sc, rece.kam)]); boty.naw.rozgrzej(); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); await cz; } /* w czasie, gdy karta graficzna się szykuje, liczymy ścieżki i dźwięki */ else { ren.compile(scena, kam); ren.compile(rece.sc, rece.kam); boty.naw.rozgrzej(); } efe.rozgrzej(rysujKlatke, sym.mapa.grupy); wszystkoNaKarte(); await hud.rozgrzej(); if (window.AudioBuffer) while (GRA.dzwiekiKrok()); $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
+      ja = sym.gracze[0];
+      // ręce i broń nie zależą od mapy: ich shadery i wszystkie gotowe już tekstury idą na kartę w czasie, gdy procesor buduje mapę
+      await GRA.zasoby.laduj(GRA.ZASOBY_POSTACI, (u) => pasek(0.02 + u * 0.03)); const w = sym.mapa.swiatlo; await oddech(); boty = new GRA.Boty(sym, U.trudnosc); /* siatka dróg przed shaderami, bo te zajmą wszystkie rdzenie */ await oddech(); rece.ustaw(ja.druzyna); await oddech(); rece.otoczenie(ren, w); await oddech(); rece.hemi.color.set(w.gora).lerp(new THREE.Color(0xffffff), 0.6); rece.hemi.groundColor.set(w.dol).lerp(new THREE.Color(0x8c8884), 0.7); const czR = ren.compileAsync(rece.sc, rece.kam); let buduje = true; const zawsze = () => true, pompa = (async () => { while (buduje) { await GRA.zasoby.naKarte(ren, zawsze); await new Promise((d) => setTimeout(d, 25)); } })();
+      await zaladujScene(sym.mapa, (u) => pasek(0.05 + u * 0.34)); if (!scena) throw new Error('Brak mapy'); pasek(0.4, 'Ustawiam żołnierzy…'); const czS = ren.compileAsync(scena, kam); await oddech(); D.swiat = sym.swiat; D.tlo(sym.mapa.tlo, sym.mapa.pogoda === 'deszcz');
+      for (const [i, g] of sym.gracze.entries()) { post.push(new GRA.Postac(scena, g.druzyna, g.nazwa, g !== ja && g.druzyna === ja.druzyna, J(), sym.gracze.slice(0, i).filter((q) => q.druzyna === g.druzyna).length)); pasek(0.42 + i * 0.02); await oddech(); } /* wygląd zależy od miejsca w drużynie, więc jest stały przez cały mecz */ if (sym.bomba) bom = new GRA.WidokBomby(scena, sym, J()); odp = []; wej.kogo = hud.kogo = null; hud.nowa(sym.mapa);
+      wej.yaw = ja.yaw; wej.pitch = 0; akum = 0; popP = sym.gracze.map((g) => ({ x: g.x, y: g.y, z: g.z })); pasek(0.56, 'Przygotowuję grafikę…'); await oddech(); const cz = Promise.all([ren.compileAsync(scena, kam), czR, czS]); /* w czasie, gdy karta graficzna szykuje shadery, liczymy ścieżki i wysyłamy tekstury */ buduje = false; await pompa; let uT = 0, uD = 0; const po = () => pasek(0.56 + uT * 0.2 + uD * 0.16);
+      await Promise.all([tekstury(scena, zawsze, (u) => { uT = u; po(); }).then(() => tekstury(rece.sc, zawsze)), boty.naw.rozgrzej(() => { uD += (0.6 - uD) * 0.06; po(); return oddech(); }).then(() => efe.probne(sym.mapa.grupy, () => { uD += (1 - uD) * 0.15; po(); return oddech(); })), cz, GRA.dzwiekiGotowe(oddech)]);
+      pasek(0.92, 'Ostatnie poprawki…'); await oddech(); efe.rozgrzej(rysujKlatke); wszystkoNaKarte(); pasek(0.96); await hud.rozgrzej(); pasek(1); wczytuje = false; czekaSc = false; $('ladowanie').classList.remove('on'); rozgrz = 100; sumaKl = ileKl = 0; if (pl) pl.czekaj = 100; G.__gra.sym = sym; G.__gra.boty = boty; ok(true);
     } catch (e) { bladDanych(e); } }, 40));
   }
   async function graj() { D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); sklep.zamknij(); sklep.gotow = false; pelny(); if (dot) oStudze(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (dot && document.hidden) { stan = 'pauza'; ekran('pauza'); } else if (await mysz) { stan = 'gra'; pokazLekcje(); } else { stan = 'pauza'; ekran('pauza'); } }
@@ -201,7 +235,7 @@
       const i = patrzy.id, p = poz[i], yaw = patrzy === ja ? kyaw : (kyaw += GRA.katRoznica(patrzy.yaw, kyaw) * (1 - Math.exp(-dt * 6))), o = { x: p.x, y: p.y + 1.65, z: p.z }, d = GRA.kierunek(yaw + Math.PI, 0.32), h = sym.swiat.promien(o, d, 3.4, 'kule'), L = Math.max(0.3, (h ? h.t : 3.4) - 0.25); kam.position.set(o.x + d.x * L, o.y + d.y * L, o.z + d.z * L); kam.rotation.set(-0.24 + sz(), yaw + sz(), 0); camY = null;
     }
     D.uszy = { x: kam.position.x, y: kam.position.y, z: kam.position.z, yaw: kyaw };
-    sym.gracze.forEach((g, i) => { post[i].ukryty = g === ja && ja.zywy && !G.__gra.odslon; post[i].aktualizuj(g, poz[i].x, poz[i].y, poz[i].z, dt, kam, sym.swiat); });
+    GRA.nowaKlatka(); sym.gracze.forEach((g, i) => { post[i].ukryty = g === ja && ja.zywy && !G.__gra.odslon; post[i].aktualizuj(g, poz[i].x, poz[i].y, poz[i].z, dt, kam, sym.swiat); });
     efe.aktualizuj(dt, sym.granaty, (ren.domElement.height * skala) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sym.ognie, kam.position, kam); zap.aktualizuj(sym.skrzynki, dt); if (bom) bom.aktualizuj(post, poz, ja.zywy ? ja : null, dt); D.ogien(sym.ognie);
     if (D.pada && --deszczLicz < 0) { deszczLicz = 6; const o = kam.position, k = GRA.podNiebem(o.x, o.y, o.z); D.podDachem = 1 - k; D.deszcz(k, k < 0.05 && o.y < 0.6); }
     const sk = ja.zywy && sym.faza !== 'przygotowanie' && !AUTO ? sym.skrzynkaObok(ja) : null, zB = ja.zywy && !AUTO && !ja.robi && sym.coZBomba ? sym.coZBomba(ja) : null; if (dot) { dot.klatka(sym, ja, dt, { bomba: zB, skrzynka: sk }); dot.luk(scena, sym, ja); } hud.podpowiedz(zB ? `${dot ? '' : '<kbd>E</kbd> '}Przytrzymaj${dot ? (zB === 'podklada' ? ' „Podłóż”' : ' „Rozbrój”') : ''}, żeby ${zB === 'podklada' ? 'podłożyć' : 'rozbroić'} bombę` : sk ? `${dot ? '' : '<kbd>E</kbd> '}${dot ? 'Skrzynka' : 'Otwórz'}: ${sk.typ === 'bron' ? 'broń — ' + GRA.BRONIE[sk.bron].nazwa : GRA.ZAPASY[sk.typ].nazwa}` : '');
@@ -220,14 +254,14 @@
   function rysujKlatke() { noweCienie(); GRA.cieniePostaci(ren, post, J(), kam); ren.clear(); ren.render(scena, kam); if (J() === 'wysoka') GRA.poswiata(ren, skala); }
   let nieruch = 0;
   function petla(t) {
-    requestAnimationFrame(petla); if (TEL && t - ost < 10.5) return; /* ekrany 120 Hz: 60 klatek wystarczy, a telefon się nie grzeje */ const dt = Math.min(0.25, (t - ost) / 1000 || 0); ost = t; if (!scena) return; if (TEL && (stan === 'menu' || (stan === 'pauza' && sym && nieruch++ > 2))) return; if (stan === 'gra') nieruch = 0; klatki++;
-    if (stan === 'gra' && !stoiEkran()) { zegar += dt; krokGry(dt); pilnujPlynnosci(dt); }
+    requestAnimationFrame(petla); if (TEL && t - ost < 10.5) return; /* ekrany 120 Hz: 60 klatek wystarczy, a telefon się nie grzeje */ const dt = Math.min(0.25, (t - ost) / 1000 || 0); ost = t; if (!scena || wczytuje || czekaSc) return; if (TEL && (stan === 'menu' || (stan === 'pauza' && sym && nieruch++ > 2))) return; if (stan === 'gra') nieruch = 0; klatki++;
+    if (pl) pl.start(); if (stan === 'gra' && !stoiEkran()) { zegar += dt; krokGry(dt); pilnujPlynnosci(dt); }
     if (sym && stan !== 'menu') rysujMecz(stan === 'gra' && !stoiEkran() ? dt : 0);
     else { const T = t * 0.00006, B = scena.userData.granice; kam.position.set(Math.cos(T) * B.x1 * 0.8, 19, Math.sin(T) * B.z1 * 0.95); kam.lookAt(0, 0, 0); if (kam.fov !== 60) { kam.fov = 60; kam.updateProjectionMatrix(); } fov = 75; }
     GRA.czasSceny.value = t / 1000; scena.userData.niebo.position.copy(kam.position); GRA.swiatloU.czas.value = (t / 1000) % 3600;
-    noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, J(), kam); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
-    ren.clear(); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (J() === 'wysoka') GRA.poswiata(ren, skala);
-    if (sym && stan !== 'menu' && ja.zywy && !luneta) { ren.clearDepth(); ren.render(rece.sc, rece.kam); }
+    if (pl) pl.trawa(scena, kam); noweCienie(); if (sym && stan !== 'menu') GRA.cieniePostaci(ren, post, J(), kam, pl && pl.cienZasieg); else for (const c of GRA.swiatloU.cieS.value) c.w = 0;
+    ren.clear(); const wid = sym && stan !== 'menu' && ja.zywy && !luneta; if (wid && !TEL && J() !== 'wysoka' && GRA.zaslonRekami) GRA.zaslonRekami(ren, rece); ren.render(scena, kam); G.__gra.rysunki = ren.info.render.calls; G.__gra.trojkaty = ren.info.render.triangles; if (J() === 'wysoka') GRA.poswiata(ren, skala);
+    if (wid) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } if (pl) pl.stop();
   }
 
   // ---- menu
@@ -238,14 +272,14 @@
     const pogody = () => { const L = GRA.POGODA_MAP[U.mapa] || ['dzien'], te = GRA.jakaPogoda(U.mapa, U.pogoda), P = $('pogoda'); P.innerHTML = ''; for (const id of ['dzien', 'noc', 'deszcz']) { const p = GRA.POGODY[id], b = document.createElement('button'), jest = L.includes(id); b.dataset.id = id; b.disabled = !jest; b.classList.toggle('on', id === te); b.setAttribute('aria-pressed', id === te); b.innerHTML = `<b>${p.nazwa}</b><span>${jest ? p.opis : 'nie na tej mapie'}</span>`; b.onclick = () => { D.start(); D.graj('klik'); if (U.pogoda === id) return; U.pogoda = id; zapisz(); pogody(); setTimeout(() => { if (stan === 'menu' && !sym) podglad(); }, 60); }; P.append(b); } }; pogody();
     const tryby = () => { for (const b of $('tryby').children) { b.classList.toggle('on', b.dataset.id === U.tryb); b.setAttribute('aria-pressed', b.dataset.id === U.tryb); } }; for (const b of $('tryby').children) b.onclick = () => { D.start(); D.graj('klik'); U.tryb = b.dataset.id; zapisz(); tryby(); }; tryby();
     const pole = (id, k, f) => { for (const e of document.querySelectorAll(`[data-u="${k}"]`)) { e.value = U[k]; e.addEventListener('input', () => { U[k] = e.type === 'range' ? +e.value : e.value; for (const q of document.querySelectorAll(`[data-u="${k}"]`)) if (q !== e) q.value = U[k]; zapisz(); if (f) f(); }); } };
-    pole(0, 'trudnosc'); pole(0, 'rundy'); pole(0, 'imie'); pole(0, 'czulosc', () => (wej.czulosc = U.czulosc)); pole(0, 'glos', () => D.glosnosc(U.glos)); pole(0, 'jakosc', () => { skala = 1; rozmiar(); if (stan === 'menu') podglad(); });
+    pole(0, 'trudnosc'); pole(0, 'rundy'); pole(0, 'imie'); pole(0, 'czulosc', () => (wej.czulosc = U.czulosc)); pole(0, 'glos', () => D.glosnosc(U.glos)); pole(0, 'jakosc', () => { skala = 1; if (pl) pl.zeruj(1); rozmiar(); if (stan === 'menu') podglad(); });
     wej.czulosc = U.czulosc; D.glosnosc(U.glos); for (const k of ['sterowanie', 'czuloscD', 'auto', 'przyciag']) pole(0, k, ustawSterowanie); pole(0, 'grafikaT', () => { U.tWolny = false; zapisz(); location.reload(); }); ustawSterowanie();
     $('btnLekcja').onclick = () => { wznow(); pokazLekcje(true); }; $('btnRozumiem').onclick = koniecLekcji; ren.domElement.addEventListener('webglcontextlost', (e) => { if (!TEL) return; e.preventDefault(); stan = 'koniec'; $('blad').innerHTML = '<p>Telefonowi zabrakło pamięci na grafikę.<br>Zamknij inne karty i wczytaj grę jeszcze raz.</p><button class="glowny" onclick="location.reload()">Wczytaj ponownie</button>'; $('blad').style.display = 'flex'; });
     $('btnGraj').onclick = graj; $('btnWznow').onclick = wznow; $('btnMenu').onclick = doMenu; $('btnMenu2').onclick = doMenu; $('btnJeszcze').onclick = graj;
   }
-  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, get post() { return post; }, get bom() { return bom; }, get dot() { return dot; }, hud, rece, wej, kam, ren, sklep, rysujKlatke,
+  G.__gra = { U, get stan() { return stan; }, get ja() { return ja; }, get klatki() { return klatki; }, get scena() { return scena; }, get skala() { return skala; }, pl, get post() { return post; }, get bom() { return bom; }, get dot() { return dot; }, hud, rece, wej, kam, ren, sklep, rysujKlatke,
     // test: n kroków gry i jedna klatka; wid = [x,y,z,yaw,pitch,fov] albo null (z oczu gracza)
-    test(n, wid) { for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (skala !== 1) { skala = 1; ostrosc(); } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy && !luneta) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } return ren.domElement.toDataURL('image/jpeg', 0.92); },
+    test(n, wid) { GRA.wszyscyWidoczni = !!wid; for (let i = 0; i < n; i++) { zegar += KROK; krokGry(KROK * 1.0001); rysujMecz(KROK); GRA.swiatloU.czas.value += KROK; } if (skala !== 1) { skala = 1; ostrosc(); } if (wid) { kam.position.set(wid[0], wid[1], wid[2]); kam.rotation.set(wid[4], wid[3], 0); kam.fov = wid[5] || 68; kam.updateProjectionMatrix(); fov = kam.fov; } scena.userData.niebo.position.copy(kam.position); rysujKlatke(); if (!wid && ja.zywy && !luneta) { ren.clearDepth(); ren.render(rece.sc, rece.kam); } GRA.wszyscyWidoczni = false; return ren.domElement.toDataURL('image/jpeg', 0.92); },
     graj, wznow, doMenu };
   rozmiar(); menu(); ekran('menu'); podglad(); requestAnimationFrame(petla);
 })(window);

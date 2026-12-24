@@ -21,7 +21,9 @@ Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj 
 - **Średnia** (domyślna) — cienie (także żołnierzy), wypukłe tekstury, kurz w powietrzu, odbicia na wodzie i szybach.
 - **Wysoka** — dodatkowo pełny połysk materiałów, poświata jasnych miejsc, ostrzejsze cienie żołnierzy i najwięcej trawy.
 
-Gdy komputer nie nadąża, gra sama lekko zmniejsza ostrość obrazu, żeby nie przycinać.
+Gdy komputer nie nadąża, gra oszczędza najpierw na rzeczach mniej widocznych: trawie w oddali i cieniach dalekich żołnierzy. Ostrość obrazu zmniejsza dopiero na końcu, a gdy to nic nie daje, wraca do pełnej.
+
+**Laptop z dwiema kartami graficznymi:** Chrome zwykle używa słabszej. W Windows wejdź w Ustawienia → System → Ekran → Grafika, wybierz Chrome i ustaw „Wysoka wydajność”, potem uruchom Chrome od nowa. W teście na takim laptopie Las przy pełnej ostrości przyspieszył z ok. 40 do 58 kl./s.
 
 ## Na telefonie i tablecie
 
@@ -175,7 +177,7 @@ Wybierasz w menu, pod trybem gry. Domyślny jest dzień.
 
 W każdej drużynie są trzy różne postacie: inna twarz, karnacja, sylwetka, nakrycie głowy, wyposażenie i własna naszywka na prawym ramieniu. Wygląd nie zmienia się przez cały mecz. Drużynę poznasz po kolorze munduru i opasce: niebieskie Sokoły, pomarańczowe Wilki. Trafia się wszystkich tak samo łatwo, hełm czy kapelusz niczego nie zmienia. Z bliska żołnierze mrugają, rozglądają się, ruszają ustami przy meldunkach i krzywią się przy strzale i trafieniu.
 
-## Stan gry (23.12.2026)
+## Stan gry (24.12.2026)
 
 **Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, cztery mapy, noc i deszcz, różni żołnierze z ruchomą twarzą, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
@@ -188,13 +190,36 @@ W każdej drużynie są trzy różne postacie: inna twarz, karnacja, sylwetka, n
 
 Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej. Tabela pochodzi sprzed dodania bomby. Potem obie wersje porównano obok siebie w tych samych miejscach map, przy włączonym w tle programie do projektowania, i klatka liczyła się tak samo długo.
 
-Po dodaniu nowych żołnierzy i pogody zmierzono na przemian starą i nową wersję (23.12.2026, w tle działało kilka innych programów, więc obie wypadły gorzej niż w tabeli). Prawdziwa gra, stara → nowa, kl./s: Miasto 55–58 → 43–59 (noc 47–57, deszcz 49–58), Zamek 33–54 → 55–59 (noc 53–60), Port 40–54 → 44–51 (deszcz 44–52), Las 38–45 → 41–45. Wczytanie mapy po kliknięciu „Graj”: Miasto 7,8 → 8,4 s, Zamek 8,2 → 8,0 s, Port 5,7 → 7,7 s, Las 6,4 → 10,8 s (pojedyncze pomiary).
+Tabela wyżej jest sprzed dodania nowych żołnierzy, pogody i bomby. Po nich gra zwolniła i na komputerze utrzymywała płynność, rozmazując obraz do 65% ostrości. 24.12.2026 to poprawiono. Pomiar: laptop z Intel UHD 620, Średnia, okno 1366×768, prawdziwa gra, stara i nowa wersja na przemian, w tle zwykłe programy. „@” oznacza ostrość (1,00 = pełna):
+
+| Mapa | Przed | Po | Przy ostrości zablokowanej na 1,00: przed → po |
+|---|---|---|---|
+| Port | 54 @ 0,71 i 45 @ 0,65 | 54 @ 0,93 i 47 @ 0,93 | 49 i 34 → 60 i 49 |
+| Port, deszcz | 33 @ 0,65 i 55 @ 0,81 | 46 @ 0,90 i 55 @ 1,00 | 39 i 51 → 34 i 51 |
+| Las | 40 @ 0,67, 56 @ 0,68 i 55 @ 0,72 | 50 @ 0,85, 46 @ 0,85 i 55 @ 0,89 | 46, 39 i 38 → 42, 35 i 49 |
+| Miasto | 56 @ 0,73 i 56 @ 0,73 | 58 @ 1,00 i 55 @ 1,00 | 51 i 46 → 54 i 54 |
+| Miasto, noc | 57 @ 0,81 i 59 @ 0,69 | 44 @ 0,94 i 60 @ 1,00 | 51 i 58 → 34 i 60 |
+| Zamek | 59 @ 0,89 | 58 @ 1,00 i 59 @ 1,00 | 55 → 56 i 58 |
+| Zamek, noc | 46 @ 0,65 i 57 @ 0,96 | 60 @ 0,99 i 56 @ 1,00 | 41 i 56 → 53 i 57 |
+
+Wyniki tego samego miejsca potrafią się różnić o kilkanaście klatek, bo laptop zwalnia, gdy się nagrzeje albo coś działa w tle. W oknie 1920×1080 gra liczy teraz ok. 1,5–1,8 razy więcej punktów obrazu niż przedtem: Las 43 → 40, Port 47 → 48, Miasto nocą 48 → 53 kl./s, z ostrością 0,68–0,75.
+
+Wczytanie mapy od kliknięcia „Graj”, w sekundach:
+
+| Mapa | Zaraz po otwarciu strony | Po 8 s w menu | Kolejna wizyta, po 8 s w menu | Telefon w emulacji |
+|---|---|---|---|---|
+| Port | 13–15 → 10 | 7,6 → 5,2 | 5,0 → 1,8 | 5,0 → 3,8 |
+| Las | 10–15 → 8–9 | 7,3 → 3,2 | 4,6 → 1,3 | 6,4 → 5,0 |
+| Miasto | 13–15 → 10–11 | 6,5 → 4,2 | 4,0 → 1,2 | 4,5 → 3,1 |
+| Zamek | 14 → 9 | 6,2 → 3,4 | 3,3 → 1,1 | 4,0 → 2,6 |
+
+Kolejne mapy w tej samej wizycie wczytują się na komputerze w 1–5 s.
 
 **Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na padzie.
 
 **Znane słabości:**
 
-- Wersji na telefon nikt jeszcze nie uruchomił na prawdziwym telefonie. Sprawdzono ją w emulacji (Android 640×360 i 915×412, iPhone 844×390, tablet) i krótko w silniku Safari. Emulacja nie mierzy prędkości telefonu ani wygody kciuków. Przy procesorze sztucznie zwolnionym 4 razy Miasto miało ok. 28–33 kl./s i wczytywało się 24–29 s.
+- Na prawdziwym telefonie grała dotąd jedna osoba, na jednym aparacie. Resztę sprawdzono w emulacji (Android 640×360 i 915×412, iPhone 844×390, tablet) i krótko w silniku Safari. Emulacja nie mierzy prędkości telefonu. Przy procesorze sztucznie zwolnionym 4 razy starsza wersja miała w Mieście ok. 28–33 kl./s i wczytywała się 24–29 s; po przyspieszeniu wczytywania tego nie powtórzono.
 - Na telefonie grafika jest prostsza: mniejsze i gładkie tekstury, nieruchome twarze bez bród, w menu nieruchome tło.
 - W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, w 65–70% w Porcie i tylko w ok. 30% w Lesie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
 - W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund, w Lesie czasem tylko 30%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
@@ -211,9 +236,9 @@ Po dodaniu nowych żołnierzy i pogody zmierzono na przemian starą i nową wers
 - Leje to złudzenie głębi: nie da się do nich wejść ani w nich schować. Naraz widać najwyżej 12, najstarsze znikają. Z bardzo bliska i pod ostrym kątem widać, że dno jest płaskie.
 - Płomienie Mołotowa rysują się na rzeczach stojących w środku ognia, a dym nad nimi to osobne kłęby. Osmalenie potrafi wystawać poza krawędź ściany.
 - Światło lamp nie rzuca cieni i nie gaśnie, gdy wybuch zniszczy to, co stało obok.
-- Las najmocniej obciąża laptopa. Gra zmniejsza tam ostrość obrazu, żeby utrzymać płynność. Liście są ostre, ale z bliska widać, że gałęzie to płaskie obrazki.
+- Las najmocniej obciąża laptopa. Na słabszej karcie ma zwykle 45–55 kl./s przy ostrości ok. 0,85, a w dużym oknie ok. 40. Jedna trzecia pracy karty to liście tuż przed graczem. Z bliska widać, że gałęzie to płaskie obrazki.
 - W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
-- Przy pierwszym wczytaniu mapy obraz staje na kilka sekund (w testach 4–6). Pobiera się wtedy kilka MB, więc na wolnym internecie potrwa to dłużej.
+- Przy pierwszym wczytaniu pobiera się kilka MB, więc na wolnym internecie potrwa to dłużej. Pasek postępu miejscami staje na pół sekundy, a przy pierwszym uruchomieniu czasem na 1–2 s.
 - Z bardzo bliska broda ma postrzępiony brzeg, a skóra jest trochę plamista. Dłonie i mundur mają wszyscy w drużynie takie same. Miny widać tylko z kilku metrów, dalej twarz jest nieruchoma.
 - W nocy i w deszczu światło lamp jest policzone na stałe: nie miga i nie rzuca cieni postaci. Kałuże odbijają niebo i jasność lamp, ale nie budynki ani żołnierzy.
 - Szumu deszczu nikt jeszcze nie słuchał i nie ocenił.
@@ -230,7 +255,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/zniszczenia.js` — co można zburzyć i jak zmieniają się wtedy kolizje oraz drogi botów; `js/wyposazenie.js` — wymiary mebli i lampy; `js/wybuchowe.js` — butle z gazem i gaśnice; `js/ekonomia.js` — kasa, ceny, zarobki, zakupy; `js/noz.js` — nóż; `js/bomba.js` — tryb z bombą, miejsca podłożenia i zasady wygranej; `js/rozkazy.js` — rozkazy; `js/zadania.js` — co boty robią z bombą i rozkazami (wszystkie działają w Node).
 - `js/widok-bomby.js` — model bomby, koła na ziemi i tabliczki.
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/pojazdy.js` — ciężarówka i wózek widłowy w Porcie razem z kolizjami; `js/zapasy.js` — skrzynki z zaopatrzeniem.
-- `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku).
+- `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku) i wysyła tekstury na kartę po jednej.
+- `js/kafle.js` — tylko komputer: mapa pocięta na kwadraty 12×12 m, rysują się tylko widoczne. `js/plynnosc.js` — tylko komputer: pilnuje płynności i ostrości.
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/pogoda.js` — odmiany map: światło, lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).

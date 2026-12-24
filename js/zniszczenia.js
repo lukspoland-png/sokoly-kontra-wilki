@@ -92,7 +92,9 @@
   N.odtworz = function () { this._doZr = null; const D = this._dz; if (!D) return; this._sz = null; this._doOdtw = true; for (const [c, k] of D.kol) this.kol[c] = k; for (const [n, [s, kara]] of D.n) { n.s = s; n.kara = kara; } this.w.length = D.N; this.ok = D.ok; this.ile = D.ile; this.dobre = D.dobre; this.zyw = null; this._g = null; this._dz = null; };
 
   // przy wczytywaniu: przeglądarka tłumaczy często używane funkcje na szybki kod dopiero po kilku użyciach, więc używa się ich przed meczem
-  N.rozgrzej = function () { const D = this.dobre, l = GRA.losowy(9), los = () => D[Math.floor(l() * D.length)]; for (let i = 0; i < 40; i++) this.droga(los(), los(), (m) => (Math.sin(m.x) + 1) * 0.3); if (!this.zyw) { for (let i = 0; i < 24; i++) { this.zyw = i % 4 ? new Uint8Array(this.w.length).fill(1) : null; this._spojne(); } this.zyw = null; } };
+  // próbne szukanie dróg przed meczem: przeglądarka przyspiesza kod, który już działał. Za drugim razem wystarczy krócej.
+  let rozgrzane = 0;
+  N.rozgrzej = async function (oddech) { const D = this.dobre, l = GRA.losowy(9), los = () => D[Math.floor(l() * D.length)], raz = rozgrzane++ ? 6 : 24; for (let i = 0; i < raz; i++, await oddech()) this.droga(los(), los(), (m) => (Math.sin(m.x) + 1) * 0.3); if (!this.zyw) { for (let i = 0; i < (raz > 8 ? 12 : 4); i++) { const z = this.zyw; this.zyw = i % 4 ? new Uint8Array(this.w.length).fill(1) : null; this._spojne(); this.zyw = z; await oddech(); } this.zyw = null; } };
 
   // boty: po każdej zmianie najpierw drogi (po kawałku, żeby nie przycinało), potem spójność i nowe trasy
   const O = GRA.Boty && GRA.Boty.prototype; if (!O) return;
