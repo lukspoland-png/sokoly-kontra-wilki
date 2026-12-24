@@ -11,7 +11,7 @@
     b(x0, y0, z0, x1, y1, z1, mat, o) {
       o = o || {}; if (this.T) { x0 = -x0; x1 = -x1; if (this.T === 'obrot') { z0 = -z0; z1 = -z1; } }
       const p = { x0: Math.min(x0, x1), y0, z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1, z1: Math.max(z0, z1), mat };
-      if (o.kolizja !== false) this.bryly.push(Object.assign({}, p, { ruch: o.ruch, kule: o.kule, wzrok: o.wzrok, mapka: o.mapka, kr: this._kr }));
+      if (o.kolizja !== false) this.bryly.push(Object.assign({}, p, { ruch: o.ruch, kule: o.kule, wzrok: o.wzrok, mapka: o.mapka, bezBotow: o.bezBotow, kr: this._kr }));
       if (o.widok !== false) this.ksztalty.push(Object.assign({ typ: 'box', kolor: o.kolor, uv: o.uv, spod: o.spod, kr: this._kr }, p));
       return this;
     }

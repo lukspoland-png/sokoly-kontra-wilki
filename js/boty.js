@@ -90,7 +90,7 @@
     }
     // długa trasa liczy się przez kilka kroków (do 0,1 s); bot idzie w tym czasie po staremu
     _licz(k) {
-      while (k-- > 0) { const r = this.licze.next(); if (r.done) { this.licze = this.n.toku = null; this.droga = r.value; this.iDr = this.scisle > this.s.czas ? 0 : 1; return !!r.value; } }
+      while (k-- > 0) { const r = this.licze.next(); if (r.done) { this.licze = this.n.toku = null; this.droga = r.value; this.iDr = this.scisle > this.s.czas || (r.value && r.value[1] && this.s.mapa.luzDrog && !this.n.prosto(this.g, r.value[1])) ? 0 : 1; return !!r.value; } }
       return true;
     }
     // trasa do zadania; kilka nieudanych prób z rzędu = rozkazu nie da się wykonać, a zwykłe zadanie zastępuje patrol
@@ -255,7 +255,7 @@
           if (this.droga && this.dluzej) this.celO = null; this.droga = null; this.dluzej = false; this.idePo = null; if (zad) this._idzZad(zad); else this._nowyCel(); if (!this.droga && !this.licze) this.czekaj = 0.4; }
         } else {
           const w = this.droga[this.iDr], dx = w.x - g.x, dz = w.z - g.z, d = Math.hypot(dx, dz);
-          if (d < (this.scisle > c ? 0.17 : 0.45) && Math.abs(w.y - g.y) < 1.2) this.iDr++;
+          if (d < (this.scisle > c ? 0.17 : s.mapa.luzDrog ? 0.28 : 0.45) && Math.abs(w.y - g.y) < 1.2) this.iDr++;
           else {
             idzX = dx / d; idzZ = dz / d;
             // patrzy przed siebie, a przy podejrzeniu - w stronę hałasu
@@ -281,7 +281,7 @@
         if (this.ucieczka > 0) { this.ucieczka -= dt; idzX = Math.cos(this.uKat); idzZ = Math.sin(this.uKat); }
       }
       if (plonie) { // stoi w ogniu: najkrótszą wolną drogą na zewnątrz, cokolwiek robił
-        let bk = 0, bn = 1e9; const a0 = Math.atan2(g.z - plonie.z, g.x - plonie.x); for (let i = 0; i < 8; i++) { const a = a0 + (i % 2 ? 1 : -1) * ((i + 1) >> 1) * 0.785; let d = 0; for (; d < 5 && s.wOgniu(g.x + Math.cos(a) * d, g.y, g.z + Math.sin(a) * d, 0.3); d += 0.5); const h = s.swiat.promien({ x: g.x, y: g.y + 0.9, z: g.z }, { x: Math.cos(a), y: 0, z: Math.sin(a) }, d + 0.5, 'ruch'), k = d + (h ? 20 : 0) + i * 0.15; if (k < bn) { bn = k; bk = a; } }
+        let bk = 0, bn = 1e9; const a0 = Math.atan2(g.z - plonie.z, g.x - plonie.x); for (let i = 0; i < 8; i++) { const a = a0 + (i % 2 ? 1 : -1) * ((i + 1) >> 1) * 0.785; let d = 0; for (; d < 5 && s.wOgniu(g.x + Math.cos(a) * d, g.y, g.z + Math.sin(a) * d, 0.3); d += 0.5); const h = s.swiat.promien({ x: g.x, y: g.y + 0.9, z: g.z }, { x: Math.cos(a), y: 0, z: Math.sin(a) }, d + 0.5, 'ruch') || (s.mapa.luzDrog && !this.n.prosto(g, { x: g.x + Math.cos(a) * (d + 0.3), y: g.y, z: g.z + Math.sin(a) * (d + 0.3) })), k = d + (h ? 20 : 0) + i * 0.15; if (k < bn) { bn = k; bk = a; } }
         idzX = Math.cos(bk); idzZ = Math.sin(bk); r.kuc = false; this.utkT = 0; this.czekaj = 0; if (this.rzutPlan && !this.rzutPlan.rzucil) this.rzutPlan = null;
       } else if (this.cel && s.ognie.length && s.wOgniu(g.x + idzX * 0.8, g.y, g.z + idzZ * 0.8, 0.25)) { idzX = -idzX * 0.5; idzZ = -idzZ * 0.5; this.strafe *= -1; }
       // płynny obrót głowy (ograniczona prędkość jak u człowieka)
@@ -306,7 +306,7 @@
       const q = p.zBomba, lzej = q && Object.assign({}, p, { reakcja: p.reakcja.map((v) => v * q.reakcja), blad: p.blad * q.blad, minBlad: p.minBlad * q.blad });
       this.d = d; this.lista = sym.gracze.filter((g) => g.bot && !g.tarcza).map((g) => new Bot(sym, g, this.naw, sym.bomba && p.zBomba && sym.gracze.some((w) => !w.bot && w.druzyna !== g.druzyna) ? lzej : p, d[g.druzyna]));
     }
-    krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !(this.lista.includes(t) || (this.s.bomba && t.s === this.s))) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } for (const k in this.d) this.d[k].notuj(this.s.czas); for (const b of this.lista) b.krok(dt); }
+    krok(dt) { this.naw.licz = 0; if (this.odswiezDrogi) this.odswiezDrogi(); const t = this.naw.toku; if (t) { if (!t.g.zywy || !(this.lista.includes(t) || (this.s.bomba && t.s === this.s))) t.licze = this.naw.toku = null; else { this.naw.licz = 1; if (!t._licz(1)) t.czekaj = 0.4; } } for (const k in this.d) this.d[k].notuj(this.s.czas); for (const b of this.s.poKolei(this.lista)) b.krok(dt); }
     zdarzenia(lista) {
       for (const z of lista) { if (z.typ === 'runda') for (const b of this.lista) b.reset(); else if (z.typ === 'powrot') { for (const b of this.lista) if (b.g.id === z.id) b._powrot(); } else if (z.typ === 'smierc' && this.s.odrodzenia) { for (const b of this.lista) if (b.g.id === z.id) b.koszyk = null; } else for (const b of this.lista) b.slysz(z); }
     }

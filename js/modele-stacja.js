@@ -2,7 +2,7 @@
 // Własne modele z kodu; przewoźnik „Bursztyn” i oznaczenia są wymyślone. Pierwsza część (kolizje) działa też w Node.
 (function (G) {
   'use strict';
-  const GRA = G.GRA, B = GRA.Budowa.prototype, PI = Math.PI, N = { widok: false }, NM = { widok: false, mapka: false }, RUCH = { widok: false, mapka: false, kule: false, wzrok: false };
+  const GRA = G.GRA, B = GRA.Budowa.prototype, PI = Math.PI, N = { widok: false }, NM = { widok: false, mapka: false }, RUCH = { widok: false, mapka: false, kule: false, wzrok: false }, NB = { widok: false, mapka: false, bezBotow: true };
   // ---------------------------------------------------------------- SZYNOBUS: dwa człony wzdłuż x, środek w (0, 0, 0), główka szyny na 0. Odległości t = |x|
   const P = (GRA.SZYNOBUS = { F: 0.95, W: 1.46, drzwi: [[4.3, 5.7], [12.3, 13.7]], okna: [[1.1, 2.4], [2.7, 4.0], [6.1, 7.5], [7.8, 9.2], [9.5, 10.9], [14.1, 15.5], [15.8, 16.9], [17.6, 18.3]], fotele: [1.35, 2.35, 3.35, 6.5, 7.5, 8.5, 9.5, 10.5, 14.5, 15.5, 16.4], nos: 18.4, kon: 19.6 });
   B.szynobus = function (z) {
@@ -11,10 +11,10 @@
     m2((s) => m2((e) => {
       const bok = (a, b, y0, y1, o) => q(s * a, y0, e * 1.36, s * b, y1, e * W, 'karoseria', o); let p = 0.35;
       for (const [a, b] of [...P.drzwi, [18.5, 18.5]]) { if (b > a) bok(a, b, 2.98, 3.4); bok(p, a, F, 1.8, N); bok(p, a, 2.72, 3.4); let u = p; for (const [c, d] of P.okna.filter((w) => w[0] > p && w[1] < a)) { bok(u, c, 1.8, 2.72); this.szyba(s * c, 1.82, z + e * 1.42 - 0.005, s * d, 2.7, z + e * 1.42 + 0.005); u = d; } bok(u, a, 1.8, 2.72); p = b; }
-      for (const t of P.fotele) { q(s * (t - 0.24), F, e * 0.5, s * (t + 0.24), F + 0.45, e * 1.36, 'tkanina'); q(s * (t + 0.18), F + 0.45, e * 0.5, s * (t + 0.28), F + 1.12, e * 1.36, 'tkanina'); }
-      q(s * 17.15, F, e * 0.62, s * 17.27, 3.36, e * 1.36, 'lakier'); q(s * 0.3, F, e * 0.66, s * 0.42, 3.36, e * 1.36, 'lakier'); q(0, F, e * 0.7, s * 0.36, 3.3, e * 0.8, 'guma'); q(s * 18.35, F, e * 0.2, s * 18.75, F + 0.9, e * 1.3, 'lakier');
+      for (const t of P.fotele) { q(s * (t - 0.24), F, e * 0.5, s * (t + 0.24), F + 0.45, e * 1.36, 'tkanina', NB); q(s * (t + 0.18), F + 0.45, e * 0.5, s * (t + 0.28), F + 1.12, e * 1.36, 'tkanina', NB); }
+      q(s * 17.15, F, e * 0.62, s * 17.27, 3.36, e * 1.36, 'lakier'); q(s * 0.3, F, e * 0.66, s * 0.42, 3.36, e * 1.36, 'lakier'); q(0, F, e * 0.7, s * 0.36, 3.3, e * 0.8, 'guma'); q(s * 18.35, F, e * 0.2, s * 18.75, F + 0.9, e * 1.3, 'lakier', NB);
     }));
-    m2((s) => { q(s * 18.7, 0.5, -1.35, s * 19.45, 2.0, 1.35, 'karoseria', N); q(s * 18.75, 2.0, -1.2, s * 19.2, 3.3, 1.2, 'szyba', RUCH); q(s * 17.15, 3.0, -0.62, s * 17.27, 3.36, 0.62, 'lakier'); });
+    m2((s) => { q(s * 18.7, 0.5, -1.35, s * 19.45, 2.0, 1.35, 'karoseria', { widok: false, bezBotow: true }); q(s * 18.5, 2.0, -1.46, s * 19.45, 3.36, 1.46, 'szyba', RUCH); q(s * 17.15, 3.0, -0.62, s * 17.27, 3.36, 0.62, 'lakier'); });
     this.k('rek', { n: 'szynobus', x: 0, y: 0, z, ry: 0, celny: 1 });
     for (const x of [-15.4, -9.2, -3, 3, 9.2, 15.4]) this.k('lampa', { x, y: 3.24, z, r: 0.5, kolor: 0xfff0d8, zas: 4.4, moc: 0.9, bez: 1 });
     m2((s) => { for (const e of [-0.95, 0.95]) this.k('lampa', { x: s * 19.62, y: 1.22, z: z + e, r: 0.5, kolor: s > 0 ? 0xffe8c0 : 0xff4030, zas: 4, moc: 0.6 }); }); return this;

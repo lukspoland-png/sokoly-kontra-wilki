@@ -317,7 +317,18 @@ Lotnisko i Stacja, ten sam laptop, Średnia 1366×768, pełna ostrość, przegl�
 | Lotnisko | 59–60 | 89, nocą 86 | 7–9 s, nocą 9–11 s |
 | Stacja | 60 | 77, w deszczu 81 | ok. 9 s, w deszczu ok. 11 s |
 
+Równe szanse na nowych mapach, mecze botów na Normalnym:
+
+| Mapa i tryb | Mecze | Sokoły : Wilki | Uwagi |
+|---|---|---|---|
+| Stacja, Wybij wszystkich | 71 | 36 : 35 | rundy 236 : 246 |
+| Stacja, Bomba | 63 | 27 : 36 | rundy 208 : 228, bomba podłożona w 64% rund |
+| Lotnisko, Bomba | 85 | 45 : 40 | rundy 293 : 277, bomba podłożona w 44% rund (na starych mapach 35–64%) |
+| Lotnisko, Flaga | 127 | 70 : 57 | mecz zwykle ok. 5 minut, żaden nie trwał pełnych 10 |
+
 **Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na padzie.
+
+W hali Lotniska po dodaniu wystroju klatka rysuje się o ok. 1,2 ms dłużej (ok. 12 ms zamiast 11), co nadal mieści się w 60 kl./s. W innych miejscach nic się nie zmieniło.
 
 **Znane słabości:**
 
@@ -351,8 +362,9 @@ Lotnisko i Stacja, ten sam laptop, Średnia 1366×768, pełna ostrość, przegl�
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Lotnisko i Stację sprawdzały dotąd tylko boty i zrzuty ekranu, nie prawdziwi gracze. Na telefonie sprawdzono je tylko w emulacji. Pojazdami nie da się jeździć, a pociąg i samolot stoją.
-- Na Stacji bot potrafi czasem na kilka sekund zaciąć się przy drzwiach pociągu, a na Lotnisku przy rampie magazynu cargo. W walce na flagi (Łatwy, boty, po 28 meczów) Sokoły i Wilki wygrały 16 do 12 na każdej z tych map. Na Normalnym na Lotnisku taki mecz trwa często pełne 10 minut.
-- Głosy żołnierzy są z syntezatora, więc brzmią trochę sztucznie, a krzyk to głośniejsza mowa. Cztery postacie powstały z dwóch głosów. Sprawdził je program do rozpoznawania mowy, a nie człowiek. Muzyki też nikt jeszcze nie słuchał.
+- Na Lotnisku i Stacji boty zacinają się już bardzo rzadko (Stacja: 0 razy w 134 meczach na Normalnym, Lotnisko: 0 razy w 72 meczach ostatniej wersji; na Łatwym zdarza się to pojedynczo na 3–5 s). Gdy obok płonie Mołotow, bot czeka, aż ogień zgaśnie, i to jest celowe.
+- Na Lotnisku boty podkładają bombę częściej w hali (przy odbiorze bagażu) niż w hangarze. Na Łatwym mecz o flagę na Stacji trwa nadal długo, często 8–10 minut.
+- Głosy żołnierzy są z syntezatora, więc brzmią trochę sztucznie, a krzyk to głośniejsza mowa. Cztery postacie powstały z dwóch głosów. Sprawdził je program do rozpoznawania mowy, a nie człowiek. Głośność muzyki zmierzył program, a nie człowiek.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
 ## Dla programisty
@@ -391,7 +403,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
 - `testy/pietra.js <mapa> [mecze] [poziom]` — jak często boty bywają na piętrach, dachach i w podziemiach.
-- `testy/nowe-mapy.js` — Lotnisko i Stacja: pobieranie dopiero po wybraniu, wszystkie tryby i pogody, zapowiedzi.
+- `testy/nowe-mapy.js` — Lotnisko i Stacja: pobieranie dopiero po wybraniu, wszystkie tryby i pogody, drogi botów z zapasem miejsca, miejsca na bombę i flagi, zapowiedzi.
 - `testy/wyglad.js [mapa]` — czy nic nie zasłania zejść i czy żadna rzecz nie wisi w powietrzu.
 - `testy/zejscia.js [mapa]` — zwykły gracz schodzi i wchodzi każdymi schodami, także po granacie i po resecie rundy.
 - `testy/wybuchowe.js` — butle i gaśnice: strzał, granat, ogień, łańcuch, zaliczenie zabójstwa, zasłona, nowa runda.

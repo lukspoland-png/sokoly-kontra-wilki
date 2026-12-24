@@ -73,15 +73,17 @@
         g.ammo = {};
         for (const k in GRA.BRONIE) { const b = GRA.BRONIE[k]; g.ammo[k] = b.granat ? { mag: gran[k], zapas: 0 } : b.bialy || (b.glowna && k !== g.glowna && k !== g.znal) ? { mag: 0, zapas: 0 } : { mag: b.magazynek, zapas: b.zapas }; }
     }
+    // kto rusza się pierwszy, ma drobną przewagę (strzela o ułamek chwili wcześniej): na mapach z „naZmiane” drużyny zamieniają się kolejnością co krok
+    poKolei(L) { return this.mapa.naZmiane && this.nrKroku & 1 ? L.slice().reverse() : L; }
     zywi(d) { return this.gracze.filter((g) => g.zywy && g.druzyna === d); }
     oczy(g) { return { x: g.x, y: g.y + g.h - 0.16, z: g.z }; }
 
     // Jeden krok czasu (GRA.KROK). Rozkazy leżą w gracz.rozkaz.
     krok() {
       const dt = GRA.KROK;
-      this.czas += dt; this.licznik -= dt;
+      this.nrKroku = (this.nrKroku || 0) + 1; this.czas += dt; this.licznik -= dt;
       if (this.faza === 'mecz') return;
-      for (const g of this.gracze) if (g.tarcza) this._tarcza(g, dt); else if (g.zywy) this._gracz(g, dt);
+      for (const g of this.poKolei(this.gracze)) if (g.tarcza) this._tarcza(g, dt); else if (g.zywy) this._gracz(g, dt);
       if (this.faza === 'przygotowanie' && this.ludzie && this.licznik > 1.5 && this.gracze.every((g) => g.bot || g.gotow)) this.licznik = 1.5; // wszyscy ludzie gotowi: zaraz zaczynamy
       this._rozsun(dt);
       this._granaty(dt); this._ognie(dt); if (this._wybuchowe) this._wybuchowe(dt);

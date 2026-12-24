@@ -17,8 +17,8 @@
     // miejsca do stania w kolumnie (i, j), od najniższego
     _wezly(i, j) {
         const s = this.s, wyn = [], x = this.g.x0 + i + 0.5, z = this.g.z0 + j + 0.5;
-        const ys = [s.grunt(x, z)];
-        for (const b of s.blisko(x, z, 0.35)) if (x + 0.34 > b.x0 && x - 0.34 < b.x1 && z + 0.34 > b.z0 && z - 0.34 < b.z1) ys.push(b.y1);
+        const ys = [s.grunt(x, z)]; // „bezBotow”: wierzchy, po których boty nie chodzą (fotele w pociągu)
+        for (const b of s.blisko(x, z, 0.35)) if (!b.bezBotow && x + 0.34 > b.x0 && x - 0.34 < b.x1 && z + 0.34 > b.z0 && z - 0.34 < b.z1) ys.push(b.y1);
         ys.sort((a, b) => a - b);
         let pop = -99;
         for (const y of ys) {
@@ -97,6 +97,20 @@
       }
       return Math.abs(p.y - b.y) < 0.6;
     }
+    // skrót tylko tam, gdzie zostaje trochę miejsca po bokach (mapa.luzDrog, w metrach): bez tego boty zahaczały barkiem o futryny, poręcze i drzwi pociągu
+    _zLuzem(a, b) {
+      if (!this.prosto(a, b)) return false; const L = this.s.mapa.luzDrog; if (!L) return true;
+      const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, x = (-(b.z - a.z) / l) * L, z = ((b.x - a.x) / l) * L, q = (n, s) => ({ x: n.x + x * s, y: n.y, z: n.z + z * s });
+      return this.prosto(q(a, 1), q(b, 1)) && this.prosto(q(a, -1), q(b, -1));
+    }
+    // skąd bot zaczyna trasę: najbliższe miejsce, do którego naprawdę da się stąd dojść, a nie to za ścianą
+    _poczatek(p) {
+      const n0 = this.najblizszy(p); if (!this.s.mapa.luzDrog || !n0) return n0;
+      const q = { x: p.x, y: this.s.podloga(p.x, p.y + 0.01, p.z), z: p.z }, L = [], i0 = Math.floor(p.x - this.g.x0), j0 = Math.floor(p.z - this.g.z0);
+      for (let j = Math.max(0, j0 - 2); j <= Math.min(this.nz - 1, j0 + 2); j++) for (let i = Math.max(0, i0 - 2); i <= Math.min(this.nx - 1, i0 + 2); i++) for (const n of this.kol[j * this.nx + i]) if (this.ok[n.i]) L.push([Math.hypot(n.x - q.x, n.z - q.z) + Math.abs(n.y - q.y) * 0.8, n]);
+      for (const [, n] of L.sort((a, b) => a[0] - b[0])) { const k = this.przejscie(q, n); if (k && Math.abs(k.y - n.y) < 0.15) return n; }
+      return n0;
+    }
     najblizszy(p, promien) {
       const i0 = Math.floor(p.x - this.g.x0), j0 = Math.floor(p.z - this.g.z0);
       let naj = null, bd = 1e9; const r = promien || 4;
@@ -113,7 +127,7 @@
     droga(od, dokad, koszty, omin) { return this.szukaj(od, dokad, koszty, omin, 1e9).next().value; }
     // to samo na raty: po każdej porcji sprawdzonych miejsc oddaje sterowanie, żeby długa trasa nie zatrzymała obrazu
     *szukaj(od, dokad, koszty, omin, porcja) {
-      this.licz = (this.licz || 0) + 1; const a = this.najblizszy(od), b = this.najblizszy(dokad, 8);
+      this.licz = (this.licz || 0) + 1; const a = this._poczatek(od), b = this.najblizszy(dokad, 8);
       if (!a || !b) return null;
       const N = this.w.length;
       if (!this._g) { this._g = new Float32Array(N); this._z = new Int32Array(N); this._st = new Int32Array(N); this._zm = new Int32Array(N); this._k = new Float64Array(N); this._nr = 0; }
@@ -148,7 +162,7 @@
       const w = [t[0]]; let i = 0; const zle = (a, b) => omin && omin.length && GRA.przezOgien(a, b, omin, 0.5);
       while (i < t.length - 1) {
         let j = Math.min(t.length - 1, i + 7);
-        while (j > i + 1 && (!this.prosto(t[i], t[j]) || zle(t[i], t[j]))) j--;
+        while (j > i + 1 && (!this._zLuzem(t[i], t[j]) || zle(t[i], t[j]))) j--;
         w.push(t[j]); i = j;
       }
       return w;
