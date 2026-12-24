@@ -115,7 +115,7 @@
     }
     // osobno od start(), żeby test mógł podać OfflineAudioContext
     zbuduj(c) {
-      this.c = c; this.wyj = c.createGain(); this.wyj.gain.value = this.glos; const k = c.createDynamicsCompressor(); k.threshold.value = -9; k.ratio.value = 8; k.attack.value = 0.002; k.release.value = 0.14; this.wyj.connect(k); k.connect(c.destination);
+      this.c = c; this.wyj = c.createGain(); this.wyj.gain.value = this.glos; const k = c.createDynamicsCompressor(); k.threshold.value = -9; k.ratio.value = 8; k.attack.value = 0.002; k.release.value = 0.14; this.wyj.connect(k); k.connect(c.destination); this.ogr = k;
       this.gluchy = c.createBiquadFilter(); this.gluchy.type = 'lowpass'; this.gluchy.frequency.value = 20000; this.gluchy.connect(this.wyj);
       const b = (this.szum = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       this.pog = c.createConvolver(); this.pogG = c.createGain(); this.pog.connect(this.pogG); this.pogG.connect(this.gluchy); this.miejsce('wiatr');
@@ -124,7 +124,7 @@
     }
     wez(n) { if (!this.test) return GOTOWE[n] && GOTOWE[n].length === WZOR[n][0] ? GOTOWE[n] : jeden(n, true); return this.nagr[n] || (this.nagr[n] = Array.from({ length: WZOR[n][0] }, () => bufor(this.c, WZOR[n][1], 1, WZOR[n][2]))); }
     uspij(tak) { if (this.c && this.c.state !== 'closed') (tak ? this.c.suspend() : this.c.resume()).catch(() => 0); } // telefon w kieszeni nie gra
-    glosnosc(v) { this.glos = v; if (this.c) this.wyj.gain.value = v; }
+    glosnosc(v) { this.glos = v; if (this.c) this.wyj.gain.value = v; if (this.muzGl > 0 && this.glosnoscMuzyki) this.glosnoscMuzyki(this.muzGl); }
     miejsce(n) { const m = MIEJSCE[n] || MIEJSCE.wiatr; this.irP = this.irP || {}; this.pog.buffer = this.irP[n] = this.irP[n] || poglosBuf(this.c, m); this.pogG.gain.value = m.poz; }
     // Odtwarza gotowy wariant: inny niż poprzednio, z lekko losową wysokością, głośnością i barwą
     probka(n, p, o) {

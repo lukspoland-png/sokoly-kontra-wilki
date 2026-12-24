@@ -59,7 +59,21 @@ for q in (15, 23): x = czas(TAKT); daj(q, filtr(los.normal(size=len(x)), [500, 6
 n = int(2.8 * SR); x = np.arange(n) / SR; H = [filtr(los.normal(size=n), 3800) * np.exp(-x / 0.62) * np.minimum(1, x / 0.012) for _ in range(2)]
 for k in range(2): h = np.zeros(L); h[:n] = H[k] / np.sqrt(np.sum(H[k] ** 2)); mix[k] += 0.55 * np.fft.irfft(np.fft.rfft(poglos[k]) * np.fft.rfft(h), L)
 tr = np.concatenate([mix[:, -SR * 2:], mix, mix[:, :SR * 2]], axis=1); tr = signal.sosfiltfilt(signal.butter(2, 32, 'hp', fs=SR, output='sos'), tr, axis=1)
-e = np.sqrt(signal.sosfiltfilt(signal.butter(1, 3, 'lp', fs=SR, output='sos'), (tr ** 2).mean(0)).clip(1e-9)); tr = tr / (1 + (e / e.mean()) ** 1.0) ** 0.6; tr = np.tanh(tr / np.sqrt(np.mean(tr ** 2)) * 0.17 * 1.1) / 1.1
-rms = np.sqrt(np.mean(tr ** 2)); tr *= 0.14 / rms; s = np.abs(tr).max(); tr *= min(1, 0.89 / s); w = tr[:, SR * 2 - SR // 2: SR * 2 + L + SR // 2]
+# brzmienie: małe głośniki (laptop, telefon) nie grają basu, więc dół jest ciszej, dostaje słyszalne krotności, a środek idzie do przodu
+f0 = lambda a, typ: signal.butter(1, a, typ, fs=SR, output='sos')
+dol = signal.sosfiltfilt(f0(170, 'lp'), tr, axis=1); reszta = tr - dol; d0 = dol / np.sqrt(np.mean(dol ** 2))
+krot = signal.sosfiltfilt(signal.butter(2, [220, 1400], 'bp', fs=SR, output='sos'), np.tanh(d0 * 1.6 + 0.35), axis=1); krot *= np.sqrt(np.mean(reszta ** 2)) / np.sqrt(np.mean(krot ** 2))
+srodek = signal.sosfiltfilt(signal.butter(1, [450, 3200], 'bp', fs=SR, output='sos'), reszta, axis=1); gora = signal.sosfiltfilt(f0(3500, 'hp'), reszta, axis=1)
+tr = 0.42 * dol + reszta + 0.55 * krot + 1.9 * srodek + 0.5 * gora
+# wyrównanie głośności i miękkie ścięcie szczytów (przy 4-krotnym próbkowaniu, żeby nie było słychać przesteru)
+def lagodnie(x, moc):
+    e = np.sqrt(signal.sosfiltfilt(signal.butter(1, 3, 'lp', fs=SR, output='sos'), (x ** 2).mean(0)).clip(1e-9)); return x / (1 + (e / e.mean()) ** 1.0) ** moc
+tr = lagodnie(tr, 0.7); tr /= np.sqrt(np.mean(tr ** 2)); SUFIT, CEL = 0.84, 0.205
+def szczyty(x):  # ogranicznik z wyprzedzeniem: przycisza na chwilę cały dźwięk zamiast obcinać falę
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    p = np.abs(signal.resample_poly(x, 4, 1, axis=1)).max(0); p = p[: x.shape[1] * 4].reshape(-1, 4).max(1); g = np.minimum(1, SUFIT / np.maximum(p, 1e-6)); n = int(0.006 * SR); g = minimum_filter1d(g, 2 * n + 1); return x * uniform_filter1d(uniform_filter1d(g, n), n)
+wz = CEL
+for _ in range(6): w = szczyty(tr * wz); wz *= CEL / np.sqrt(np.mean(w ** 2))
+tr = szczyty(tr * wz); w = tr[:, SR * 2 - SR // 2: SR * 2 + L + SR // 2]
 k = lameenc.Encoder(); k.set_bit_rate(64); k.set_in_sample_rate(SR); k.set_channels(2); k.set_quality(2); d = bytes(k.encode((w.T * 32767).astype('<i2').tobytes()) + k.flush()); open(sys.argv[1], 'wb').write(d)
 print('długość pętli', L / SR, 's; szczyt', round(float(np.abs(w).max()), 3), 'rms', round(float(np.sqrt(np.mean(w ** 2))), 3), 'bajtów', len(d))

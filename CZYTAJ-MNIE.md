@@ -37,7 +37,7 @@ Klawisz **E** (na telefonie „Próba”) zaczyna próbę na 60 sekund. Najlepsz
 
 ## Muzyka i głosy żołnierzy
 
-W menu i w pauzie są osobno: **Głośność gry**, **Muzyka w menu** (suwak do zera wyłącza) i **Głosy żołnierzy**. Muzyka zaczyna się po pierwszym kliknięciu, bo wcześniej przeglądarka nie pozwala na dźwięk, i cichnie przy wejściu do meczu.
+W menu i w pauzie są osobno: **Głośność gry**, **Muzyka w menu** (suwak do zera wyłącza) i **Głosy żołnierzy**. Muzyka zaczyna się po pierwszym kliknięciu, bo wcześniej przeglądarka nie pozwala na dźwięk, i cichnie przy wejściu do meczu. Muzyki nie ścisza już zwykłe ustawienie **Głośność gry** (0,7); dopiero niższe ją przycisza, a zero wycisza wszystko.
 
 Żołnierze krzyczą po polsku, np. „Granat!”, „Osłaniaj mnie!”, „Mam flagę!”, i odpowiadają na rozkazy. Kolegów słychać z miejsca, gdzie stoją, a z daleka także przez radio. Wrogów słychać tylko z bliska.
 
@@ -384,6 +384,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [pogoda] [nowicjusz]` — mecze botów w nowych trybach i czas gry.
 - `testy/trening.js` — strzelnica, wszystkie kroki samouczka i to, że zwykłe mecze się nie zmieniły.
 - `testy/glosy.js [tryb]` — komplet nagrań, przerwy między okrzykami i co słychać w którym trybie.
+- `testy/muzyka.js` — głośność muzyki w menu: suwaki, cisza w meczu, powrót do pełnej mocy.
+- `testy/szanse.js <mapa> <tryb> [mecze] [poziom] [ziarno] [folder gry] [ile naraz]` — równe szanse i zacięcia na dużej próbie, na kilku rdzeniach; pozwala porównać mecz po meczu dwie wersje gry.
 - `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
 - `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.

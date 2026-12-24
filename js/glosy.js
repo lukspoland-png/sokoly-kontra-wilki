@@ -38,7 +38,7 @@
     async wczytajZapowiedzi(mapa) { if (!['stacja', 'lotnisko'].includes(mapa) || (this.zap && this.zap.mapa === mapa)) return; this.zap = null; try { const d = await wczytaj('zapowiedzi-' + mapa); if (this._tlo === mapa) this.zap = { mapa, l: d.l, b: [], i: (Math.random() * d.l.length) | 0 }; } catch (e) { /* bez zapowiedzi gra działa dalej */ } },
     async zapowiedz() {
       const z = this.zap; if (!z || z.mapa !== this._tlo || !this.glosyWl || !this.c || this.c.state !== 'running') return 0; const i = z.i++ % z.l.length;
-      try { const q = z.b[i] || (z.b[i] = await (async () => { const b = await rozpakuj(this.c, bajty(z.l[i]), SR); return { b, m: GRA.zmierzGlos(b.getChannelData(0), b.sampleRate) }; })()); if (!q.m || z !== this.zap || this._tlo !== z.mapa) return 0; const c = this.c, t = c.currentTime + 0.05, w = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), su = c.createGain(), po = c.createGain(); a.type = 'highpass'; a.frequency.value = 420; b.type = 'lowpass'; b.frequency.value = 3400; su.gain.value = 0.16; po.gain.value = 0.34; w.connect(a); a.connect(b); b.connect(su); b.connect(po); su.connect(this.gluchy); po.connect(this.pog);
+      try { const q = z.b[i] || (z.b[i] = await (async () => { const b = await rozpakuj(this.c, bajty(z.l[i]), SR); return { b, m: GRA.zmierzGlos(b.getChannelData(0), b.sampleRate) }; })()); if (!q.m || z !== this.zap || this._tlo !== z.mapa) return 0; const c = this.c, t = c.currentTime + 0.05, w = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), su = c.createGain(), po = c.createGain(); a.type = 'highpass'; a.frequency.value = 420; b.type = 'lowpass'; b.frequency.value = 3400; su.gain.value = 0.34; po.gain.value = 0.62; w.connect(a); a.connect(b); b.connect(su); b.connect(po); su.connect(this.gluchy); po.connect(this.pog);
         (z.mapa === 'stacja' ? [587, 740, 880] : [784, 622]).forEach((f, j) => { const o = c.createOscillator(), g = c.createGain(), s = t + j * 0.36; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.42, s + 0.012); g.gain.exponentialRampToValueAtTime(0.002, s + 1.1); o.connect(g); g.connect(w); o.start(s); o.stop(s + 1.15); });
         const s = c.createBufferSource(), g = c.createGain(), dl = Math.min(12, q.b.duration - q.m.od); s.buffer = q.b; g.gain.value = q.m.g * 1.25; s.connect(g); g.connect(w); s.start(t + 1.35, q.m.od, dl); return dl + 1.4; } catch (e) { z.l.splice(i, 1); z.b = []; if (!z.l.length) this.zap = null; return 0; }
     },
@@ -47,11 +47,13 @@
       this.muzMa = gra; if (gra && this.muzGl > 0 && !this.muz && !this._muW && this.c) {
         this._muW = true; try { const d = await wczytaj('muzyka'); if (!this.muzMa) return; const b = await rozpakuj(this.c, bajty(d.mp3), GRA.TEL ? SR : 0); this.muz = { b: GRA.TEL ? mono(this.c, b) : b, od: d.od, dl: d.dl }; } catch (e) { return; } finally { this._muW = false; }
       }
-      const m = this.muz; if (!m || !this.c) return; const c = this.c, t = c.currentTime; if (!m.g) { m.g = c.createGain(); m.g.gain.value = 0; m.g.connect(this.wyj); }
+      const m = this.muz; if (!m || !this.c) return; const c = this.c, t = c.currentTime; if (!m.g) { m.g = c.createGain(); m.g.gain.value = 0; m.g.connect(this.ogr || this.wyj); }
       const ma = this.muzMa && this.muzGl > 0; if (ma && !m.s) { const s = (m.s = c.createBufferSource()); s.buffer = m.b; s.loop = true; s.loopStart = m.od; s.loopEnd = m.od + m.dl; s.connect(m.g); s.start(0, m.od); }
-      m.g.gain.cancelScheduledValues(t); m.g.gain.setTargetAtTime(ma ? this.muzGl * 0.8 : 0, t, ma ? 0.6 : 0.35); if (!ma && m.s) { const s = m.s; m.s = null; s.stop(t + 2.4); }
+      m.g.gain.cancelScheduledValues(t); m.g.gain.setTargetAtTime(ma ? this._muzSila() : 0, t, ma ? 0.6 : 0.35); if (!ma && m.s) { const s = m.s; m.s = null; s.stop(t + 2.4); }
     },
-    glosnoscMuzyki(v) { this.muzGl = v; if (this.muz && this.muz.g && this.muz.s && v > 0) this.muz.g.gain.setTargetAtTime(v * 0.8, this.c.currentTime, 0.05); else if (this.muzMa !== undefined) this.muzyka(this.muzMa); },
+    // Muzyka ma własną drogę do głośników. „Głośność gry” na zwykłym ustawieniu (0,7) już jej nie ścisza; niżej przycisza ją łagodnie, a zero wycisza wszystko.
+    _muzSila() { return this.muzGl * 0.95 * Math.min(1, Math.sqrt(this.glos / 0.7)); },
+    glosnoscMuzyki(v) { this.muzGl = v; if (this.muz && this.muz.g && this.muz.s && v > 0) this.muz.g.gain.setTargetAtTime(this._muzSila(), this.c.currentTime, 0.05); else if (this.muzMa !== undefined) this.muzyka(this.muzMa); },
   });
   const KRZYWA = (() => { const k = new Float32Array(257); for (let i = 0; i < 257; i++) k[i] = Math.tanh(((i - 128) / 128) * 3.2) / Math.tanh(3.2) * 0.8; return k; })();
   const mono = (c, b) => { const q = c.createBuffer(1, b.length, b.sampleRate), d = q.getChannelData(0); for (let k = 0; k < b.numberOfChannels; k++) { const s = b.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] += s[i] / b.numberOfChannels; } return q; }; // telefon: jeden kanał, czwarta część pamięci
