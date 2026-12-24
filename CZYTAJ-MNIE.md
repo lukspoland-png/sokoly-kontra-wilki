@@ -351,7 +351,7 @@ Lotnisko i Stacja, ten sam laptop, Średnia 1366×768, pełna ostrość, przegl�
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Lotnisko i Stację sprawdzały dotąd tylko boty i zrzuty ekranu, nie prawdziwi gracze. Na telefonie sprawdzono je tylko w emulacji. Pojazdami nie da się jeździć, a pociąg i samolot stoją.
-- Na Stacji bot potrafi czasem na kilka sekund zaciąć się przy drzwiach pociągu. W walce na flagi na Lotnisku wyniki meczów są nierówne: w jednej serii Wilki wygrały 7 z 9, w innych było równo albo na odwrót.
+- Na Stacji bot potrafi czasem na kilka sekund zaciąć się przy drzwiach pociągu, a na Lotnisku przy rampie magazynu cargo. W walce na flagi (Łatwy, boty, po 28 meczów) Sokoły i Wilki wygrały 16 do 12 na każdej z tych map. Na Normalnym na Lotnisku taki mecz trwa często pełne 10 minut.
 - Głosy żołnierzy są z syntezatora, więc brzmią trochę sztucznie, a krzyk to głośniejsza mowa. Cztery postacie powstały z dwóch głosów. Sprawdził je program do rozpoznawania mowy, a nie człowiek. Muzyki też nikt jeszcze nie słuchał.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
 
