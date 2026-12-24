@@ -324,6 +324,7 @@ Równe szanse na nowych mapach, mecze botów na Normalnym:
 | Stacja, Wybij wszystkich | 71 | 36 : 35 | rundy 236 : 246 |
 | Stacja, Bomba | 63 | 27 : 36 | rundy 208 : 228, bomba podłożona w 64% rund |
 | Lotnisko, Bomba | 85 | 45 : 40 | rundy 293 : 277, bomba podłożona w 44% rund (na starych mapach 35–64%) |
+| Lotnisko, Wybij wszystkich | 129 | 57 : 72 | rundy 394 : 444, różnica na granicy przypadku |
 | Lotnisko, Flaga | 127 | 70 : 57 | mecz zwykle ok. 5 minut, żaden nie trwał pełnych 10 |
 
 **Czego brakuje:** gry przez internet, wyboru drużyny, sterowania na padzie.
@@ -362,7 +363,7 @@ W hali Lotniska po dodaniu wystroju klatka rysuje się o ok. 1,2 ms dłużej (ok
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Lotnisko i Stację sprawdzały dotąd tylko boty i zrzuty ekranu, nie prawdziwi gracze. Na telefonie sprawdzono je tylko w emulacji. Pojazdami nie da się jeździć, a pociąg i samolot stoją.
-- Na Lotnisku i Stacji boty zacinają się już bardzo rzadko (Stacja: 0 razy w 134 meczach na Normalnym, Lotnisko: 0 razy w 72 meczach ostatniej wersji; na Łatwym zdarza się to pojedynczo na 3–5 s). Gdy obok płonie Mołotow, bot czeka, aż ogień zgaśnie, i to jest celowe.
+- Na Lotnisku i Stacji boty zacinają się już bardzo rzadko (Stacja: 0 razy w 134 meczach na Normalnym, Lotnisko: 2 krótkie razy w 180 meczach ostatniej wersji; na Łatwym zdarza się to pojedynczo na 3–5 s). Gdy obok płonie Mołotow, bot czeka, aż ogień zgaśnie, i to jest celowe.
 - Na Lotnisku boty podkładają bombę częściej w hali (przy odbiorze bagażu) niż w hangarze. Na Łatwym mecz o flagę na Stacji trwa nadal długo, często 8–10 minut.
 - Głosy żołnierzy są z syntezatora, więc brzmią trochę sztucznie, a krzyk to głośniejsza mowa. Cztery postacie powstały z dwóch głosów. Sprawdził je program do rozpoznawania mowy, a nie człowiek. Głośność muzyki zmierzył program, a nie człowiek.
 - Dźwięki i wygoda celowania nie były oceniane przez człowieka. Firefoksa i Edge nie testowano.
