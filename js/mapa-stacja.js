@@ -125,7 +125,7 @@
     // ===== oś mapy: szynobus, tablica odjazdów, zegary, nazwa stacji
     m.szynobus(-6.5); m.schody(0, -12, 'z+', 2.4, Y1, YK, 'stal', { azur: true, kolor: ST }).b(-1.2, Y1, -12.4, 1.2, Y1 + 0.024, -12.02, 'lakier', MAL(0xe8b820));
     m.kaseton('odjazdy', 0, 7.75, -23.6, 0, 4.4, 2.5, 0.3).napis('stacja', 0, 7.2, -30.42, 2, 6.4, 0.8).napis('stacja', 0, 7.3, -16.78, 0, 6.4, 0.8).napis('zegar', 0, 10.2, -30.2, 2, 2, 2).napis('zegar', 0, 10.2, -26.8, 0, 2, 2).k('stozek4', { x: 0, y: 11.85, z: -28.5, w: 4.2, d: 4.0, h: 3, mat: 'lupek' }).k('pret', { a: [0, 14.7, -28.5], b: [0, 15.9, -28.5], r: 0.03, mat: 'metal', kolor: 0xd8a030 });
-    m.semafor(0, 11.6, 0, 1);
+    m.semafor(0, 11.6, 0, 1, 1.4); // niższy: mieści się pod kładką
     m.plot(-52, -36, 52, -34.4).plot(-52, 33.4, 52, 36);
     m.pkt(0, PE, -10.5).pkt(0, YK, -6.5).pkt(0, YK, 4.5).pkt(0, YK, 11.5).pkt(0, D, 0).pkt(0, 0, -20).pkt(0, 0, -32).pkt(0, 0, 13.5).pkt(0, 0, 29).pkt(0, 0.95, -6.5).pkt(0, PE, 1.5).pkt(0, YK, 23.5);
     return {

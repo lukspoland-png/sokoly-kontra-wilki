@@ -407,6 +407,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/ruiny.js` — znikające ściany i szyby; `js/meble.js`, `js/rekwizyty.js` — własne modele z kodu; `js/pojazdy.js` — ciężarówka i wózek widłowy w Porcie razem z kolizjami; `js/zapasy.js` — skrzynki z zaopatrzeniem.
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku) i wysyła tekstury na kartę po jednej.
 - `js/kafle.js` — tylko komputer: mapa pocięta na kwadraty 12×12 m, rysują się tylko widoczne. `js/plynnosc.js` — tylko komputer: pilnuje płynności i ostrości.
+- `js/lampy.js` — dokąd dociera światło lamp: podłogi, stropy, kładki, ściany i dachy je zatrzymują (działa w Node).
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
 - `js/zlota.js` — złota godzina: chmury, niebo, cienie chmur i snopy światła; `js/rozblyski.js` — rozbłyski słońca; `js/obraz.js` — tylko komputer: bufor obrazu i wygładzanie krawędzi, które można zmieniać w trakcie gry.
 - `js/pogoda.js` — odmiany map: światło, zgaszone lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
@@ -431,6 +432,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/szanse.js <mapa> <tryb> [mecze] [poziom] [ziarno] [folder gry] [ile naraz]` — równe szanse i zacięcia na dużej próbie, na kilku rdzeniach; pozwala porównać mecz po meczu dwie wersje gry.
 - `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
 - `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów, boty pod słońce, zgaszone lampy.
+- `testy/swiatla.js [mapa] [folder gry]` — czy światło żadnej lampy, pochodni, reflektora ani semafora nie przechodzi przez podłogi, ściany i dachy, nie urywa się prostą krawędzią i nadal oświetla swoje pomieszczenie.
 - `testy/ustawienia.js` — zapisane ustawienia gracza: usunięta mapa, pora dnia, wybór jakości.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
