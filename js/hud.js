@@ -6,13 +6,13 @@
   const RYS = { willReadFrequently: true };
   const K = (k, n) => (GRA.dotyk ? `„${n}”` : k); // telefon: nazwa przycisku zamiast klawisza
   const IK = { // własne ikonki broni (SVG)
-    karabin: '<svg viewBox="0 0 64 22"><path d="M2 9h12l4-2h20v-2h4v2h14v-1h6v3h-6v1H40v2H30l-3 8h-6l2-8h-5l-3 5h-4l1-5-9 3H2z"/></svg>',
+    karabin: '<svg viewBox="0 0 64 22"><path d="M62 6.500H56.400V7H48l-1-1.800H27.500V1.300H23v3.900h-2l-2.700 2H3v7h1.500L14 9.800h3.200l-1.600 7.400 2.700.7 2.200-7.400H27L28.300 21l4.600-.6-1.400-9.900h15L48 8.200h8.400v.4H62z"/></svg>',
     pistolet: '<svg viewBox="0 0 64 22"><path d="M16 4h32v6H34l-2 4h-6l-3 7h-8l3-11h-2z"/></svg>',
     odlamkowy: '<svg viewBox="0 0 64 22"><circle cx="31" cy="14" r="7.5"/><path d="M28 2h9l5 7-3 1-3-5h-8z"/></svg>',
     blysk: '<svg viewBox="0 0 64 22"><path d="M26 7h12v14H26zM29 3h8l4 6-2 1-3-4h-7z"/><path d="M44 12h7M43 7l5-4M43 17l5 3M20 12h-7M21 7l-5-4M21 17l-5 3" stroke="currentColor" stroke-width="2"/></svg>',
     molotow: '<svg viewBox="0 0 64 22"><path d="M28 8h8l3 5v8H25v-8zM30 4h4v4h-4z"/><path d="M33 4c5-6 9 1 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     strzelba: '<svg viewBox="0 0 64 22"><path d="M2 10l14-3h20V6h26v2.6H36V11h12v2.6H30l-8 .4-3 7h-6l2-7-5 .5-8 3z"/></svg>',
-    pm: '<svg viewBox="0 0 64 22"><path d="M4 7h4v5h10V6h24V4h3v2h10v3H45v4h-9l2 8h-6l-2-8h-5l-3 7h-6l2-7h-8v3H4z"/></svg>',
+    pm: '<svg viewBox="0 0 64 22"><path d="M59.400 6.200H51v.8h-1.100V5.500H30.200V1.200h-3.700v4.300L24 5.700l-3 1.400H4.500v7H6V8.300h14.800l.2 1.400-3 7.500 2.900.7 2.600-7.400h7l1 11.200 3.100-.4-.6-10.600h15.900V8.200H51v.8h8.400z"/></svg>',
     kos: '<svg viewBox="0 0 64 22"><path d="M2 9l13-2h22V5h3v2h22v2H44v3H31l1 7h-6l-1-7h-6l-3 4h-4l1-4-9 4H2z"/></svg>',
     snajperka: '<svg viewBox="0 0 64 22"><path d="M1 10h14l3-1h21V8h24v2.4H40V13h-8l1 5h-6v-5h-6l-3 6h-4l1-6-9 4H1zM19 3h5l1 1h9l1-1h6v5h-6l-1-1h-9l-1 1h-5zM25 7h2v2h-2zM32 7h2v2h-2z"/></svg>',
     tur: '<svg viewBox="0 0 64 22"><path d="M1 8h14V6h9l2-3h7v2h-5l-1 1h16v1h14V5h4v5h-4v1H43v2h-6v7H26v-7h-4l-3 6h-5l2-6-10 4H1zM44 11l6 9h-2l-7-9z"/></svg>',

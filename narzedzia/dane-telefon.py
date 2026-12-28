@@ -9,7 +9,7 @@ BOK = {'zielen': 1024, 'glowy': 1024, 'm_zolnierzA': 1024, 'm_zolnierzB': 1024} 
 os.makedirs(CEL, exist_ok=True)
 suma = 0
 for plik in sorted(os.listdir(KAT)):
-    if not plik.endswith('.js'):
+    if not plik.endswith('.js') or plik == 'm_lakier.js':  # mapę zużycia broni zmniejsza wypal-bron.py
         continue
     n = plik[:-3]
     s = open(os.path.join(KAT, plik), encoding='utf8').read()

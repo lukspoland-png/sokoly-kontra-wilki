@@ -26,7 +26,7 @@
     // tekstura zasobu; modele glTF mają oś V w dół, dlatego bez odwracania
     tex(n, k) {
       const id = n + k; if (tex[id]) return tex[id]; const i = obr[n] && obr[n][k]; if (!i) return null; const model = n.startsWith('m_') || n === 'zielen';
-      const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = n === 'zielen' && !GRA.TEL ? 1 : GRA.TEL || k === 'nor' || n === 'ziemia' ? 2 : 4; if (k === 'diff' || k === 'img') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
+      const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = n === 'zielen' && !GRA.TEL ? 1 : GRA.TEL || k === 'nor' || n === 'ziemia' ? 2 : 4; if ((k === 'diff' || k === 'img') && n !== 'm_lakier') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
     },
     geo(n, cz) {
       const id = n + '/' + cz; if (geo[id]) return geo[id]; const d = dane[n].cz[cz], g = new THREE.BufferGeometry();

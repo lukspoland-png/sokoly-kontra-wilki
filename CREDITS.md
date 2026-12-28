@@ -22,7 +22,6 @@ Ruchy postaci: postój, chód, bieg, kucanie, skok i upadki, przeniesione na wł
 
 | Model | Dodał | Adres |
 |---|---|---|
-| M4A1 Assault Rifle (karabin) | nisu | https://opengameart.org/content/m4a1-assault-rifle |
 | FPS arms (dłonie; pozy i rękawice własne) | para | https://opengameart.org/content/fps-arms-rigged-only |
 
 ## Głosy żołnierzy
@@ -46,7 +45,7 @@ Dźwięk do napisu HEADSHOT! (`dzwieki/headshot.mp3`): dostarczony przez właśc
 
 Muzyka w menu (`muzyka/menu.mp3`): własna kompozycja policzona w `narzedzia/zrob-muzyke.py`, bez cudzych nagrań. Poligon, tarcze i manekiny.
 
-Nocne i deszczowe niebo, krople, kałuże i szum deszczu. Nakrycia głowy, okulary, chusty, słuchawki, zarost i naszywki żołnierzy (bez znaków prawdziwych jednostek). Ciężarówka z kontenerem i wózek widłowy w Porcie (bez prawdziwych marek i logo). Ogień, dym i błysk wybuchów, płonąca plama Mołotowa, leje, wyrwy, osmalenia i odłamki (liczone w całości w kodzie, bez obcych obrazków). Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), pistolet, strzelba „Żubr”, pistolet maszynowy „Osa”, karabinek „Kos”, karabin snajperski „Puszczyk” z lunetą, karabin maszynowy „Tur”, nóż, ikony i okno sklepu, koktajl Mołotowa, kamizelka na żołnierzu, skrzynki z zaopatrzeniem, autobus z wnętrzem i szybami, meble, lampy, plakaty, obrazy i pozostałe drobiazgi (`js/meble.js`), gruz, leje, ruiny, odłamki szkła, kabina suwnicy, schody, wóz z sianem, gonty, kolimator, oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
+Nocne i deszczowe niebo, krople, kałuże i szum deszczu. Nakrycia głowy, okulary, chusty, słuchawki, zarost i naszywki żołnierzy (bez znaków prawdziwych jednostek). Ciężarówka z kontenerem i wózek widłowy w Porcie (bez prawdziwych marek i logo). Ogień, dym i błysk wybuchów, płonąca plama Mołotowa, leje, wyrwy, osmalenia i odłamki (liczone w całości w kodzie, bez obcych obrazków). Mapy, mundury (symulacja tkaniny w Blenderze), hełmy, kamizelki, plecaki i reszta oporządzenia żołnierzy, kamuflaże, naszywki, celowanie i chwyt broni, liście, igły, paprocie i trawa (atlas z własnej geometrii), karabin „Bielik”, pistolet, strzelba „Żubr”, pistolet maszynowy „Osa”, karabinek „Kos”, karabin snajperski „Puszczyk” z lunetą, karabin maszynowy „Tur”, nóż, ikony i okno sklepu, koktajl Mołotowa, kamizelka na żołnierzu, skrzynki z zaopatrzeniem, autobus z wnętrzem i szybami, meble, lampy, plakaty, obrazy i pozostałe drobiazgi (`js/meble.js`), gruz, leje, ruiny, odłamki szkła, kabina suwnicy, schody, wóz z sianem, gonty, celownik, mapa zużycia broni (`dane/m_lakier.js`, z `narzedzia/wypal-bron.py`), oba granaty, flagi, kontenery, suwnica, statek, okna, drzwi, szyldy, woda, ogień pochodni, efekty i wszystkie dźwięki.
 
 Mapy Lotnisko i Stacja: wszystkie pojazdy, budynki, wyposażenie, tablice i znaki (samolot, pociąg, lokomotywa, wagony, cysterna, hangary) są własne, z kodu. Linia „latawiec”, przewoźnik „Bursztyn” i stacja „Zalesin Główny” są wymyślone. Reklamy, kawiarnia i kiosk w hali Lotniska („Pod Chmurką”, „Skrzydełko”, „Kukułek”, „Borsuk”, „Góry Sowie”) też są własne, rysowane w kodzie, a nazwy zmyślone.
 

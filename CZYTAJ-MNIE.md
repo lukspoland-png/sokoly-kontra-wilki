@@ -272,6 +272,22 @@ Wybierasz w menu, pod trybem gry. Domyślna jest **złota godzina**: niskie, cie
 - **Deszcz:** mokre nawierzchnie, kałuże, krople i szum. Pod dachem i w podziemiach jest sucho i ciszej.
 - **Boty też gorzej widzą.** W nocy zauważają wroga najwyżej z 30 m (w świetle lampy albo zaraz po strzale z dalszej odległości), w deszczu z 42 m. W deszczu kroki słychać z 8 m zamiast 13 m.
 
+## Wygląd broni
+
+Broń jest zniszczona i ciężka: matowy oliwkowo-brązowy lakier z jaśniejszymi przetarciami na krawędziach, długie rysy, brud w zagłębieniach, śruby, płyty, żebrowane wloty i nazwa broni wybita na boku. Na komputerze, na telefonie i w rękach innych żołnierzy to te same modele, tylko w prostszych wersjach. Broń nie zasłania więcej ekranu niż dawniej, a celownik pokazuje to samo miejsce co wcześniej.
+
+| Broń | Po czym ją poznasz |
+|---|---|
+| „Bielik” | oliwkowo-brązowy, sześć okien w łożu, duży kanciasty celownik, jasna stopka magazynka |
+| „Osa” | grafitowa z żółtymi znakami, gruby okrągły tłumik, kolba z prętów |
+| „Żubr” | stalowa z brązowym czółenkiem, czerwone naboje na boku |
+| „Kos” | drewniane łoże i kolba, okrągły przeziernik |
+| „Puszczyk” | zielony, długa lufa, luneta |
+| „Tur” | piaskowy, wielka skrzynka z taśmą, uchwyt do przenoszenia |
+| „Wrona” | czarny zamek, brązowy chwyt |
+
+Szybkość na Średniej (1366×768, Intel UHD 620, złota godzina), próby bez zakłóceń: Miasto 58–60 kl./s, Zamek 59 kl./s; poprzednia wersja 56–59. Rysowanie samych rąk z bronią na Średniej i Niskiej trwa odrobinę krócej niż dawniej, a w emulacji telefonu o ok. 0,1 ms dłużej; cała klatka na telefonie bez zmian. Na prawdziwym telefonie tego nie sprawdzono.
+
 ## Żołnierze
 
 W każdej drużynie są trzy różne postacie: inna twarz, karnacja, sylwetka, nakrycie głowy, wyposażenie i własna naszywka na prawym ramieniu. Wygląd nie zmienia się przez cały mecz. Drużynę poznasz po kolorze munduru i opasce: niebieskie Sokoły, pomarańczowe Wilki. Trafia się wszystkich tak samo łatwo, hełm czy kapelusz niczego nie zmienia. Z bliska żołnierze mrugają, rozglądają się, ruszają ustami przy meldunkach i krzywią się przy strzale i trafieniu.
@@ -392,6 +408,7 @@ W hali Lotniska po dodaniu wystroju klatka rysuje się o ok. 1,2 ms dłużej (ok
 - Szumu deszczu nikt jeszcze nie słuchał i nie ocenił.
 - Przy szybkim biegu stopy nadal lekko się ślizgają.
 - Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
+- Z biodra bok broni widać pod ostrym kątem, więc rysy i napisy najlepiej wychodzą przy przeładowaniu. Z prawej strony (widać ją tylko u innych żołnierzy) broń ma przetarte krawędzie, ale nie ma rys ani napisów. Nowego wyglądu nie sprawdzono na prawdziwym telefonie.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Lotnisko i Stację sprawdzały dotąd tylko boty i zrzuty ekranu, nie prawdziwi gracze. Na telefonie sprawdzono je tylko w emulacji. Pojazdami nie da się jeździć, a pociąg i samolot stoją.
 - Na Lotnisku i Stacji boty zacinają się już bardzo rzadko (Stacja: 0 razy w 134 meczach na Normalnym, Lotnisko: 2 krótkie razy w 180 meczach ostatniej wersji; na Łatwym zdarza się to pojedynczo na 3–5 s). Gdy obok płonie Mołotow, bot czeka, aż ogień zgaśnie, i to jest celowe.
@@ -419,7 +436,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/mapy-dalsze.js` — mapy pobierane dopiero po wybraniu (obrazki do menu są w `mapy/`); `js/modele-wspolne.js`, `modele-lotnisko.js`, `modele-stacja.js` — ich modele. `narzedzia/zrob-zapowiedzi.py` zrobił zapowiedzi z folderu `zapowiedzi/`.
 - `js/kleby.js` — kłęby ognia i dymu; `js/pozar.js` — płonąca plama po koktajlu Mołotowa; `js/leje.js` — leje i wyrwy (tylko obraz, bez kolizji).
 - `js/scena.js`, `efekty.js`, `tekstury.js`, `hud.js`, `dzwiek.js` — obraz i dźwięk.
-- `js/bron.js`, `js/arsenal.js` — modele broni; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
+- `js/bron.js`, `js/arsenal.js` — modele broni liczone z kodu (wersja pełna do rąk gracza i prosta dla botów). Po każdej zmianie ich kształtu albo napisu uruchom `python narzedzia/wypal-bron.py`: maluje przetarcia, rysy, brud i napisy (`dane/m_lakier.js` i kopia dla telefonu). Materiał lakieru, rękawice i rękaw są w `js/postacie.js`; `js/sklep.js` — okno sklepu (zamówienie trafia do `rozkaz.zakup`).
 - `js/urzadzenie.js` — czy to telefon; `js/dotyk.js` i `css/dotyk.css` — sterowanie palcami; `js/autostrzal.js` — kiedy broń strzela sama.
 - `dane/tel/` — lżejsze tekstury i modele dla telefonu. Po każdej zmianie w `dane/` uruchom `python narzedzia/dane-telefon.py`.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
@@ -427,6 +444,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/dotyk.js` — rozpoznawanie urządzenia, kilka palców naraz, autostrzał, granat jednym gestem.
 - `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
 - `testy/headshot.js` — strzał gracza w głowę zabija z każdej broni i odległości, boty trafiają jak dawniej, a napis HEADSHOT! i jego dźwięk pojawiają się tylko wtedy, kiedy mają.
+- `testy/bron.js` — każda broń się buduje, celownik jest pusty i w osi, ogień wychodzi z wylotu, mapa zużycia pasuje do kształtów.
 - `testy/tryby.js [mapa]` — zasady trybów Flaga, Walka na noże i Każdy na każdego.
 - `testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [pogoda] [nowicjusz]` — mecze botów w nowych trybach i czas gry.
 - `testy/trening.js` — strzelnica, wszystkie kroki samouczka i to, że zwykłe mecze się nie zmieniły.

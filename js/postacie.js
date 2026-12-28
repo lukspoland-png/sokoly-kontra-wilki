@@ -2,19 +2,9 @@
 (function (G) {
   'use strict';
   const GRA = G.GRA, Z = GRA.zasoby;
-  GRA.ZASOBY_POSTACI = ['m_zolnierzA', 'm_zolnierzB', 'szkielet', 'glowy', 'm_m4', 'm_dlonie', 'skora'];
+  GRA.ZASOBY_POSTACI = ['m_zolnierzA', 'm_zolnierzB', 'szkielet', 'glowy', 'm_lakier', 'm_dlonie', 'skora'];
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z), kw = () => new THREE.Quaternion();
-  const STROJ = { A: { plamy: ['#707d8b', '#4e5967', '#99a4ad', '#2b333d'] }, B: { plamy: ['#998263', '#705940', '#b39e7d', '#403021'] } };
 
-  // ---------------------------------------------------------------- tkaniny
-  const pamT = {};
-  function kamuflaz(d) {
-    if (pamT[d]) return pamT[d]; const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), l = GRA.losowy(d === 'A' ? 11 : 23), K = STROJ[d].plamy; g.fillStyle = K[0]; g.fillRect(0, 0, N, N);
-    for (let w = 1; w < 4; w++) for (let i = 0; i < 34; i++) { // plamy z nakładających się kół, powtarzalne na krawędziach
-      let x = l() * N, y = l() * N, a = l() * 6; g.fillStyle = K[w]; const n = 4 + l.int(0, 5); for (let k = 0; k < n; k++) { const r = (w === 3 ? 8 : 15) + l() * (w === 3 ? 10 : 20); for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.beginPath(); g.ellipse(x + dx, y + dy, r * 1.3, r * 0.75, a, 0, 7); g.fill(); } x += Math.cos(a) * r * 1.2; y += Math.sin(a) * r * 0.8; a += l.zakres(-0.9, 0.9); } }
-    splot(g, N, l, 14); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (pamT[d] = t);
-  }
-  function splot(g, N, l, sila) { const o = g.getImageData(0, 0, N, N), p = o.data; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, s = (((x + y) & 3) < 2 ? 0.5 : -0.5) * sila + (l() - 0.5) * sila * 1.6; p[i] += s; p[i + 1] += s; p[i + 2] += s; } g.putImageData(o, 0, 0); }
   // ---------------------------------------------------------------- broń: lufa w stronę -z
   const pamB = {}, matB = {}, lerp = GRA.lerp;
   // swiat = broń w rękach botów na niższych ustawieniach: tańszy materiał bez odbić nieba
@@ -32,33 +22,35 @@
       s.fragmentShader = 'uniform sampler2D fakt; varying vec3 vPb; varying vec3 vNb; vec3 fK; vec2 fU;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n { vec3 a = abs(vNb); fU = (a.x > a.y && a.x > a.z ? vPb.zy : a.y > a.z ? vPb.zx : vPb.xy) * ${skala.toFixed(1)}; fK = texture2D(fakt, fU).rgb; float dr = texture2D(fakt, fU * 3.7).r; diffuseColor.rgb *= ${jasno.toFixed(2)} * (0.45 + 0.75 * fK.r + 0.45 * (dr - 0.35)); diffuseColor.rgb += vec3(0.20, 0.205, 0.215) * smoothstep(0.35, 0.9, fK.b); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * (0.62 + 0.75 * fK.g) - 0.30 * smoothstep(0.35, 0.9, fK.b), 0.16, 1.0);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float e = 0.004, h0 = texture2D(fakt, fU * 3.7).r; vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition); float hx = dFdx(h0), hy = dFdy(h0); vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.00022); }'); };
     m.customProgramCacheKey = () => 'fakt' + skala + jasno; return m;
   }
+  // lakier broni: barwa i przetarcie krawędzi z wierzchołków (lak), ślady zużycia z mapy (m_lakier: jasne = goły metal, ciemne = brud)
+  // rodzaj: 'pelny' = z fakturą, połyskiem i wypukłością; 'prosty' = sama barwa (boty, Niska)
+  function lakier(m, prosty) {
+    const jak = prosty ? '' : `fakt`; m.onBeforeCompile = (s) => {
+      s.uniforms.zuz = { value: Z.tex('m_lakier', 'img') }; if (jak) s.uniforms.fakt = { value: faktura() };
+      s.vertexShader = 'attribute vec4 lak; varying vec4 vLak; varying vec2 vZu;' + (jak ? ' varying vec3 vPb; varying vec3 vNb;' : '') + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLak = vec4(lak.rgb * lak.rgb, lak.a); vZu = uv;' + (jak ? ' vPb = position; vNb = normal;' : ''));
+      const wsp = 'uniform sampler2D zuz; varying vec4 vLak; varying vec2 vZu;\n';
+      if (!jak) { s.fragmentShader = wsp + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float Y = texture2D(zuz, vZu).r, w = max(smoothstep(0.56, 0.92, Y) * 0.85, vLak.a * 0.50), d = smoothstep(0.47, 0.06, Y); vec3 b = mix(vLak.rgb, vec3(dot(vLak.rgb, vec3(0.35, 0.5, 0.15))), 0.36) * mix(1.0, 0.25, d); diffuseColor.rgb *= mix(b, b * 1.7 + vec3(0.18, 0.142, 0.092) * mix(0.35, 1.0, smoothstep(0.025, 0.075, dot(vLak.rgb, vec3(0.333)))), w); }'); return; }
+      s.fragmentShader = wsp + 'uniform sampler2D fakt; varying vec3 vPb; varying vec3 vNb; float zW, zD, zY; vec3 fK; vec2 fU;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ { vec3 a = abs(vNb); fU = (a.x > a.y && a.x > a.z ? vPb.zy : a.y > a.z ? vPb.zx : vPb.xy) * 7.0; fK = texture2D(fakt, fU).rgb; vec3 f2 = texture2D(fakt, fU * 2.7 + 0.31).rgb; zY = texture2D(zuz, vZu).r;
+ float kr = vLak.a * smoothstep(0.40, 0.66, 0.5 * fK.r + 0.5 * f2.r + 0.20 * vLak.a - 0.12) * 0.9, ry = smoothstep(0.25, 0.75, fK.b) * 0.75 + smoothstep(0.40, 0.90, f2.b) * 0.35; zD = smoothstep(0.475, 0.05, zY); zW = clamp(max(max(smoothstep(0.55, 0.93, zY), kr), ry * (1.0 - zD)), 0.0, 1.0);
+ vec3 b = vLak.rgb * (0.20 + 0.52 * fK.r + 0.32 * f2.r); b *= mix(vec3(1.0), vec3(0.20, 0.17, 0.14), zD); diffuseColor.rgb *= mix(b, b * 1.5 + vec3(0.270, 0.205, 0.120) * mix(0.30, 1.0, smoothstep(0.025, 0.075, dot(vLak.rgb, vec3(0.333)))), zW); }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * (0.78 + 0.45 * fK.g) - 0.24 * zW + 0.22 * zD, 0.26, 1.0);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = clamp(metalnessFactor + 0.42 * zW - 0.3 * zD, 0.0, 1.0);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float h0 = texture2D(fakt, fU * 3.7).r; vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition); float hx = dFdx(h0) * 0.00012 - dFdx(zY) * 0.00045, hy = dFdy(h0) * 0.00012 - dFdy(zY) * 0.00045; vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2)); }');
+    }; m.customProgramCacheKey = () => 'lakier' + jak; return m;
+  }
   // WLASNE: rodzaj materiału własnych części -> [szorstkość, metaliczność, skala faktury, jasność]
-  const WLASNE = { ostrze: [0.24, 0.85, 8, 1.15], stal: [0.40, 0.72, 8, 0.72], polimer: [0.66, 0.12, 9, 0.6], szklo: [0.14, 0.25, 5, 1.05], optyka: [0.5, 0.45, 6, 0.9], granat: [0.42, 0.5, 8, 0.9] };
+  const WLASNE = { ostrze: [0.24, 0.85, 8, 1.15], szklo: [0.14, 0.25, 5, 1.05], granat: [0.42, 0.5, 8, 0.9] }, LAKIER = { lakier: [0.62, 0.22], stal: [0.44, 0.62] };
   function materialBroni(n, tani) {
-    const id = n + (tani ? 't' : ''); if (matB[id]) return matB[id]; const plik = n === 'karabin' ? 'm_m4' : null, t = (k) => Z.tex(plik, k), w = WLASNE[n]; let m;
-    if (tani) m = plik ? new THREE.MeshLambertMaterial({ map: t('diff'), color: new THREE.Color(1.5, 1.5, 1.55) }) : new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(1.3, 1.3, 1.3), side: n === 'szklo' ? THREE.DoubleSide : THREE.FrontSide });
-    else if (plik) m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1, -1), roughnessMap: t('arm'), metalnessMap: t('arm'), metalness: GRA.TEL ? 0.45 : 0.85, roughness: GRA.TEL ? 0.6 : 0.9, color: new THREE.Color(1.15, 1.17, 1.22) });
-    else m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] });
-    if (!tani) zFaktura(m, plik ? 6 : w[2], plik ? 0.62 : w[3]); return (matB[id] = m);
+    const id = n + (tani === 'reka' ? 'r' : tani ? 't' : ''), c = tani === 'reka' ? 0.56 : 1.1; if (matB[id]) return matB[id]; const w = WLASNE[n], q = LAKIER[n]; let m;
+    if (q) { m = tani ? lakier(new THREE.MeshLambertMaterial({ color: new THREE.Color(c, c, c) }), true) : lakier(new THREE.MeshStandardMaterial({ roughness: q[0], metalness: q[1] }), false); m.userData.lakier = n; }
+    else if (tani) m = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(1.3, 1.3, 1.3), side: n === 'szklo' ? THREE.DoubleSide : THREE.FrontSide });
+    else m = zFaktura(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }), w[2], w[3]); return (matB[id] = m);
   }
   // pomocnik do własnych, toczonych części: profil [[promień, wysokość, kolor?]...]
   const toczone = (s, prof, m, kol, seg) => { let c = kol; for (let i = 0; i < prof.length - 1; i++) { if (prof[i][2] !== undefined) c = prof[i][2]; const g = new THREE.LatheGeometry([new THREE.Vector2(prof[i][0], prof[i][1]), new THREE.Vector2(prof[i + 1][0], prof[i + 1][1])], seg || 28); s.dodaj(g, m, c); } };
   const MX = (x, y, z, rx, ry, rz) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)).setPosition(x, y, z);
   const klocek = (s, w, h, d, r, m, k) => { const q = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r; q.moveTo(-a, -b - r); q.lineTo(a, -b - r); q.lineTo(a + r, -b); q.lineTo(a + r, b); q.lineTo(a, b + r); q.lineTo(-a, b + r); q.lineTo(-a - r, b); q.lineTo(-a - r, -b); const g = new THREE.ExtrudeGeometry(q, { depth: d - 2 * r, bevelEnabled: true, bevelSize: 0, bevelThickness: r, bevelSegments: 1, curveSegments: 1 }); g.translate(0, 0, -d / 2 + r); s.dodaj(g, m, k); };
-  const OPT = 0.0985; // wysokość osi celownika nad osią broni
-  // mały kolimator otwarty: niska podstawa na szynie, cienka ramka z szybką, z przodu osłona
-  const SZ = { w: 0.0165, h: 0.0135, z: 0.012 };
-  function kolimator() {
-    const s = new GRA.Siatka(), C = 0x1d1f22, J = 0x2c2f33, y0 = 0.047, w = SZ.w, h = SZ.h, F = 0.0021, P = (x, y, z, a, b, c, r, k) => klocek(s, a, b, c, r, MX(x, y, z), k);
-    P(0, y0 + 0.006, 0.036, 0.030, 0.013, 0.050, 0.002, J); P(0, y0 + 0.0165, 0.036, 0.0265, 0.010, 0.046, 0.002, C); P(0, y0 + 0.0255, 0.040, 0.0285, 0.0105, 0.036, 0.0022, C); // podstawa i korpus elektroniki
-    const yd = OPT - h; P(0, (y0 + 0.03 + yd) / 2, 0.018, 0.029, yd - y0 - 0.025, 0.013, 0.0015, C); P(0, y0 + 0.0315, 0.043, 0.021, 0.0035, 0.024, 0.0012, J);
-    // ramka: zaokrąglony prostokąt z otworem
-    const R = (a, b, q, D) => { const p = D || new THREE.Shape(); p.moveTo(-a + q, -b); p.lineTo(a - q, -b); p.quadraticCurveTo(a, -b, a, -b + q); p.lineTo(a, b - q); p.quadraticCurveTo(a, b, a - q, b); p.lineTo(-a + q, b); p.quadraticCurveTo(-a, b, -a, b - q); p.lineTo(-a, -b + q); p.quadraticCurveTo(-a, -b, -a + q, -b); return p; }, ram = (a, b, f, d, z, k) => { const o = R(a + f, b + f, 0.0055); o.holes.push(R(a, b, 0.004, new THREE.Path())); const g = new THREE.ExtrudeGeometry(o, { depth: d, bevelEnabled: true, bevelSize: 0.0004, bevelThickness: 0.0004, bevelSegments: 1, curveSegments: 5 }); s.dodaj(g, MX(0, OPT, z), k); };
-    ram(w, h, F, 0.0105, SZ.z - 0.003, C); ram(w - 0.0002, h - 0.0002, F * 0.6, 0.0016, SZ.z + 0.0078, 0x3a3e43);
-    for (const x of [-1, 1]) { toczone(s, [[0, 0.0012, 0x686c71], [0.0021, 0.0012], [0.0024, 0.0004], [0.0024, -0.002]], MX(x * 0.0142, y0 + 0.0255, 0.030, 0, 0, -x * Math.PI / 2), C, 12); toczone(s, [[0, 0.0016, 0x55585c], [0.0032, 0.0016], [0.0036, 0.0006], [0.0036, -0.002]], MX(x * 0.0142, y0 + 0.0255, 0.046, 0, 0, -x * Math.PI / 2), C, 14); }
-    P(0.0165, y0 + 0.005, 0.036, 0.0055, 0.009, 0.022, 0.0012, C); toczone(s, [[0, 0.0035, 0x7a7e83], [0.0036, 0.0035], [0.0042, 0.0025], [0.0042, -0.003]], MX(0.019, y0 + 0.005, 0.036, 0, 0, -Math.PI / 2), 0x5a5d62, 6);
-    return s.geo();
-  }
+  const { OPT, SZ } = GRA.CELOWNIK; // wysokość osi celownika nad osią broni i okienko
   function granat(n) { // własne modele: odłamkowy (jajo z rowkami) i oślepiający (perforowany walec)
     const s = new GRA.Siatka(), I = new THREE.Matrix4(), S = 0x8a8d90, D = 0x2b2d30; let yg, rg;
     if (n === 'odlamkowy') {
@@ -73,12 +65,18 @@
     s.dodaj(new THREE.CylinderGeometry(0.0009, 0.0009, 0.027, 8), MX(-0.001, yg + 0.0155, 0.0015, 0, 0, Math.PI / 2), 0xb8bcc0); s.dodaj(new THREE.TorusGeometry(0.0118, 0.0011, 8, 26), MX(-0.0155, yg + 0.0055, 0.0045, 0.25, 1.15, 0), 0xc4c8cc);
     return s.geo();
   }
-  // części broni: [nazwa, geometria, materiał]
+  // części broni: [nazwa, geometria, materiał]. Zwykła: do rąk gracza; tania: boty i ziemia (prostsza bryła, zamek i celownik w jednym kawałku z korpusem)
+  const Z_CELOWNIKIEM = { karabin: 1, pm: 1, tur: 1 }, RUCHOME = { magazynek: 1, czolenko: 1 };
+  function razem(L) { // skleja kilka brył o tych samych atrybutach w jedną
+    if (L.length === 1) return L[0]; const g = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'uv', 'lak']) { const a = L.map((q) => q.attributes[n]), T = a[0].array.constructor, t = new T(a.reduce((s, q) => s + q.array.length, 0)); let o = 0; for (const q of a) { t.set(q.array, o); o += q.array.length; } g.setAttribute(n, new THREE.BufferAttribute(t, a[0].itemSize, a[0].normalized)); } g.computeBoundingSphere(); return g;
+  }
   function czesciBroni(n, tani) {
-    const id = n + (tani ? 't' : ''); if (pamB[id]) return pamB[id]; const w = [], m = n === 'karabin' ? materialBroni(n, tani) : null, D = (k, g, mat) => { g.userData.stale = true; w.push([k, g, mat || m]); };
-    if (n === 'karabin') { D('korpus', Z.geo('m_m4', 'korpus')); D('magazynek', Z.geo('m_m4', 'magazynek')); D('kolimator', pamB.kol || (pamB.kol = kolimator()), materialBroni('optyka', tani)); }
-    else if (n === 'odlamkowy' || n === 'blysk') D('a', pamB['g' + n] || (pamB['g' + n] = granat(n)), materialBroni('granat', tani));
-    else { const q = GRA.modelWlasny(n); for (const k in q) D(k, q[k][0], materialBroni(q[k][1], tani)); if (n === 'pm' || n === 'tur') D('kolimator', pamB.kol || (pamB.kol = kolimator()), materialBroni('optyka', tani)); }
+    const id = n + (tani ? 't' : ''); if (pamB[id]) return pamB[id]; const w = [], D = (k, g, mat) => { g.userData.stale = true; w.push([k, g, mat]); };
+    if (n === 'odlamkowy' || n === 'blysk') D('a', pamB['g' + n] || (pamB['g' + n] = granat(n)), materialBroni('granat', tani));
+    else {
+      const q = GRA.modelWlasny(n, tani), kol = Z_CELOWNIKIEM[n] ? GRA.modelWlasny('kolimator', tani).a[0] : null, L = []; for (const k in q) if (tani && LAKIER[q[k][1]] && !RUCHOME[k]) L.push(q[k][0]); else D(k, q[k][0], materialBroni(q[k][1], tani));
+      if (kol) { if (tani) L.push(kol); else D('kolimator', kol, materialBroni('lakier')); } if (L.length) D('korpus', razem(L), materialBroni('lakier', true));
+    }
     return (pamB[id] = w);
   }
   GRA.bronModel = (n, tani) => { const g = new THREE.Group(); for (const [k, geo, m] of czesciBroni(n, tani)) { const s = new THREE.Mesh(geo, m); s.name = k; g.add(s); } return g; };
@@ -87,21 +85,33 @@
   // ---------------------------------------------------------------- widok z oczu gracza (osobna scena rysowana na wierzchu)
   function gwiazda() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d', { willReadFrequently: true }); g.translate(64, 64); const r = g.createRadialGradient(0, 0, 0, 0, 0, 60); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(0.18, 'rgba(255,220,130,.95)'); r.addColorStop(0.5, 'rgba(255,140,40,.4)'); r.addColorStop(1, 'rgba(255,90,10,0)'); g.fillStyle = r; const l = GRA.losowy(6); g.beginPath(); for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283, q = i % 2 ? 14 + l() * 10 : 30 + l() * 32; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   const WIDOK = { // położenie broni przy biodrze i przy celowaniu
-    karabin: { b: [0.108, -0.158, -0.375], c: [0, -OPT, -0.235] }, pistolet: { b: [0.1, -0.135, -0.37], c: [0, -0.0835, -0.36] }, odlamkowy: { b: [0.13, -0.12, -0.34], c: [0.13, -0.12, -0.34] },
-    strzelba: { b: [0.108, -0.150, -0.375], c: [0, -0.080, -0.25] }, pm: { b: [0.104, -0.156, -0.345], c: [0, -OPT, -0.235] }, molotow: { b: [0.13, -0.135, -0.34], c: [0.13, -0.135, -0.34] },
-    kos: { b: [0.106, -0.150, -0.375], c: [0, -0.080, -0.25] }, snajperka: { b: [0.112, -0.172, -0.36], c: [0, -0.088, -0.20] }, tur: { b: [0.116, -0.170, -0.36], c: [0, -OPT, -0.235] }, noz: { b: [0.17, -0.125, -0.44], c: [0.17, -0.125, -0.44] },
+    karabin: { b: [0.118, -0.175, -0.385], c: [0, -OPT, -0.262] }, pistolet: { b: [0.1, -0.135, -0.37], c: [0, -0.0835, -0.36] }, odlamkowy: { b: [0.13, -0.12, -0.34], c: [0.13, -0.12, -0.34] },
+    strzelba: { b: [0.115, -0.161, -0.388], c: [0, -0.080, -0.25] }, pm: { b: [0.107, -0.161, -0.350], c: [0, -OPT, -0.235] }, molotow: { b: [0.13, -0.135, -0.34], c: [0.13, -0.135, -0.34] },
+    kos: { b: [0.113, -0.163, -0.388], c: [0, -0.080, -0.25] }, snajperka: { b: [0.120, -0.190, -0.38], c: [0, -0.088, -0.20] }, tur: { b: [0.124, -0.184, -0.375], c: [0, -OPT, -0.250] }, noz: { b: [0.17, -0.125, -0.44], c: [0.17, -0.125, -0.44] },
   }; WIDOK.blysk = WIDOK.odlamkowy; const DLUGA = { karabin: 1, strzelba: 1, pm: 1, kos: 1, snajperka: 1, tur: 1 }, KOLIM = { karabin: 1, pm: 1, tur: 1 }, ZAMEK = 1.15; // ZAMEK: ruch rączki snajperki po strzale (s)
   // rękawice i rękawy: skóra na dłoni, kamuflaż drużyny na rękawie
   const pamD = {};
-  // materiał rękawic: tkanina ripstop na wierzchu, wzmocniona siatka włókien, przybrudzenia i fałdki
+  // rękawice: gruby ciemny materiał, naszywane wzmocnienia i widoczne szwy; rękaw: ciemna tkanina układająca się w fałdy.
+  // uB = punkt na tkaninie w metrach (x w poprzek, y wzdłuż ręki), hF = wysokość faktury w metrach
   function matDloni(d) {
-    if (pamD[d]) return pamD[d]; const t = (k) => { const q = Z.tex('skora', k); if (q) q.repeat.set(16, 16); return q; }, sr = Z.dane.skora.sr, j = Math.pow((sr[0] + sr[1] + sr[2]) / 765, 2.2), kol = d === 'A' ? 'vec3(0.032, 0.040, 0.052)' : 'vec3(0.115, 0.086, 0.052)';
-    const m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.86, metalness: 0, side: THREE.DoubleSide });
+    if (pamD[d]) return pamD[d]; const t = (k) => { const q = Z.tex('skora', k); if (q) q.repeat.set(16, 16); return q; }, sr = Z.dane.skora.sr, j = Math.pow((sr[0] + sr[1] + sr[2]) / 765, 2.2), rek = d === 'A' ? 'vec3(0.030, 0.029, 0.031)' : 'vec3(0.036, 0.030, 0.025)', man = d === 'A' ? 'vec3(0.0130, 0.0155, 0.0215)' : 'vec3(0.0310, 0.0215, 0.0145)', nic = d === 'A' ? 'vec3(0.078, 0.070, 0.060)' : 'vec3(0.095, 0.072, 0.050)';
+    const m = new THREE.MeshStandardMaterial({ map: t('diff'), normalMap: t('nor'), normalScale: new THREE.Vector2(1.2, 1.2), vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => {
-      s.uniforms.mapaK = { value: kamuflaz(d) }; s.uniforms.fakt = { value: faktura() }; s.vertexShader = 'attribute float strefa; varying float vStrefa; varying vec3 vPd;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vStrefa = strefa; vPd = position;');
-      s.fragmentShader = 'uniform sampler2D mapaK, fakt; varying float vStrefa; varying vec3 vPd; float gT;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec3 tS = texture2D(map, vMapUv).rgb; float jS = dot(tS, vec3(0.333)) / ${j.toFixed(4)}; vec2 uB = vMapUv / 16.0; vec3 tK = texture2D(mapaK, uB / 0.42).rgb;
- vec2 wK = fract(uB * 340.0) - 0.5; float spl = 0.55 + 1.5 * abs(wK.x) * abs(wK.y) * 2.0 + 0.45 * step(0.0, wK.x * wK.y); vec2 rs = abs(fract(uB * 46.0) - 0.5); float krat = smoothstep(0.44, 0.5, max(rs.x, rs.y)); float pl = texture2D(fakt, uB * 3.0).r, dr = texture2D(fakt, uB * 9.0).g;
- gT = 0.5; vec3 rek = ${kol} * 1.6 * spl * (1.0 + 0.7 * krat) * mix(0.8, 1.15, pl) * mix(1.0, jS, 0.55) * (0.7 + 0.6 * dr); vec3 man = tK * spl * (0.42 + 0.16 * krat); diffuseColor.rgb *= vStrefa < 0.5 ? man : rek;`);
+      s.uniforms.fakt = { value: faktura() }; s.vertexShader = 'attribute float strefa; varying float vStrefa;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vStrefa = strefa;');
+      s.fragmentShader = `uniform sampler2D fakt; varying float vStrefa; float hF;
+ // szew: rowek i przerywana nić; d = odległość od linii, t = wzdłuż linii
+ vec2 szew(float d, float t) { d = abs(d); return vec2(smoothstep(0.0030, 0.0004, d), smoothstep(0.0011, 0.0006, abs(d - 0.0021)) * smoothstep(0.30, 0.42, abs(fract(t * 210.0) - 0.5) + 0.12)); }\n` + s.fragmentShader.replace('#include <map_fragment>', `float jS = dot(texture2D(map, vMapUv).rgb, vec3(0.333)) / ${j.toFixed(4)}; vec2 uB = vMapUv / 16.0; float du = texture2D(fakt, uB * 1.7, 4.0).r, dr = texture2D(fakt, uB * 9.0).g; vec3 kT; vec2 sz;
+ if (vStrefa < 0.5) { // rękaw
+  float a = sin(uB.y * 41.0 + uB.x * 17.0 + du * 17.0), b = abs(sin(uB.y * 63.0 - uB.x * 31.0 + du * 23.0)), f = sqrt(abs(a) + 0.004) * (0.5 + 0.5 * smoothstep(0.35, 0.65, du)); hF = f * 0.0052 + b * 0.0022;
+  vec2 w = fract(uB * vec2(420.0, 420.0)) - 0.5; sz = max(szew(uB.y - 0.022, uB.x), szew(abs(fract(uB.x / 0.2 + 0.25) - 0.5) * 0.2, uB.y)); hF -= sz.x * 0.0011;
+  kT = ${man} * (0.25 + 1.05 * f + 0.35 * b) * (0.88 + 0.24 * step(0.0, w.x * w.y)) * mix(1.0, jS, 0.4) * (0.75 + 0.5 * dr);
+ } else { // rękawica: szwy wzdłuż palców, naszyte wzmocnienie na grzbiecie, opaska na nadgarstku
+  sz = max(szew(abs(fract(uB.x / 0.1) - 0.5) * 0.1 - 0.05, uB.y), max(szew(uB.y - 0.048, uB.x), szew(uB.y - 0.001, uB.x))); float lata = smoothstep(0.047, 0.049, uB.y) * smoothstep(0.112, 0.110, uB.y); sz = max(sz, szew(uB.y - 0.111, uB.x) * 0.8);
+  vec2 w = abs(fract(uB * 300.0) - 0.5); float sp = smoothstep(0.62, 0.20, w.x + w.y); hF = sp * 0.00030 * (1.0 - lata) + lata * 0.0008 - sz.x * 0.0012 + 0.0010 * sin(uB.y * 260.0 + du * 9.0) * smoothstep(0.5, 0.7, du);
+  kT = ${rek} * mix(0.78 + 0.34 * sp, 0.62 + 0.3 * dr, lata) * mix(1.0, jS, 0.6) * (0.65 + 0.75 * dr) * (0.7 + 0.6 * du) * 1.5;
+ }
+ kT = mix(kT * (1.0 - 0.55 * sz.x), ${nic}, sz.y * 0.85); diffuseColor.rgb *= kT;`)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition); float hx = dFdx(hF), hy = dFdy(hF); vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det) * normal + sign(det) * (hx * r1 + hy * r2) * 0.9); }');
     };
     m.customProgramCacheKey = () => 'dlon' + d; return (pamD[d] = m);
   }
@@ -121,9 +131,10 @@
   const plyn = (t, a, b) => { t = GRA.clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   GRA.Rece = class {
     constructor() {
-      this.sc = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(52, 1, 0.01, 5); this.hemi = new THREE.HemisphereLight(0xffffff, 0x808080, 2.2); this.sc.add(this.hemi); this.sl = new THREE.DirectionalLight(0xffffff, 2.4); this.sl.position.set(-1, 2, 1); this.sc.add(this.sl); this.blysk = new THREE.PointLight(0xffb050, 0, 3); this.blysk.position.set(0.1, 0.05, -0.75); this.sc.add(this.blysk);
+      this.sc = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(52, 1, 0.01, 5); this.hemi = new THREE.HemisphereLight(0xffffff, 0x808080, 2.2); this.sc.add(this.hemi); this.sl = new THREE.DirectionalLight(0xffffff, 2.4); this.zwykleSwiatlo(); this.sc.add(this.sl); this.blysk = new THREE.PointLight(0xffb050, 0, 3); this.blysk.position.set(0.1, 0.05, -0.75); this.sc.add(this.blysk);
       this.x = 0; this.y = 0; this.kick = 0; this.zm = 1; this.faza = 0; this.cel = 0; this.pop = ''; this.og = 0; this.s = null;
     }
+    zwykleSwiatlo() { this.sl.color.setRGB(1.55, 1.20, 0.80); this.sl.position.set(-1.7, 1.5, 0.9); } // miękkie, ciepłe, z lewego boku: wydobywa krawędzie broni
     przygotuj() { // raz, gdy modele są już wczytane
       if (this.g) return; this.g = new THREE.Group(); this.sc.add(this.g); this.m = {}; this.dl = []; const dlon = (b, n) => { const g = Z.geo('m_dlonie', n); g.computeBoundingSphere(); const m = new THREE.Mesh(g); m.name = n; m.frustumCulled = false; b.add(m); this.dl.push(m); return m; };
       for (const n of GRA.KOLEJNOSC) { const b = (this.m[n] = new THREE.Group()), br = GRA.bronModel(n); b.br = br; b.add(br); b.visible = false; for (const k of ['magazynek', 'zamek', 'czolenko']) b[k] = br.getObjectByName(k); if (DLUGA[n]) { b.p = dlon(b, 'kar_p'); b.l = dlon(b, 'kar_l'); b.mg = dlon(b, 'kar_m'); b.mg.visible = false; } else if (n === 'pistolet') { b.p = dlon(b, 'pis_p'); b.l = dlon(b, 'pis_l'); } else if (n === 'noz') { b.p = dlon(b, 'kar_p'); b.p.geometry = chudyRekaw(b.p.geometry); } else b.p = dlon(b, 'gra_p'); this.g.add(b); }
@@ -140,9 +151,10 @@
       this.oto = {}; this.jasno = 1; // jak jasno jest tam, gdzie stoi gracz (noc, deszcz)
     }
     otoczenie(ren, sw) { // mapa odbić z barw światła mapy
-      const id = [sw.gora, sw.dol].join(); if (!this.oto[id]) { const s = new THREE.Scene(), g = new THREE.SphereGeometry(5, 24, 16), c = [], p = g.attributes.position, a = new THREE.Color(sw.gora), b = new THREE.Color(sw.dol), k = new THREE.Color(); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 5, x = p.getX(i) / 5; if (y > 0) k.copy(a).multiplyScalar(0.55 + 1.6 * Math.exp(-Math.pow((y - 0.55) * 4, 2)) + (x < -0.5 ? 1.3 : 0)); else k.copy(b).multiplyScalar(0.35 + 0.3 * (1 + y)); c.push(k.r, k.g, k.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); const pm = new THREE.PMREMGenerator(ren); this.oto[id] = pm.fromScene(s, 0.03).texture; pm.dispose(); g.dispose(); }
+      const id = [sw.gora, sw.dol].join(); if (!this.oto[id]) { const s = new THREE.Scene(), g = new THREE.SphereGeometry(5, 24, 16), c = [], p = g.attributes.position, a = new THREE.Color(sw.gora), b = new THREE.Color(sw.dol), k = new THREE.Color(); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 5, x = p.getX(i) / 5; if (y > 0) k.copy(a).multiplyScalar(0.55 + 1.6 * Math.exp(-Math.pow((y - 0.55) * 4, 2)) + 0); else k.copy(b).multiplyScalar(0.35 + 0.3 * (1 + y)); { const w = Math.max(0, -x - 0.35) * Math.exp(-Math.pow((y - 0.18) * 3.2, 2)) * 3.4; k.r += w; k.g += w * 0.80; k.b += w * 0.56; } c.push(k.r, k.g, k.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); const pm = new THREE.PMREMGenerator(ren); this.oto[id] = pm.fromScene(s, 0.03).texture; pm.dispose(); g.dispose(); }
       this.sc.environment = this.oto[id]; this.sc.environmentIntensity = 0.85; this.szklo.material.uniforms.niebo.value.set(sw.gora); this.hemi.intensity = 0.9;
     }
+    prosto(tak) { if (this.pr === tak || !this.m) return; this.pr = tak; for (const n in this.m) this.m[n].br.traverse((o) => { if (o.isMesh) { o.userData.mat = o.userData.mat || o.material; const r = tak && o.userData.mat.userData.lakier; o.material = r ? materialBroni(r, 'reka') : o.userData.mat; } }); } // Niska: tańszy materiał broni
     ustaw(druzyna) { this.przygotuj(); this.s = true; const m = matDloni(druzyna); for (const d of this.dl) d.material = m; this.pop = ''; this.po = 0; this.rz = null; }
     cios(mocny) { this.ct = 0; this.cm = mocny; this.strona = mocny ? 1 : -(this.strona || -1); } // kolejne szybkie cięcia na przemian z prawej i z lewej
     _bomba(r, dt) { // podkładanie: dłonie trzymają skrzynkę i wstukują kod; rozbrajanie: cążki przecinają kolejne przewody
@@ -163,7 +175,7 @@
       const cel = g.celuje && !(g.przel > 0) ? 1 : 0; this.cel += (cel - this.cel) * (1 - Math.exp(-dt * 14)); const c = this.cel, e = 1 - c;
       this.x += (GRA.clamp(-mx * 0.0007, -0.05, 0.05) - this.x) * Math.min(1, dt * 9); this.y += (GRA.clamp(my * 0.0007, -0.05, 0.05) - this.y) * Math.min(1, dt * 9);
       this.kick *= Math.exp(-dt * 13); this.faza += (g.vh || 0) * dt * 1.75; this.odd = (this.odd || 0) + dt; const cr = g.naZiemi ? Math.min(1.1, (g.vh || 0) / 4.6) : 0; this.krok = lerp(this.krok || 0, cr, 1 - Math.exp(-dt * 8)); this.pow = lerp(this.pow || 0, g.naZiemi ? 0 : GRA.clamp((g.vy || 0) * 0.006, -0.03, 0.03), 1 - Math.exp(-dt * 10)); const a = this.krok * (1 - c * 0.86), k = this.kick, f = this.faza;
-      let x = W.b[0] * e + W.c[0] * c, y = W.b[1] * e + W.c[1] * c, z = W.b[2] * e + W.c[2] * c, rx = 0, ry = 0.035 * e, rz = -0.03 * e;
+      let x = W.b[0] * e + W.c[0] * c, y = W.b[1] * e + W.c[1] * c, z = W.b[2] * e + W.c[2] * c, rx = 0, ry = (kar ? 0.080 : 0.035) * e, rz = (kar ? -0.075 : -0.03) * e; // długa broń lekko odwrócona: widać jej bok
       // chód: ósemka w rytm kroków, broń lekko opada i przechyla się
       x += Math.sin(f) * 0.0125 * a + this.x * (0.4 + 0.6 * e); y += -Math.abs(Math.cos(f)) * 0.0125 * a + 0.004 * a + this.y * (0.4 + 0.6 * e) - this.zm * this.zm * 0.32 - this.pow * e + Math.sin(this.odd * 1.6) * 0.0014 * e; z += Math.sin(f * 2) * 0.004 * a; rz += Math.sin(f) * 0.022 * a + this.x * 0.7 * e; rx += Math.sin(f * 2 + 0.6) * 0.009 * a - this.y * 0.5 * e; ry += Math.sin(f) * 0.012 * a + this.x * 0.5 * e;
       // odrzut: cofnięcie, podbicie i drobny skręt
