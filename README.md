@@ -1,16 +1,16 @@
 # Sokoły kontra Wilki
 
-Taktyczna strzelanka 3 na 3 w przeglądarce: Ty i dwa boty przeciwko trzem. Cztery mapy (zamek, las, miasto, port), trzy poziomy trudności.
+Taktyczna strzelanka 3 na 3 w przeglądarce: Ty i dwa boty przeciwko trzem. Pięć map (zamek, miasto, port, lotnisko, stacja), trzy poziomy trudności.
 
 **Zagraj: https://lukspoland-png.github.io/sokoly-kontra-wilki/**
 
 Potrzebny jest komputer z myszą i klawiaturą. Sterowanie, opis kodu i znane słabości: [CZYTAJ-MNIE.md](CZYTAJ-MNIE.md).
 
-| Zamek | Las |
+| Zamek | Lotnisko |
 |---|---|
-| ![Zamek](zrzuty/zamek-widok.jpg) | ![Las](zrzuty/las-widok.jpg) |
+| ![Zamek](zrzuty/zlota-zamek-po.jpg) | ![Lotnisko](zrzuty/zlota-lotnisko-po.jpg) |
 | **Miasto** | **Port** |
-| ![Miasto](zrzuty/miasto-widok.jpg) | ![Port](zrzuty/port-widok.jpg) |
+| ![Miasto](zrzuty/zlota-miasto-po.jpg) | ![Port](zrzuty/zlota-port-po.jpg) |
 
 | Wybuch | Ściana po wybuchu |
 |---|---|

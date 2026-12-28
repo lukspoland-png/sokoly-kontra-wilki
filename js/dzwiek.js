@@ -77,8 +77,6 @@
   const MIEJSCE = {
     // kamienny dziedziniec: gęsty, długi, dość jasny
     wiatr: { dl: 2.6, poz: 0.5, ogon: { od: 0.012, ta: 0.55, f0: 6500, f1: 900, tf: 0.7, g: 0.5 }, odb: [[0.017, 0.9, 7000], [0.029, 0.75, 6000], [0.041, 0.7, 5500], [0.058, 0.55, 5000], [0.083, 0.45, 4000]] },
-    // las: prawie bez bliskich odbić, miękkie dalekie echo
-    las: { dl: 2.4, poz: 0.36, ogon: { od: 0.09, ta: 0.5, f0: 1500, f1: 350, tf: 0.5, g: 0.2, at: 0.14 }, odb: [[0.24, 0.34, 1300], [0.41, 0.26, 1000], [0.67, 0.17, 750]], miekko: 0.045 },
     // miasto: wyraźne odbicia od ścian budynków i krótszy ogon
     miasto: { dl: 1.9, poz: 0.46, ogon: { od: 0.03, ta: 0.28, f0: 4200, f1: 700, tf: 0.4, g: 0.26 }, odb: [[0.052, 1, 5500], [0.094, 0.8, 4500], [0.151, 0.62, 3600], [0.226, 0.44, 2800], [0.335, 0.28, 2000]] },
     // port: twarde odbicia od blach kontenerów i długie echo znad wody
@@ -231,7 +229,6 @@
     tlo(n, pada) {
       this._tlo = n; if (pada !== undefined) this.pada = pada; if (!this.c || !n) return; this.stopTlo(); this.miejsce(n); const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.szum; s.loop = true; b.type = 'lowpass'; b.frequency.value = n === 'miasto' ? 190 : n === 'port' ? 620 : 420; g.gain.value = n === 'miasto' ? 0.09 : n === 'port' ? 0.05 : 0.035; l.frequency.value = n === 'port' ? 0.21 : 0.13; lg.gain.value = n === 'port' ? 0.03 : 0.014; l.connect(lg); lg.connect(g.gain); s.connect(b); b.connect(g); g.connect(this.gluchy); s.start(); l.start(); this._t = [s, l]; this.ds = null; if (this.pada) this._t.push(this._deszczStart());
       if (n === 'stacja' || n === 'lotnisko') { let k = 0, nast = 9 + los() * 8; this._pt = setInterval(() => { if (this.c.state !== 'running' || (nast -= 1) > 0) return; nast = 24 + los() * 20; if (k++ % 2 === 0) this.zapowiedz(); else this.daleko(n); }, 1000); }
-      if (n === 'las') this._pt = setInterval(() => { if (Math.random() < 0.55 && this.c.state === 'running') { const o = this.kan({ x: this.uszy.x + R(-20, 20), y: 6, z: this.uszy.z + R(-20, 20) }, 45); if (!o) return; const f = R(2300, 3900), k = 2 + (Math.random() * 4 | 0); for (let i = 0; i < k; i++) this.ton(o, 'sine', f * R(0.9, 1.2), f * R(0.8, 1.3), 0.05, 0.09, i * 0.13); } }, 1900);
     }
     // daleki odlatujący samolot albo pociąg za stacją: cichy szum, który narasta i mija
     daleko(n) { const c = this.c, t = c.currentTime + 0.05, L = n === 'lotnisko' ? 11 : 9, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null, z = los() < 0.5 ? 1 : -1; s.buffer = this.szum; s.loop = true; b.type = 'lowpass'; b.frequency.setValueAtTime(140, t); b.frequency.linearRampToValueAtTime(n === 'lotnisko' ? 620 : 340, t + L * 0.45); b.frequency.linearRampToValueAtTime(120, t + L); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n === 'lotnisko' ? 0.13 : 0.09, t + L * 0.45); g.gain.linearRampToValueAtTime(0, t + L); s.connect(b); b.connect(g); if (p) { p.pan.setValueAtTime(-0.7 * z, t); p.pan.linearRampToValueAtTime(0.7 * z, t + L); g.connect(p); p.connect(this.gluchy); } else g.connect(this.gluchy); s.start(t); s.stop(t + L);

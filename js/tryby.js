@@ -13,8 +13,8 @@
   GRA.FLAGA = { bierze: 1.3, baza: 2.2, lezy: 20, broni: 240 }; // lezy: po tylu sekundach upuszczona flaga sama wraca do bazy; broni: jak długo jeden bot zostaje przy fladze, potem atakują wszyscy
   GRA.SKLEP_CZEKA = 20; // z otwartym sklepem po śmierci można zostać najwyżej tyle dłużej
   GRA.ZAPASY_WRACAJA = 45; // w długim meczu bez rund skrzynki po tylu sekundach znów są pełne
-  // miejsca flag: otwarty teren przed startem drużyny, tak żeby mecz trwał kilka minut
-  GRA.BAZY = { zamek: { A: [-33, -7], B: [33, -7] }, las: { A: [-19, 8.5], B: [19, -8.5] }, miasto: { A: [-16, 3.8], B: [16, -3.8] }, port: { A: [-35, -5], B: [35, 5] } };
+  // miejsca flag: otwarte miejsce przed startem drużyny, tak żeby mecz trwał kilka minut
+  GRA.BAZY = { zamek: { A: [-33, -7], B: [33, -7] }, miasto: { A: [-16, 3.8], B: [16, -3.8] }, port: { A: [-35, -5], B: [35, 5] } };
   Object.assign(GRA.KASA, { flaga: 500, flagaDruz: 200, flagaPowrot: 100 });
   Object.assign(GRA.ZA_CO, { flaga: 'doniesiona flaga', flagaDruz: 'flaga dla drużyny', flagaPowrot: 'odzyskana flaga' });
   // Każdy na każdego: każdy gracz jest osobną „drużyną”, więc wszystkie zasady swój–wróg działają bez wyjątków. g.stroj = wygląd

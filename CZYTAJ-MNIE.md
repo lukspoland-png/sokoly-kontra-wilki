@@ -15,15 +15,18 @@ Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj 
 
 **Poziom trudności** wybierasz w menu. Na Łatwym (domyślnym) boty wolniej reagują, krócej widzą i częściej pudłują, dostajesz o 45% mniej obrażeń, a gra pomaga celować: celownik robi się czerwony przy wrogu, mysz zwalnia i łatwiej trafić. Za rundę dostajesz o jedną czwartą więcej pieniędzy, boty nie kupują snajperki i nie zabijają nożem znienacka.
 
-**Grafika** (w menu):
+**Grafika** (w menu i w pauzie, zmiana działa od razu, także w środku meczu):
 
-- **Niska** — bez cieni i wypukłości, mniej trawy. Dla słabego laptopa.
-- **Średnia** (domyślna) — cienie (także żołnierzy), wypukłe tekstury, kurz w powietrzu, odbicia na wodzie i szybach.
-- **Wysoka** — dodatkowo pełny połysk materiałów, poświata jasnych miejsc, ostrzejsze cienie żołnierzy i najwięcej trawy.
+- **Niska** — najpłynniejsza, dla słabego laptopa. Prostsze chmury i światła, bez wypukłych tekstur.
+- **Średnia** (domyślna na laptopie) — chmury z głębią, cienie chmur na ziemi, snopy światła, cienie żołnierzy, wypukłe tekstury, odbicia na wodzie i szybach.
+- **Wysoka** — dodatkowo pełny połysk materiałów, dokładniejsze chmury, ostrzejsze cienie żołnierzy i gładsze krawędzie. Dla komputera z dobrą kartą graficzną.
+- **Ultra** — najdokładniejsze chmury i światło widoczne w powietrzu. Tylko dla mocnego komputera do gier.
 
-Gdy komputer nie nadąża, gra oszczędza najpierw na rzeczach mniej widocznych: trawie w oddali i cieniach dalekich żołnierzy. Ostrość obrazu zmniejsza dopiero na końcu, a gdy to nic nie daje, wraca do pełnej.
+Przy pierwszym uruchomieniu gra sama dobiera poziom do karty graficznej. Gdy wybierzesz go sam, zostaje Twój wybór. Obok jest wyłącznik **Rozbłyski słońca** (smugi w obiektywie, gdy patrzysz w słońce). Na telefonie gra ma własne, lżejsze ustawienia.
 
-**Laptop z dwiema kartami graficznymi:** Chrome zwykle używa słabszej. W Windows wejdź w Ustawienia → System → Ekran → Grafika, wybierz Chrome i ustaw „Wysoka wydajność”, potem uruchom Chrome od nowa. W teście na takim laptopie Las przy pełnej ostrości przyspieszył z ok. 40 do 58 kl./s.
+Gdy komputer nie nadąża, gra oszczędza najpierw na rzeczach mniej widocznych: wygładzaniu krawędzi, trawie w oddali i cieniach dalekich żołnierzy. Ostrość obrazu zmniejsza dopiero na końcu, a gdy to nic nie daje, wraca do pełnej.
+
+**Laptop z dwiema kartami graficznymi:** Chrome zwykle używa słabszej. W Windows wejdź w Ustawienia → System → Ekran → Grafika, wybierz Chrome i ustaw „Wysoka wydajność”, potem uruchom Chrome od nowa. Na sprawdzanym laptopie (NVIDIA MX110) klatka na Średniej rysuje się wtedy o jedną trzecią do połowy krócej, a nawet Ultra trzymała ok. 60 klatek na sekundę.
 
 ## Strzelnica i samouczek
 
@@ -240,7 +243,6 @@ Przed każdą rundą masz 20 sekund na zakupy. Sklep otwiera się sam. Kupujesz 
 | Mapa | Co na niej jest | Czas rundy („Wybij wszystkich”) |
 |---|---|---|
 | Zamek | dziedziniec, chodnik na murach, stołp i baszta, lochy | do 170 s |
-| Las | jar, rzeka z mostem i kładkami, chaty, tartak, ambony | do 170 s |
 | Miasto | rynek, sklepy z wnętrzami, autobus z otwartymi drzwiami, podwórka, dachy, przejście podziemne | do 170 s |
 | Port | labirynt kontenerów, suwnica, magazyn z antresolą, statek z ładownią | do 180 s |
 | Lotnisko | hala odpraw z taśmą bagażową i bramkami, poczekalnia na piętrze, rękaw, samolot, do którego się wchodzi, dwa hangary, cysterny, wózki i autobusy | do 180 s |
@@ -252,17 +254,18 @@ Lotnisko i Stacja pobierają się dopiero po wybraniu (razem z zapowiedziami ok.
 
 ## Pogoda i pora dnia
 
-Wybierasz w menu, pod trybem gry. Domyślny jest dzień.
+Wybierasz w menu, pod trybem gry. Domyślna jest **złota godzina**: niskie, ciepłe słońce i wielkie chmury.
 
-| Mapa | Dzień | Noc | Deszcz |
-|---|---|---|---|
-| Zamek | tak | tak | — |
-| Miasto | tak | tak | tak |
-| Port | tak | — | tak |
-| Las | tak | — | — |
-| Lotnisko | tak | tak | — |
-| Stacja | tak | — | tak |
+| Mapa | Złota godzina | Dzień | Noc | Deszcz |
+|---|---|---|---|---|
+| Zamek | tak | tak | tak | — |
+| Miasto | tak | tak | tak | tak |
+| Port | tak | tak | — | tak |
+| Lotnisko | tak | tak | tak | — |
+| Stacja | tak | tak | — | tak |
 
+- **Złota godzina:** długie cienie, chmury z głębią i ich cienie płynące po ziemi, snopy światła i rozbłyski, gdy patrzysz w słońce. Słońce świeci z boku mapy, więc żadna drużyna nie gra całego meczu pod światło. Boty pod słońce widzą bliżej (najmniej 60% zwykłego zasięgu), nigdy dalej niż w dzień.
+- **Lampy:** w dzień i o złotej godzinie na dworze i pod wiatami są zgaszone. Świecą we wnętrzach i pod ziemią, bo byłoby tam ciemno. Palą się też pochodnie, światła pojazdów, semafory i światła ostrzegawcze.
 - **Noc:** świecą księżyc, latarnie, pochodnie i okna, a strzał na moment rozjaśnia okolicę. Opaski na ramionach lekko świecą, żeby było widać, kto swój. Latarki nie ma.
 - **Deszcz:** mokre nawierzchnie, kałuże, krople i szum. Pod dachem i w podziemiach jest sucho i ciszej.
 - **Boty też gorzej widzą.** W nocy zauważają wroga najwyżej z 30 m (w świetle lampy albo zaraz po strzale z dalszej odległości), w deszczu z 42 m. W deszczu kroki słychać z 8 m zamiast 13 m.
@@ -271,18 +274,44 @@ Wybierasz w menu, pod trybem gry. Domyślny jest dzień.
 
 W każdej drużynie są trzy różne postacie: inna twarz, karnacja, sylwetka, nakrycie głowy, wyposażenie i własna naszywka na prawym ramieniu. Wygląd nie zmienia się przez cały mecz. Drużynę poznasz po kolorze munduru i opasce: niebieskie Sokoły, pomarańczowe Wilki. Trafia się wszystkich tak samo łatwo, hełm czy kapelusz niczego nie zmienia. Z bliska żołnierze mrugają, rozglądają się, ruszają ustami przy meldunkach i krzywią się przy strzale i trafieniu.
 
-## Stan gry (24.12.2026)
+## Stan gry (28.12.2026)
 
-**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, sześć map, noc i deszcz, różni żołnierze z ruchomą twarzą, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
+### Nowa grafika: pomiary z 28.12.2026
+
+Laptop z dwiema kartami, okno 1366×768, przeglądarka bez okna, w tle zwykłe programy właściciela. Przez 25–45 s za gracza grał bot. „Przed” to poprzednia wersja w dzień, „po” to nowa wersja o złotej godzinie. Ostrość 1,00 = pełna.
+
+| Mapa (Średnia, Intel UHD 620) | Klatki na sekundę przed | po | Klatki dłuższe niż 25 ms przed | po | Ostrość po |
+|---|---|---|---|---|---|
+| Zamek | 59,8 | 60,0 | 0,3% | 0,0% | 1,00 |
+| Miasto | 59,3 | 59,8 | 0,9% | 0,1% | 1,00 |
+| Port | 57,1–57,8 | 59,0–59,1 | 2,4–3,5% | 1,1–1,5% | 1,00 |
+| Lotnisko | 57,4–57,7 | 59,8–60,0 | 3,0–3,8% | 0,0–0,4% | 1,00 |
+| Stacja | 55,6–57,4 | 59,7–60,0 | 3,8–5,0% | 0,1–0,5% | 1,00 |
+
+Ile czasu karta graficzna rysuje jedną klatkę, w milisekundach (najlżejsze i najcięższe z 15 miejsc na 5 mapach). Na 60 klatek na sekundę wolno zużyć 16,7 ms:
+
+| Poziom | Założony budżet | Intel UHD 620 przed | Intel po | NVIDIA MX110 po |
+|---|---|---|---|---|
+| Niska | 10 | 4,3–7,9 | 4,8–10,1 | nie mierzono |
+| Średnia | 13 | 8,1–11,3 | 9,0–12,7 | 3,7–8,8 |
+| Wysoka | 17 (słaba karta), 12 (lepsza) | 14,4–19,0 | 14,3–19,6 | 5,3–11,7 |
+| Ultra | bez limitu na Intelu | nie było | 21,6–39,2 | 13,4–23,7 |
+
+W prawdziwej grze: Niska 60 kl./s (Intel, Miasto i Stacja). Wysoka na Intelu 57–60 (Miasto, Port, Stacja), na NVIDII ok. 60. **Ultra na Intelu to 40–52 kl./s ze zrywami do kilkunastu**, więc nie jest dla tej karty; na NVIDII ok. 60 (Miasto, Port, Stacja), ale z małym zapasem.
+
+Pobieranie do pierwszego meczu, przed → po: komputer 11,9 → 11,5 MB (Zamek), na pozostałych mapach bez zmian (10,5–12,2 MB); telefon 3,4–3,7 MB, bez zmian. Czas wczytywania też bez wyraźnej zmiany.
+
+### Wcześniejsze pomiary (24.12.2026)
+
+**Działa i jest sprawdzone:** tryb z bombą i tryb „Wybij wszystkich”, rozkazy dla kolegów, pięć map, złota godzina, dzień, noc i deszcz, różni żołnierze z ruchomą twarzą, ruch, skok, kucanie, sklep i kasa, siedem broni palnych i nóż, granaty i koktajl Mołotowa, skrzynki z zaopatrzeniem, kamizelki, niszczenie części mapy, boty na trzech poziomach trudności, rundy, wynik, minimapa, lista zabójstw, pauza, obserwowanie kolegów po śmierci, ekran końca meczu. Testy w Chromium na laptopie z Intel UHD 620: zero błędów w konsoli. Klatki na sekundę na Średniej (1366×768), zwykła gra → ciągłe wybuchy co ok. sekundę:
 
 | Mapa | Zwykle | Wybuchy (średnio) | Wybuchy (najgorsza sekunda) | Najdłuższa klatka przy walących się ścianach |
 |---|---|---|---|---|
 | Zamek | 59–60 | 60 | 59 | 24 ms (było 117) |
 | Miasto | 59–60 | 57–58 | 50–52 | 29–42 ms (było 101) |
 | Port | 59–60 | 59–60 | 52–56 | 26–39 ms (było 122) |
-| Las | 56–57 | 52–58 | 48–54 | 29–39 ms (było 76) |
 
-Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. W Lesie na Wysokiej jest ok. 52, a przy wybuchach 45. Gdy w tle działa coś cięższego, jest mniej. Tabela pochodzi sprzed dodania bomby. Potem obie wersje porównano obok siebie w tych samych miejscach map, przy włączonym w tle programie do projektowania, i klatka liczyła się tak samo długo.
+Zakres to wyniki kilku pomiarów. Poza Zamkiem 1–2 klatki na kilkanaście sekund ostrzału potrafią przekroczyć 35 ms. Gdy w tle działa coś cięższego, jest mniej. Tabela pochodzi sprzed dodania bomby. Potem obie wersje porównano obok siebie w tych samych miejscach map, przy włączonym w tle programie do projektowania, i klatka liczyła się tak samo długo.
 
 Tabela wyżej jest sprzed dodania nowych żołnierzy, pogody i bomby. Po nich gra zwolniła i na komputerze utrzymywała płynność, rozmazując obraz do 65% ostrości. 24.12.2026 to poprawiono. Pomiar: laptop z Intel UHD 620, Średnia, okno 1366×768, prawdziwa gra, stara i nowa wersja na przemian, w tle zwykłe programy. „@” oznacza ostrość (1,00 = pełna):
 
@@ -290,20 +319,18 @@ Tabela wyżej jest sprzed dodania nowych żołnierzy, pogody i bomby. Po nich gr
 |---|---|---|---|
 | Port | 54 @ 0,71 i 45 @ 0,65 | 54 @ 0,93 i 47 @ 0,93 | 49 i 34 → 60 i 49 |
 | Port, deszcz | 33 @ 0,65 i 55 @ 0,81 | 46 @ 0,90 i 55 @ 1,00 | 39 i 51 → 34 i 51 |
-| Las | 40 @ 0,67, 56 @ 0,68 i 55 @ 0,72 | 50 @ 0,85, 46 @ 0,85 i 55 @ 0,89 | 46, 39 i 38 → 42, 35 i 49 |
 | Miasto | 56 @ 0,73 i 56 @ 0,73 | 58 @ 1,00 i 55 @ 1,00 | 51 i 46 → 54 i 54 |
 | Miasto, noc | 57 @ 0,81 i 59 @ 0,69 | 44 @ 0,94 i 60 @ 1,00 | 51 i 58 → 34 i 60 |
 | Zamek | 59 @ 0,89 | 58 @ 1,00 i 59 @ 1,00 | 55 → 56 i 58 |
 | Zamek, noc | 46 @ 0,65 i 57 @ 0,96 | 60 @ 0,99 i 56 @ 1,00 | 41 i 56 → 53 i 57 |
 
-Wyniki tego samego miejsca potrafią się różnić o kilkanaście klatek, bo laptop zwalnia, gdy się nagrzeje albo coś działa w tle. W oknie 1920×1080 gra liczy teraz ok. 1,5–1,8 razy więcej punktów obrazu niż przedtem: Las 43 → 40, Port 47 → 48, Miasto nocą 48 → 53 kl./s, z ostrością 0,68–0,75.
+Wyniki tego samego miejsca potrafią się różnić o kilkanaście klatek, bo laptop zwalnia, gdy się nagrzeje albo coś działa w tle. W oknie 1920×1080 gra liczy teraz ok. 1,5–1,8 razy więcej punktów obrazu niż przedtem: Port 47 → 48, Miasto nocą 48 → 53 kl./s, z ostrością 0,68–0,75.
 
 Wczytanie mapy od kliknięcia „Graj”, w sekundach:
 
 | Mapa | Zaraz po otwarciu strony | Po 8 s w menu | Kolejna wizyta, po 8 s w menu | Telefon w emulacji |
 |---|---|---|---|---|
 | Port | 13–15 → 10 | 7,6 → 5,2 | 5,0 → 1,8 | 5,0 → 3,8 |
-| Las | 10–15 → 8–9 | 7,3 → 3,2 | 4,6 → 1,3 | 6,4 → 5,0 |
 | Miasto | 13–15 → 10–11 | 6,5 → 4,2 | 4,0 → 1,2 | 4,5 → 3,1 |
 | Zamek | 14 → 9 | 6,2 → 3,4 | 3,3 → 1,1 | 4,0 → 2,6 |
 
@@ -333,13 +360,17 @@ W hali Lotniska po dodaniu wystroju klatka rysuje się o ok. 1,2 ms dłużej (ok
 
 **Znane słabości:**
 
+- Ultra jest za ciężka dla wbudowanej karty Intel. Wysoka działa na niej na granicy możliwości.
+- Chmury to obraz nieba odświeżany po kawałku, a nie prawdziwe obiekty: nie da się w nie wlecieć, a przy horyzoncie są trochę bardziej miękkie.
+- Słońce o złotej godzinie stoi w miejscu; płyną tylko chmury i ich cienie. Cień chmury jest miękki i łatwiej go zauważyć na otwartym placu niż w wąskiej ulicy.
+- Na telefonie i na Niskiej chmury i snopy światła są prostsze. Nowego wyglądu nie sprawdzono na prawdziwym telefonie, tylko w emulacji.
 - Na prawdziwym telefonie grała dotąd jedna osoba, na jednym aparacie. Resztę sprawdzono w emulacji (Android 640×360 i 915×412, iPhone 844×390, tablet) i krótko w silniku Safari. Emulacja nie mierzy prędkości telefonu. Przy procesorze sztucznie zwolnionym 4 razy starsza wersja miała w Mieście ok. 28–33 kl./s i wczytywała się 24–29 s; po przyspieszeniu wczytywania tego nie powtórzono.
 - Nowe tryby grały dotąd tylko boty i program udający początkującego gracza. Długość meczów i ceny mogą wymagać poprawek po prawdziwej grze.
 - Czas meczu na flagi jest nierówny: od półtorej minuty do pełnych 10 minut. Boty nie umawiają się na wspólny atak.
 - Na Łatwym w trybie Każdy na każdego i na noże udawany początkujący wygrywa prawie zawsze. Kto chce trudniej, niech wybierze Normalny.
 - Na telefonie grafika jest prostsza: mniejsze i gładkie tekstury, nieruchome twarze bez bród, w menu nieruchome tło.
-- W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, w 65–70% w Porcie i tylko w ok. 30% w Lesie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
-- W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund, w Lesie czasem tylko 30%. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
+- W trybie z bombą boty na Normalnym podkładają bombę w około połowie rund w Zamku i Mieście, a w 65–70% w Porcie. Sam wybuch bomby widać rzadko, bo rundę zwykle kończy wybicie jednej z drużyn albo rozbrojenie.
+- W meczach botów na Normalnym atak wygrywa zwykle 40–55% rund. Role się zamieniają, więc obie drużyny mają to samo. W trybie „Wybij wszystkich” w Mieście Sokoły wygrywają ok. 60% rund, a tam stron się nie zamienia.
 - Boty nie udają podkładania, nie rzucają dymu i nie ustalają między sobą planu.
 - Ceny i zarobki są dobrane na podstawie meczów botów, nie prawdziwych graczy. Mogą wymagać poprawek.
 - Luneta ma jedno przybliżenie. Kółko myszy zmienia wtedy broń, a nie powiększenie.
@@ -353,8 +384,6 @@ W hali Lotniska po dodaniu wystroju klatka rysuje się o ok. 1,2 ms dłużej (ok
 - Leje to złudzenie głębi: nie da się do nich wejść ani w nich schować. Naraz widać najwyżej 12, najstarsze znikają. Z bardzo bliska i pod ostrym kątem widać, że dno jest płaskie.
 - Płomienie Mołotowa rysują się na rzeczach stojących w środku ognia, a dym nad nimi to osobne kłęby. Osmalenie potrafi wystawać poza krawędź ściany.
 - Światło lamp nie rzuca cieni i nie gaśnie, gdy wybuch zniszczy to, co stało obok.
-- Las najmocniej obciąża laptopa. Na słabszej karcie ma zwykle 45–55 kl./s przy ostrości ok. 0,85, a w dużym oknie ok. 40. Jedna trzecia pracy karty to liście tuż przed graczem. Z bliska widać, że gałęzie to płaskie obrazki.
-- W Lesie kule przelatują przez krzaki i korony drzew. Skały mają prostokątne kolizje, więc kula może trafić tuż obok widocznej krawędzi.
 - Przy pierwszym wczytaniu pobiera się kilka MB, więc na wolnym internecie potrwa to dłużej. Pasek postępu miejscami staje na pół sekundy, a przy pierwszym uruchomieniu czasem na 1–2 s.
 - Z bardzo bliska broda ma postrzępiony brzeg, a skóra jest trochę plamista. Dłonie i mundur mają wszyscy w drużynie takie same. Miny widać tylko z kilku metrów, dalej twarz jest nieruchoma.
 - W nocy i w deszczu światło lamp jest policzone na stałe: nie miga i nie rzuca cieni postaci. Kałuże odbijają niebo i jasność lamp, ale nie budynki ani żołnierzy.
@@ -379,7 +408,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku) i wysyła tekstury na kartę po jednej.
 - `js/kafle.js` — tylko komputer: mapa pocięta na kwadraty 12×12 m, rysują się tylko widoczne. `js/plynnosc.js` — tylko komputer: pilnuje płynności i ostrości.
 - `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
-- `js/pogoda.js` — odmiany map: światło, lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
+- `js/zlota.js` — złota godzina: chmury, niebo, cienie chmur i snopy światła; `js/rozblyski.js` — rozbłyski słońca; `js/obraz.js` — tylko komputer: bufor obrazu i wygładzanie krawędzi, które można zmieniać w trakcie gry.
+- `js/pogoda.js` — odmiany map: światło, zgaszone lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
 - `js/tryby.js` — zasady nowych trybów (działa w Node); `js/tryby-boty.js` — co robią w nich boty; `js/widok-trybow.js` — flagi, koła baz i poświata ochrony.
 - `js/poligon.js` — plac treningowy; `js/trening.js` — zasady strzelnicy i kroki samouczka (oba działają w Node); `js/widok-treningu.js` — tarcze, manekiny, karta samouczka i flaga w ręku gracza.
 - `js/okrzyki.js` — kto, kiedy i co krzyczy (działa w Node); `js/glosy.js` — odtwarzanie okrzyków i muzyki. `narzedzia/zrob-glosy.py` i `zrob-muzyke.py` zrobiły nagrania, `narzedzia/pakuj-dzwieki.ps1` pakuje je do `dane/`.
@@ -390,7 +420,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/urzadzenie.js` — czy to telefon; `js/dotyk.js` i `css/dotyk.css` — sterowanie palcami; `js/autostrzal.js` — kiedy broń strzela sama.
 - `dane/tel/` — lżejsze tekstury i modele dla telefonu. Po każdej zmianie w `dane/` uruchom `python narzedzia/dane-telefon.py`.
 - `js/wejscie.js` — klawiatura i mysz; `js/gra.js` — menu i pętla główna.
-- `testy/trudnosc.js [poziom] [katalog] [ziarno] [tryb] [dzien|noc|deszcz]` — porównanie poziomów trudności na symulowanym początkującym graczu.
+- `testy/trudnosc.js [poziom] [katalog] [ziarno] [tryb] [dzien|zlota|noc|deszcz]` — porównanie poziomów trudności na symulowanym początkującym graczu.
 - `testy/dotyk.js` — rozpoznawanie urządzenia, kilka palców naraz, autostrzał, granat jednym gestem.
 - `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
 - `testy/tryby.js [mapa]` — zasady trybów Flaga, Walka na noże i Każdy na każdego.
@@ -400,7 +430,8 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/muzyka.js` — głośność muzyki w menu: suwaki, cisza w meczu, powrót do pełnej mocy.
 - `testy/szanse.js <mapa> <tryb> [mecze] [poziom] [ziarno] [folder gry] [ile naraz]` — równe szanse i zacięcia na dużej próbie, na kilku rdzeniach; pozwala porównać mecz po meczu dwie wersje gry.
 - `testy/zolnierze.js` — różne wyglądy, stałe w meczu, identyczne strefy trafień.
-- `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów.
+- `testy/pogoda.js` — te same ściany w każdej pogodzie, krótszy wzrok i słuch botów, boty pod słońce, zgaszone lampy.
+- `testy/ustawienia.js` — zapisane ustawienia gracza: usunięta mapa, pora dnia, wybór jakości.
 - `testy/mapy.js <mapa> [mecze] [poziom]` — czy boty wszędzie dojdą, nie zacinają się i kończą mecze.
 - `testy/zniszczenia.js <mapa> [mecze] [poziom]` — burzy wszystko, sprawdza drogi botów, reset rundy i mecze.
 - `testy/pietra.js <mapa> [mecze] [poziom]` — jak często boty bywają na piętrach, dachach i w podziemiach.

@@ -10,7 +10,6 @@
   // miejsca podłożenia: środek koła i krótka nazwa widoczna na ekranie
   GRA.MIEJSCA = {
     zamek: [{ x: 15, z: -20, nazwa: 'przy studni' }, { x: 23, z: 14.5, nazwa: 'przy wozie z sianem' }],
-    las: [{ x: 13, z: -20, nazwa: 'między drzewami' }, { x: 18.5, z: 16.5, nazwa: 'za chatą' }],
     miasto: [{ x: 22.5, z: -28.5, nazwa: 'za kawiarnią' }, { x: 18, z: 12.5, nazwa: 'w sklepie' }],
     port: [{ x: 12.5, z: -11.5, nazwa: 'na nabrzeżu' }, { x: 27, z: 15, nazwa: 'przy biurze portu' }],
   };

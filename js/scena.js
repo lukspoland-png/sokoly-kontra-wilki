@@ -30,7 +30,7 @@
       if (y0 > 0.1 || o.spod) f([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], [[m(x0), m(z0)], [m(x1), m(z0)], [m(x1), m(z1)], [m(x0), m(z1)]]);
     },
     podloga(s, o, sk) {
-      const k = TH.set(o.kolor === undefined ? 0xffffff : o.kolor), W = o.x1 - o.x0, H = o.z1 - o.z0, n = Math.max(W, H) > 200 ? 20 : 4; // podział z lekką zmianą jasności rozbija powtarzalność
+      const k = TH.set(o.kolor === undefined ? 0xffffff : o.kolor), W = o.x1 - o.x0, H = o.z1 - o.z0, n = Math.max(W, H) > 200 ? 20 : 4; if (o.rozjasnij) { k.r *= o.rozjasnij[0]; k.g *= o.rozjasnij[1]; k.b *= o.rozjasnij[2]; } // podział z lekką zmianą jasności rozbija powtarzalność
       const nx = Math.ceil(W / n), nz = Math.ceil(H / n), b = s.p.length / 3, j0 = (x, z) => { const q = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return 0.8 + (q - Math.floor(q)) * 0.22; };
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = Math.min(o.x1, o.x0 + i * n), z = Math.min(o.z1, o.z0 + j * n); s.w(x, o.y, z, 0, 1, 0, x / sk, -z / sk, k, o.mat === 'woda' ? 1 : j0(x, z)); }
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = b + j * (nx + 1) + i; s.q(a, a + nx + 1, a + nx + 2, a + 1); }
@@ -47,15 +47,13 @@
     // kamienny sokół/wilk na cokole: prosta rzeźba z kul i stożków
     posag(s, o) { const E = (x, y, z, a, b, c, rz) => s.dodaj(new THREE.SphereGeometry(1, 14, 10), new THREE.Matrix4().makeRotationZ(rz || 0).multiply(new THREE.Matrix4().makeScale(a, b, c)).setPosition(o.x + x, o.y + y, o.z + z), 0xd8d2c6, [1, 1]); E(0, 0.5, 0, 0.26, 0.46, 0.24); E(0, 1.05, 0.02, 0.17, 0.18, 0.18); E(0, 1.02, 0.2, 0.05, 0.05, 0.12); for (const q of [-1, 1]) { E(q * 0.26, 0.55, -0.06, 0.09, 0.42, 0.2, q * 0.28); E(q * 0.1, 0.05, 0.06, 0.07, 0.09, 0.1); } },
     walec(s, o, sk) { const g = new THREE.CylinderGeometry(o.r1, o.r0, o.h, o.seg || 10, 1, o.r1 < 0.06); s.dodaj(g, new THREE.Matrix4().makeTranslation(o.x, o.y + o.h / 2, o.z), o.kolor, [Math.max(1, Math.round((o.r0 * 6.28) / sk)), Math.max(0.5, o.h / sk)]); },
-    kolo(s, o) { const g = new THREE.CylinderGeometry(o.r, o.r, o.g, 14), m = new THREE.Matrix4(); if (o.os === 'x') m.makeRotationZ(Math.PI / 2); else m.makeRotationX(Math.PI / 2); m.setPosition(o.x, o.y, o.z); s.dodaj(g, m, o.kolor); const g2 = new THREE.CylinderGeometry(o.r * 0.5, o.r * 0.5, o.g * 1.1, 10); s.dodaj(g2, m, 0xaaaaaa); },
-    kloda(s, o) { const g = new THREE.CylinderGeometry(o.r, o.r * 1.08, o.L, 10), m = new THREE.Matrix4(); if (o.os === 'x') m.makeRotationZ(Math.PI / 2); else m.makeRotationX(Math.PI / 2); m.setPosition(o.x, o.y, o.z); s.dodaj(g, m, 0xffffff, [2, o.L / 1.6]); },
+
     kula(s, o) { const g = new THREE.SphereGeometry(1, 20, 14); s.dodaj(g, new THREE.Matrix4().makeScale(o.rx, o.ry, o.rz).setPosition(o.x, o.y, o.z), o.kolor, [2, 2]); },
     // gotowy model dopasowany do zadanych wymiarów (sama wysokość = bez zniekształceń)
     model(s, o) {
       const g = Z.geo(o.n, o.cz || 'a'); if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, H = b.max.y - b.min.y, sy = o.h / H, sx = o.w ? o.w / (b.max.x - b.min.x) : sy, sz = o.d ? o.d / (b.max.z - b.min.z) : sy;
       const m = new THREE.Matrix4().makeTranslation(o.x, o.y, o.z).multiply(new THREE.Matrix4().makeRotationY(o.ry || 0)).multiply(new THREE.Matrix4().makeScale(sx, sy, sz)).multiply(new THREE.Matrix4().makeTranslation(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2)); s.dodaj(g, m, o.kolor === undefined ? 0xffffff : o.kolor);
     },
-    skala(s, o) { if (o.rx < 0.42) { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, l = GRA.losowy((Math.abs(o.x * 97 + o.z * 31) * 10) | 0), a = l() * 6, b = l() * 6; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + 0.2 * Math.sin(x * 3.1 + a) * Math.cos(z * 2.7 + b) + 0.1 * Math.sin(y * 5 + a); p.setXYZ(i, x * f, Math.max(-0.5, y * f), z * f); } g.computeVertexNormals(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.25 + a * 0.1, u.getY(i) * 0.25 + b * 0.1); s.dodaj(g, new THREE.Matrix4().makeRotationY(a).premultiply(new THREE.Matrix4().makeScale(o.rx, o.ry, o.rz)).setPosition(o.x, o.y, o.z), 0xffffff); return; } S.model(s, { n: 'm_glaz', cz: Math.abs(o.x * 7 | 0) % 2 ? 'a' : 'b', x: o.x, y: o.y - o.ry, z: o.z, w: o.rx * 2.05, h: o.ry * 2, d: o.rz * 2.05, ry: o.x > 0 ? Math.PI : 0 }); },
     // skrzynia: deski w środku, listwy na krawędziach i ukośna belka
     skrzynia(s, o, sk) {
       const { x0, y0, z0, x1, y1, z1 } = o, r = x1 - x0, g = 0.09 * r, w = 0.028 * r, K = o.kolor, B = (a, b, c, d, e, f, k) => S.box(s, { x0: a, y0: b, z0: c, x1: d, y1: e, z1: f, kolor: k }, sk * 0.6), J = 0xf4e0c0; void K;
@@ -83,15 +81,6 @@
       s.q(s.w(x0, y, z0, 0, -1, 0, 0, 0, k, 0.5), s.w(x1, y, z0, 0, -1, 0, U, 0, k, 0.5), s.w(x1, y, z1, 0, -1, 0, U, 1, k, 0.5), s.w(x0, y, z1, 0, -1, 0, 0, 1, k, 0.5));
     },
     luk(s, o) { const g = new THREE.CircleGeometry(o.w / 2, 14, 0, Math.PI), k = 0x2a2620; s.dodaj(g, new THREE.Matrix4().makeTranslation(o.x, o.y + o.h - o.w / 2, o.z), k); s.dodaj(new THREE.PlaneGeometry(o.w, o.h - o.w / 2), new THREE.Matrix4().makeTranslation(o.x, o.y + (o.h - o.w / 2) / 2, o.z), k); },
-    teren(s, o, sk, mapa) {
-      const T = mapa.teren, n = 1, nx = (o.x1 - o.x0) / n, nz = (o.z1 - o.z0) / n, b = s.p.length / 3, l = GRA.losowy(8), k = new THREE.Color(); s.z = [];
-      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-        const x = o.x0 + i * n, z = o.z0 + j * n, y = T(x, z), e = 0.5, ax = T(x - e, z) - T(x + e, z), az = T(x, z - e) - T(x, z + e), L = Math.hypot(ax, 2 * e, az), st = 1 - (2 * e) / L, sc = Math.abs(z - 2.5 * Math.sin(x * 0.12));
-        let w = GRA.clamp(st * 5 - 0.1, 0, 0.8); if (y < -0.35) w = Math.max(w, GRA.clamp((-0.35 - y) * 2.5, 0, 1)); if (sc < 2.4) w = Math.max(w, 1 - (sc / 2.4) ** 2); if (x > mapa.granice.x0 - 2 && x < mapa.granice.x1 + 2 && z > mapa.granice.z0 - 2 && z < mapa.granice.z1 + 2 && !mapa.trawa(x, z)) w = Math.max(w, 0.8);
-        k.setRGB(0.92 + l() * 0.16, 1, 0.92); s.w(x, y, z, ax / L, (2 * e) / L, az / L, x / sk, -z / sk, k, 0.82 + l() * 0.3); s.z.push(w);
-      }
-      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = b + j * (nx + 1) + i; s.q(a, a + nx + 1, a + nx + 2, a + 1); }
-    },
   };
   // ---------------------------------------------------------------- bryły z detalem (układane z osobnych elementów)
   // deska/płyta z ośmiu narożników: d = cztery dolne, g = cztery górne (obieg przeciwny do zegara z góry); grub. słoje wzdłuż krawędzi 0-1
@@ -138,12 +127,13 @@
   };
   GRA.KSZT = { S, DETAL, plyta, belka };
   // własny model z js/rekwizyty.js: budowany wokół zera, potem przesunięty i obrócony na miejsce
-  function rekwizyt(gr, k) { const l = {}, g = (m) => l[m] || (l[m] = new Siatka()); GRA.REKWIZYTY[k.n](g, k); const M = new THREE.Matrix4().makeRotationY(k.ry || 0).setPosition(k.x, k.y || 0, k.z); for (const m in l) if (l[m].p.length) gr(m).dodaj(l[m].geo(), M); if (k.celny) GRA.celneDodaj(l, M); }
+  const KLOSZ = 0xa8a69c; // zgaszony klosz: matowe, szarawe szkło
+  function rekwizyt(gr, k) { const l = {}, g = (m) => l[m] || (l[m] = new Siatka()), zg = new THREE.Color(KLOSZ); GRA.REKWIZYTY[k.n](g, k); if (k.zgas && l.swiatlo) { const s = l.swiatlo; for (let i = 0; i < s.c.length; i += 3) { s.c[i] = zg.r; s.c[i + 1] = zg.g; s.c[i + 2] = zg.b; } g('lakier').dodaj(s.geo(), new THREE.Matrix4()); delete l.swiatlo; } const M = new THREE.Matrix4().makeRotationY(k.ry || 0).setPosition(k.x, k.y || 0, k.z); for (const m in l) if (l[m].p.length) gr(m).dodaj(l[m].geo(), M); if (k.celny) GRA.celneDodaj(l, M); }
   // ---------------------------------------------------------------- materiały
   // Docelowa średnia barwa powierzchni: tekstury z różnych źródeł są wyrównywane do wspólnej jasności
-  const BARWA = { kamien: 0x9b958a, bruk: 0x7f796e, tynk: 0xdcd6cc, cegla: 0xb49a8a, trawa: 0x6a7048, ziemia: 0x69583f, asfalt: 0x5c5d60, chodnik: 0x98948c, lupek: 0x656a75, dachowka: 0xa2664a, deski: 0x94806a, bale: 0x8c6e4e, beton: 0xb4b0a6, kora: 0x7c6852, skala: 0x86847a, siano: 0xb89c5e, gont: 0x857a6c, kontener: 0xd8d8d8, blacha: 0xb4bcc0, stal: 0xb0b2b4, rdza: 0x8a6250 };
+  const BARWA = { kamien: 0x9b958a, bruk: 0x7f796e, tynk: 0xdcd6cc, cegla: 0xb49a8a, trawa: 0x6a7048, ziemia: 0x69583f, asfalt: 0x5c5d60, chodnik: 0x98948c, lupek: 0x656a75, dachowka: 0xa2664a, deski: 0x94806a, bale: 0x8c6e4e, beton: 0xb4b0a6, kora: 0x7c6852, siano: 0xb89c5e, gont: 0x857a6c, kontener: 0xd8d8d8, blacha: 0xb4bcc0, stal: 0xb0b2b4, rdza: 0x8a6250 };
   const POLYSK = { kontener: [0.7, 0.25], blacha: [0.6, 0.4], stal: [0.6, 0.45], metal: [0.55, 0.45], lakier: [0.35, 0.1], karoseria: [0.28, 0.12], szyba: [0.12, 0.2], okno: [0.28, 0], guma: [0.9, 0], tkanina: [0.95, 0], drzwi: [0.6, 0], okiennica: [0.7, 0], szyldy: [0.6, 0], grafika: [0.5, 0] };
-  const MOD_BARWA = { m_beczka2: [3, 3, 3], m_auto: [4.4, 4.3, 4.1], m_glaz: [1.5, 1.5, 1.42] };
+  const MOD_BARWA = { m_beczka2: [3, 3, 3], m_auto: [4.4, 4.3, 4.1] };
   const ZIEL = { mat: null, gl: null, trawa: null }, CZAS = { value: 0 }, PAM = {};
   const Z = GRA.zasoby;
   GRA.czasSceny = CZAS;
@@ -167,7 +157,7 @@
         m = new THREE.MeshStandardMaterial(o);
       }
       if (mat === 'drzwi' || mat === 'okno' || mat === 'okiennica') { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; } // bez migotania przy zlicowanych ścianach
-      if (mat === 'trawa') mieszaj(m); else if (KONTRAST[mat]) zlagodz(m, mat);
+      if (KONTRAST[mat]) zlagodz(m, mat);
     }
     const b = pbr ? null : BLASK[mat]; return (PAM[id] = GRA.oprawa(m, { odm: mat, lisc: mat === 'zielen', bezSwiatla: mat === 'swiatlo', blask: b && norm ? b[0] : 0, lod: b ? b[1] : 0 }));
   }
@@ -180,15 +170,6 @@
     const d = Z.dane[mat].sr, c = new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace), k = KONTRAST[mat].toFixed(2), sr = `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`;
     m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `vec3 tK = texture2D(map, vMapUv).rgb; diffuseColor.rgb *= mix(${sr}, tK, ${k});`); };
     m.customProgramCacheKey = () => 'kontrast' + mat;
-  }
-  // teren: trawa przechodzi w ziemię na ścieżkach i stromych zboczach (waga w wierzchołkach, brzeg postrzępiony teksturą)
-  function mieszaj(m) {
-    const w = wzmocnij('ziemia'), t = wzmocnij('trawa'); w.r /= t.r; w.g /= t.g; w.b /= t.b;
-    m.onBeforeCompile = (s) => {
-      s.uniforms.mapaZ = { value: Z.tex('ziemia', 'diff') }; s.uniforms.barwaZ = { value: w };
-      s.vertexShader = 'attribute float ziemia; varying float vZiemia;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vZiemia = ziemia;');
-      s.fragmentShader = 'uniform sampler2D mapaZ; uniform vec3 barwaZ; varying float vZiemia;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 tT = texture2D(map, vMapUv); vec2 uZ = vMapUv * 1.37, gZ = dFdx(uZ), hZ = dFdy(uZ); vec3 tZ = vec3(0.0); if (vZiemia > 0.02) tZ = textureGrad(mapaZ, uZ, gZ, hZ).rgb * barwaZ; float mZ = smoothstep(0.35, 0.65, vZiemia + (tT.g - 0.18) * 0.9 * (1.0 - vZiemia) * step(0.02, vZiemia)); diffuseColor.rgb *= mix(tT.rgb, tZ, mZ);');
-    };
   }
   // roślinność: wycinanka z atlasu, światło z „kulistych" normalnych, lekkie kołysanie trawy
   function lisciasty(prog, wiatr) {
@@ -240,19 +221,14 @@
         VZ.set(l() - 0.5, l() - 0.5, l() - 0.5).addScaledVector(N, 0.9).normalize(); VX.set(l() - 0.5, l() - 0.2, l() - 0.5).cross(VZ).normalize(); VY.crossVectors(VZ, VX); karta(s, C.addScaledVector(VY, -sz), VY.clone().multiplyScalar(sz * 2), VX.clone().multiplyScalar(sz), N, A_LISC, k, 0.5 + q * 0.4, 0.75 + q * 0.4, [0.05, 0.13, 0.01]); }
       for (let i = 0; i < 17; i++) { const a = i * 0.3696 + l() * 0.25, C = Math.cos(a), D = Math.sin(a), sz = r * (0.42 + l() * 0.16), f = r * (0.62 + l() * 0.22); N0.set(C * 0.8, 0.6, D * 0.8).normalize(); karta(s, VZ.set(o.x + C * f, o.y - 0.03, o.z + D * f), VY.set(C * sz * 0.5, sz * 1.35, D * sz * 0.5), VX.set(-D * sz, 0, C * sz), N0, A_LISC, k, 0.30, 0.62, [0, 0.06, 0.01]); } // wieniec przy ziemi: bez niego krzak wygląda, jakby wisiał
     },
-    paproc(gr, o) {
-      const l = ziarnoXY(o.x, o.z), s = gr('zielen'), k = new THREE.Color(0.95, 1.2, 0.6);
-      for (let i = 0; i < 7; i++) { const a = i * 0.9 + l() * 0.5, c = Math.cos(a), d = Math.sin(a), L = o.r * (0.8 + l() * 0.4), n = (l() * 4) | 0, u0 = (520 + n * 126) / 1024, uv = (p, q) => [u0, (518 + 500 * (1 - q)) / 1024, u0 + 112 / 1024, (518 + 500 * (1 - p)) / 1024], B = new THREE.Vector3(-d, 0, c).multiplyScalar(L * 0.17), N = new THREE.Vector3(c * 0.3, 0.95, d * 0.3);
-        const P = new THREE.Vector3(o.x, o.y - 0.02, o.z), U1 = new THREE.Vector3(c * 0.42, 0.62, d * 0.42).multiplyScalar(L * 0.62), P2 = P.clone().add(U1), U2 = new THREE.Vector3(c * 0.75, 0.05, d * 0.75).multiplyScalar(L * 0.62); karta(s, P, U1, B, N, uv(0, 0.5), k, 0.4, 0.85); karta(s, P2, U2, B, N, uv(0.5, 1), k, 0.85, 1.05); }
-    },
   };
   // trawa: jedna kępka powielona sprzętowo
   function kepki(sc, mapa, jakosc) {
     const l = GRA.losowy(41), lista = [], ile = { niska: 1100, srednia: 6000, wysoka: 10500 }[jakosc];
-    if (mapa.trawa) for (let i = 0; i < ile * 3 && lista.length < ile; i++) { const x = l.zakres(mapa.granice.x0 - 1, mapa.granice.x1 + 1), z = l.zakres(mapa.granice.z0 - 1, mapa.granice.z1 + 1); if (mapa.trawa(x, z)) lista.push([x, mapa.teren(x, z) - 0.04, z, 0.3 + l() * l() * 0.5]); }
-    else if (mapa.kepki) for (const [x0, z0, x1, z1, nx, nz] of mapa.kepki) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L * (jakosc === 'niska' ? 0.5 : 1.3)); for (let i = 0; i < n; i++) { const t = l(), o = l() * l() * 0.9 + 0.1; lista.push([x0 + (x1 - x0) * t + (nx || 0) * o, -0.02, z0 + (z1 - z0) * t + (nz || 0) * o, 0.25 + l() * 0.4]); } }
+    if (mapa.kepki) for (const [x0, z0, x1, z1, nx, nz] of mapa.kepki) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L * (jakosc === 'niska' ? 0.5 : 1.3)); for (let i = 0; i < n; i++) { const t = l(), o = l() * l() * 0.9 + 0.1; lista.push([x0 + (x1 - x0) * t + (nx || 0) * o, -0.02, z0 + (z1 - z0) * t + (nz || 0) * o, 0.25 + l() * 0.4]); } }
     if (!lista.length) return;
-    if (!ZIEL.gl) { const s = new Siatka(), k = new THREE.Color(1.02, 1.12, 0.78), N = new THREE.Vector3(0, 1, 0); for (let i = 0; i < 3; i++) { const a = i * 1.047; karta(s, new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.sin(a) * 0.08, 0.62, Math.cos(a) * 0.08), new THREE.Vector3(Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42), N, A_TRAWA, k, 0.45, 1.1); } ZIEL.gl = s.geo(); ZIEL.gl.userData.stale = true; ZIEL.trawa = GRA.oprawa(lisciasty(0.5, true), { lisc: true }); }
+    if (!ZIEL.gl) { const s = new Siatka(), k = new THREE.Color(1.02, 1.12, 0.78), N = new THREE.Vector3(0, 1, 0); for (let i = 0; i < 3; i++) { const a = i * 1.047; karta(s, new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.sin(a) * 0.08, 0.62, Math.cos(a) * 0.08), new THREE.Vector3(Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42), N, A_TRAWA, k, 0.45, 1.1); } ZIEL.gl = s.geo(); ZIEL.gl.userData.stale = true; ZIEL.trawa = GRA.oprawa(lisciasty(0.5, true), { lisc: true, trawa: true }); }
+    if (ZIEL.trawa.alphaToCoverage !== GRA.wygladzanie) { ZIEL.trawa.alphaToCoverage = GRA.wygladzanie; ZIEL.trawa.needsUpdate = true; } // po zmianie jakości
     // siatka 4x3 kawałków, żeby pomijać trawę poza widokiem
     const kaw = {}; for (const q of lista) { const id = ((q[0] + 60) / 20 | 0) + '_' + ((q[2] + 60) / 20 | 0); (kaw[id] = kaw[id] || []).push(q); }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), O = new THREE.Vector3(0, 1, 0), K = new THREE.Color();
@@ -284,13 +260,13 @@
     const s = new THREE.Points(g, PAM.lampy); s.renderOrder = 4; s.name = 'lampy'; sc.add(s);
   }
 
-  const matKsztaltu = (k) => (k.typ === 'teren' ? 'trawa' : k.typ === 'luk' ? 'beton' : k.typ === 'model' ? k.n : k.typ === 'skala' ? 'm_glaz' : k.typ === 'szyld' ? 'szyldy' : k.typ === 'plachta' ? 'tkanina' : k.typ === 'posag' ? 'kamien' : k.mat === 'skrzynia' ? 'deski' : k.mat);
+  const matKsztaltu = (k) => (k.typ === 'luk' ? 'beton' : k.typ === 'model' ? k.n : k.typ === 'szyld' ? 'szyldy' : k.typ === 'plachta' ? 'tkanina' : k.typ === 'posag' ? 'kamien' : k.mat === 'skrzynia' ? 'deski' : k.mat);
   // lista plików potrzebnych danej mapie
-  GRA.zasobyMapy = (mapa) => { const s = new Set(['niebo_' + (mapa.nieboZ || mapa.id)]); for (const k of mapa.ksztalty) { if (R[k.typ]) { s.add('zielen'); if (k.typ === 'drzewo') s.add('kora'); continue; } if (k.typ === 'pochodnia') { s.add('deski'); continue; } if (k.typ === 'lampa' || k.typ === 'maszt') continue; if (k.typ === 'stopnie') { for (const q of k.mat === 'beton' ? ['beton'] : k.mat === 'deski' ? ['deski', 'bale'] : ['stal']) s.add(q); continue; } if (k.typ === 'rek') { for (const q of GRA.REKWIZYTY[k.n].mat) s.add(q); continue; } if (k.typ === 'woz') { s.add('deski').add('siano'); continue; } if (k.mat === 'gont') s.add('deski'); if (k.typ === 'flaga') { s.add('bale'); continue; } const m = matKsztaltu(k); if (BARWA[m] !== undefined || m.startsWith('m_')) s.add(m); if (m === 'trawa') s.add('ziemia'); if (m === 'tynk') s.add('cegla'); } if (mapa.kepki) s.add('zielen'); return [...s]; };
+  GRA.zasobyMapy = (mapa) => { const s = new Set(mapa.pogoda === 'zlota' ? [] : ['niebo_' + (mapa.nieboZ || mapa.id)]); for (const k of mapa.ksztalty) { if (R[k.typ]) { s.add('zielen'); if (k.typ === 'drzewo') s.add('kora'); continue; } if (k.typ === 'pochodnia') { s.add('deski'); continue; } if (k.typ === 'lampa' || k.typ === 'maszt') continue; if (k.typ === 'stopnie') { for (const q of k.mat === 'beton' ? ['beton'] : k.mat === 'deski' ? ['deski', 'bale'] : ['stal']) s.add(q); continue; } if (k.typ === 'rek') { for (const q of GRA.REKWIZYTY[k.n].mat) s.add(q); continue; } if (k.typ === 'woz') { s.add('deski').add('siano'); continue; } if (k.mat === 'gont') s.add('deski'); if (k.typ === 'flaga') { s.add('bale'); continue; } const m = matKsztaltu(k); if (BARWA[m] !== undefined || m.startsWith('m_')) s.add(m); if (m === 'tynk') s.add('cegla'); } if (mapa.kepki) s.add('zielen'); return [...s]; };
   // budowa na raty: między kawałkami przeglądarka może odświeżyć ekran i pasek wczytywania
   GRA.zbudujScene = (mapa, jakosc, ren) => { const b = GRA.budujScene(mapa, jakosc, ren); let w; do w = b.next(); while (!w.done); return w.value; };
   GRA.budujScene = function* (mapa, jakosc, ren) { GRA.celneOd(); if (!mapa.pogoda) mapa.pogoda = 'dzien';
-    const sc = new THREE.Scene(); GRA.pogodaSceny(mapa, sc, jakosc); const gr = {}, DZIEL = { zielen: 1, kora: 1, tynk: 1, beton: 1, okno: 1, cegla: 1, metal: 1, karoseria: 1, guma: 1, stal: 1, m_glaz: 1, m_auto: 1, m_pien2: 1, m_pniak: 1 }; let sek = ''; const grupa = (m) => { const id = GRA.TEL && DZIEL[m] ? m + sek : m; if (!gr[id]) { gr[id] = new Siatka(); gr[id].mat = m; } return gr[id]; }, pochodnie = [], flagi = [], lampy = [], KR = []; let pop = null; // KR: które trójkąty należą do części mapy, którą można zburzyć
+    const sc = new THREE.Scene(); GRA.pogodaSceny(mapa, sc, jakosc); const gr = {}, DZIEL = { zielen: 1, kora: 1, tynk: 1, beton: 1, okno: 1, cegla: 1, metal: 1, karoseria: 1, guma: 1, stal: 1, m_auto: 1 }; let sek = ''; const grupa = (m) => { const id = GRA.TEL && DZIEL[m] ? m + sek : m; if (!gr[id]) { gr[id] = new Siatka(); gr[id].mat = m; } return gr[id]; }, pochodnie = [], flagi = [], lampy = [], KR = []; let pop = null; // KR: które trójkąty należą do części mapy, którą można zburzyć
     const domknij = () => { if (!pop) return; const t = KR[pop.kr] || (KR[pop.kr] = []); for (const id in gr) { const a = pop.l[id] || 0, b = gr[id].i.length; if (b > a) t.push([id, a, b - a]); } pop = null; };
     let nrK = 0; for (const k of mapa.ksztalty) {
       if (++nrK % 20 === 0) yield 0.4 * nrK / mapa.ksztalty.length; domknij(); if (k.kr !== undefined) { pop = { kr: k.kr, l: {} }; for (const id in gr) pop.l[id] = gr[id].i.length; }
@@ -302,34 +278,36 @@
       if (k.mat === 'gont' && k.typ === 'stozek4') { const l = Math.hypot(k.h, k.w / 2), c = k.w / 2 / l, e = k.h / l, a = k.w / 2, g = grupa('deski'); gonty(g, [k.x - a, k.y, k.z + a], [1, 0, 0], [0, e, -c], [0, c, e], k.w, l, true, 3); gonty(g, [k.x + a, k.y, k.z - a], [-1, 0, 0], [0, e, c], [0, c, -e], k.w, l, true, 4); gonty(g, [k.x + a, k.y, k.z + a], [0, 0, -1], [-c, e, 0], [e, c, 0], k.w, l, true, 5); gonty(g, [k.x - a, k.y, k.z - a], [0, 0, 1], [c, e, 0], [-e, c, 0], k.w, l, true, 6); for (const [p, q] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) S.pret(g, { a: [k.x + p * a, k.y + 0.05, k.z + q * a], b: [k.x, k.y + k.h + 0.06, k.z], r: 0.05, kolor: 0x8a7a68, seg: 5 }); }
       if (k.typ === 'flaga') { flagi.push(k); S.pret(grupa('bale'), { a: [k.x - Math.abs(k.nz) * (k.w / 2 + 0.12) + k.nx * 0.09, k.y + 0.03, k.z - Math.abs(k.nx) * (k.w / 2 + 0.12) + k.nz * 0.09], b: [k.x + Math.abs(k.nz) * (k.w / 2 + 0.12) + k.nx * 0.09, k.y + 0.03, k.z + Math.abs(k.nx) * (k.w / 2 + 0.12) + k.nz * 0.09], r: 0.035, kolor: 0x8a6a48 }); continue; }
       if (k.typ === 'maszt') { S.pret(grupa('metal'), { a: [k.x, k.y, k.z], b: [k.x, k.y + k.h, k.z], r: 0.05, kolor: 0x6a665e }); flagi.push({ x: k.x, y: k.y + k.h - 0.05, z: k.z, dr: k.dr, w: 1.9, h: 1.15, wiatr: true }); continue; }
-      if (k.typ === 'lampa') { lampy.push(k); continue; }
+      if (k.typ === 'lampa') { if (!k.zgas) lampy.push(k); continue; } if (k.zgas && k.mat === 'swiatlo') { k.mat = 'lakier'; k.kolor = KLOSZ; }
       if (k.typ === 'pochodnia') { pochodnie.push(k); if (k.bez) continue; const q = (r, y0, y1, a, m, kol) => { const x = k.x + k.nx * a, z = k.z + k.nz * a; S.box(grupa(m), { x0: x - r, x1: x + r, y0: k.y + y0, y1: k.y + y1, z0: z - r, z1: z + r, kolor: kol }, 1); }; q(0.035, -0.12, 0.42, 0.3, 'deski', 0xa08060); q(0.075, 0.36, 0.48, 0.3, 'metal', 0x3a3632); q(0.03, 0.06, 0.12, 0.08, 'metal', 0x3a3632); q(0.03, 0.06, 0.12, 0.14, 'metal', 0x3a3632); q(0.06, 0.04, 0.14, 0.26, 'metal', 0x3a3632); continue; }
       const mat = matKsztaltu(k); if ((mat === 'tynk' || mat === 'cegla') && k.kolor) k.kolor = new THREE.Color(k.kolor).lerp(new THREE.Color(0xc8c4bc), 0.38).getHex(); // stonowane elewacje
-      S[k.mat === 'skrzynia' ? 'skrzynia' : k.typ](grupa(mat), k, GRA.SKALA_TEX[mat] || 3, mapa);
+      S[k.mat === 'skrzynia' ? 'skrzynia' : k.typ](grupa(mat), k, GRA.SKALA_TEX[mat] || 3);
     }
     domknij(); const kaf = GRA.TEL ? null : new GRA.Kafle(sc, mapa.granice), CZ = {}; if (kaf) for (const t of KR) for (const q of t || []) (CZ[q[0]] = CZ[q[0]] || []).push([q[1], q[2]]);
     const siatki = {}, pre = []; let ilP = 0, ilI = 0; // najpierw sama głębia całej mapy: zasłonięte ściany nie liczą potem świateł (telefon tego nie potrzebuje: jego układ graficzny sam odrzuca zasłonięte punkty)
     for (const id in gr) {
-      yield 0.5; const mat = gr[id].mat, g = gr[id].geo(); siatki[id] = { g, od: -1 }; if (gr[id].z) g.setAttribute('ziemia', new THREE.Float32BufferAttribute(gr[id].z, 1));
-      const s = new THREE.Mesh(g, material(mat, jakosc)); s.name = mat; if (kaf && g.index.count > 600) { const k = kaf.potnij(g.attributes.position.array, g.index.array, CZ[id] || []); g.setIndex(new THREE.BufferAttribute(k.nowy, 1)); siatki[id].gdzie = k.gdzie; kaf.dodaj(s, k.kaf); }
+      yield 0.5; const mat = gr[id].mat, g = gr[id].geo(); siatki[id] = { g, od: -1 };
+      const s = new THREE.Mesh(g, material(mat, jakosc)); s.name = mat; if (kaf && g.index.count > 600) { const k = kaf.potnij(g.attributes.position.array, g.index.array, CZ[id] || []), zs = mat === 'zielen' && !CZ[id]; g.setIndex(new THREE.BufferAttribute(zs ? kaf.zeStron(g.attributes.position.array, k.nowy, k.kaf) : k.nowy, 1)); siatki[id].gdzie = k.gdzie; kaf.dodaj(s, k.kaf, zs ? k.nowy.length : 0); }
       else if (mat === 'zielen') { g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); s.position.copy(c); s.updateMatrix(); } /* środek kawałka: rysowanie od najbliższych */ s.castShadow = !['woda', 'bruk', 'asfalt', 'chodnik'].includes(mat); s.receiveShadow = mat !== 'swiatlo' && (mat !== 'zielen' || jakosc === 'wysoka'); if (mat === 'zielen') s.renderOrder = 1; /* liście bez liczenia cieni: dużo tańsze */ s.matrixAutoUpdate = false; sc.add(s);
-      if (mat === 'woda') sc.userData.woda = s; else if (kaf && mapa.teren) { if (mat === 'trawa') s.renderOrder = 1.5; } /* Las: bez przebiegu głębi, za to ziemia po drzewach i kamieniach, więc zasłonięta się nie liczy */ else if (kaf && !['zielen', 'krata', 'slomka'].includes(mat)) { pre.push([g, id]); siatki[id].od = ilI; ilP += g.attributes.position.count; ilI += g.index.count; }
+      if (mat === 'woda') sc.userData.woda = s; else if (kaf && !['zielen', 'krata', 'slomka'].includes(mat)) { pre.push([g, id]); siatki[id].od = ilI; ilP += g.attributes.position.count; ilI += g.index.count; }
     }
     yield 0.6; if (ilI) { const p = new Float32Array(ilP * 3), ix = new Uint32Array(ilI), cz = []; let a = 0, b = 0; for (const [g, id] of pre) { p.set(g.attributes.position.array, a * 3); const q = g.index.array, d = siatki[id].gdzie; for (let i = 0; i < q.length; i++) ix[b + i] = q[i] + a; for (const [od, n] of CZ[id] || []) cz.push([b + (d ? d.get(od) : od), n]); a += g.attributes.position.count; b += q.length; }
       const g = new THREE.BufferGeometry(), k = kaf.potnij(p, ix, cz); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(k.nowy, 1)); siatki.gl = g.index; siatki.gdzie = k.gdzie; if (!PAM.glebia) PAM.glebia = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false }); const s = new THREE.Mesh(g, PAM.glebia); s.name = 'glebia'; s.renderOrder = -1; kaf.dodaj(s, k.kaf); s.matrixAutoUpdate = false; sc.add(s); }
     sc.userData.ruiny = new GRA.Ruiny(sc, mapa, KR.map((t) => t.flatMap(([id, od0, ile]) => { const q = siatki[id], od = q.gdzie ? q.gdzie.get(od0) : od0, w = [{ ix: q.g.index, od, ile }]; if (q.od >= 0) w.push({ ix: siatki.gl, od: siatki.gdzie.get(q.od + od), ile }); return w; })));
     yield 0.7; kepki(sc, mapa, jakosc); yield 0.75; ognie(sc, pochodnie); choragwie(sc, flagi, jakosc); swiatelka(sc, lampy);
-    const nn = 'niebo_' + (mapa.nieboZ || mapa.id), np = mapa.pogoda !== 'dzien' && GRA.nieboPogody(mapa), nd = np || Z.dane[nn], sl = mapa.slonce, sw = mapa.swiatlo, n = mapa.niebo, nt = np ? np.t : Z.tex(nn, 'img');
+    const nn = 'niebo_' + (mapa.nieboZ || mapa.id), zl = mapa.pogoda === 'zlota', np = mapa.pogoda !== 'dzien' && !zl && GRA.nieboPogody(mapa), sl = mapa.slonce, sw = mapa.swiatlo, n = mapa.niebo;
+    if (zl) { const W = GRA.swiatloU, K = (v, h, m) => { const c = new THREE.Color(h).multiplyScalar(m); v.set(c.r, c.g, c.b); }; W.slK.value.set(sl.x, sl.y, sl.z).normalize(); W.slH.value.set(sl.x, sl.z).normalize(); W.mgC.value.set(...n.mgC); W.mgZ.value.set(...n.mgZ); K(W.slM.value, sl.kolor, sl.moc * 1.12); K(W.heG.value, sw.gora, sw.moc * 1.25); K(W.heD.value, sw.dol, sw.moc * 1.25); yield* GRA.zlota.przygotuj(ren, mapa, GRA.zlota.klucz(jakosc)); } else GRA.zlota.wylacz();
+    const nd = zl ? { slonceU: 0 } : np || Z.dane[nn], nt = zl ? GRA.zlota.odbicie() : np ? np.t : Z.tex(nn, 'img');
     sc.fog = new THREE.Fog(n.mgla, n.mglaOd, n.mglaDo);
     if (!PAM.niebo) { PAM.niebo = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }); PAM.kopula = new THREE.SphereGeometry(300, 32, 20); PAM.kopula.userData.stale = true; }
-    PAM.niebo.map = nt; const kop = new THREE.Mesh(PAM.kopula, PAM.niebo); kop.renderOrder = 2; /* niebo na końcu: tylko tam, gdzie nic go nie zasłania */ sc.add(kop); GRA.gwiazdy(mapa, kop); sc.userData.niebo = kop; sc.userData.granice = mapa.granice;
-    const fi = nd.slonceU * Math.PI * 2, obrot = Math.atan2(Math.sin(fi), -Math.cos(fi)) - Math.atan2(sl.z, sl.x); kop.rotation.y = obrot; // słońce na niebie tam, skąd pada światło
+    if (!zl) PAM.niebo.map = nt; const kop = new THREE.Mesh(PAM.kopula, zl ? GRA.zlota.kopula() : PAM.niebo); kop.renderOrder = 2; /* niebo na końcu: tylko tam, gdzie nic go nie zasłania */ sc.add(kop); GRA.gwiazdy(mapa, kop); sc.userData.niebo = kop; sc.userData.granice = mapa.granice;
+    const fi = nd.slonceU * Math.PI * 2, obrot = zl ? 0 : Math.atan2(Math.sin(fi), -Math.cos(fi)) - Math.atan2(sl.z, sl.x); kop.rotation.y = obrot; // słońce na niebie tam, skąd pada światło
     yield 0.8; GRA.swiatloMapy(mapa, sc, nt, obrot, jakosc); yield 1;
     const env = jakosc === 'wysoka' && ren;
-    if (env) { if (!nd.env) { const pm = new THREE.PMREMGenerator(ren); nt.mapping = THREE.EquirectangularReflectionMapping; nd.env = pm.fromEquirectangular(nt).texture; nt.mapping = THREE.UVMapping; nt.needsUpdate = true; pm.dispose(); } sc.environment = nd.env; sc.environmentRotation.y = obrot; sc.environmentIntensity = 0.55; }
+    if (env) { if (!nd.env) { const pm = new THREE.PMREMGenerator(ren); nt.mapping = THREE.EquirectangularReflectionMapping; if (zl && PAM.envZ) PAM.envZ.dispose(); const e = pm.fromEquirectangular(nt); nd.env = e.texture; if (zl) PAM.envZ = e; nt.mapping = THREE.UVMapping; if (!zl) nt.needsUpdate = true; pm.dispose(); } sc.environment = nd.env; sc.environmentRotation.y = obrot; sc.environmentIntensity = zl ? 0.74 : 0.55; }
     const hemi = new THREE.HemisphereLight(sw.gora, sw.dol, sw.moc * (env ? 0.75 : 1.25)); sc.add(hemi);
     const d = new THREE.DirectionalLight(sl.kolor, sl.moc * 1.12); d.position.set(sl.x, sl.y, sl.z).setLength(100); sc.add(d); sc.add(d.target);
-    if (jakosc !== 'niska' || (GRA.TEL && !GRA.TEL.oszczedna)) { d.castShadow = true; const r = GRA.TEL ? 2048 : 4096, B = mapa.granice, D = new THREE.Vector3(sl.x, sl.y, sl.z).normalize(), RX = new THREE.Vector3(0, 1, 0).cross(D).normalize(), RY = D.clone().cross(RX); let ex = 0, ey = 0; for (const x of [B.x0 - 2, B.x1 + 2]) for (const z of [B.z0 - 2, B.z1 + 2]) for (const y of [mapa.dno || 0, 9]) { const v = new THREE.Vector3(x, y, z); ex = Math.max(ex, Math.abs(v.dot(RX))); ey = Math.max(ey, Math.abs(v.dot(RY))); } d.shadow.mapSize.set(r, r); const c = d.shadow.camera; c.left = -ex; c.right = ex; c.top = ey; c.bottom = -ey; c.near = 1; c.far = 220; d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; }
+    if (jakosc !== 'niska' || (GRA.TEL ? !GRA.TEL.oszczedna : zl)) { d.castShadow = true; const r = GRA.TEL || jakosc === 'niska' ? 2048 : 4096, /* o złotej godzinie długie cienie ma też Niska: liczą się raz, przy budowie mapy */ B = mapa.granice, D = new THREE.Vector3(sl.x, sl.y, sl.z).normalize(), RX = new THREE.Vector3(0, 1, 0).cross(D).normalize(), RY = D.clone().cross(RX); let ex = 0, ey = 0; for (const x of [B.x0 - 2, B.x1 + 2]) for (const z of [B.z0 - 2, B.z1 + 2]) for (const y of [mapa.dno || 0, 9]) { const v = new THREE.Vector3(x, y, z); ex = Math.max(ex, Math.abs(v.dot(RX))); ey = Math.max(ey, Math.abs(v.dot(RY))); } d.shadow.mapSize.set(r, r); const c = d.shadow.camera; c.left = -ex; c.right = ex; c.top = ey; c.bottom = -ey; c.near = 1; c.far = 220; d.shadow.bias = -0.0006; d.shadow.normalBias = 0.05; }
     sc.userData.slonce = d;
     return sc;
   };

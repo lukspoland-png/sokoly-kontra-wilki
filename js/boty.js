@@ -64,7 +64,7 @@
         if (!w.zywy) { this.widzi.delete(w.id); continue; }
         const dx = w.x - g.x, dz = w.z - g.z, d = Math.hypot(dx, dz), wPolu = (d < 1.5 && (w.vh >= 3.2 || this.cel === w)) || (dx * k.x + dz * k.z) / d > POLE;
         let co = null;
-        if (g.oslep < 0.7 && d < GRA.zasiegWzroku(s, w, this.p.wzrok || 80) && wPolu) {
+        if (g.oslep < 0.7 && wPolu && d < GRA.zasiegWzroku(s, w, this.p.wzrok || 80, o)) {
           if (s.swiat.widac(o, { x: w.x, y: w.y + w.h * 0.62, z: w.z })) co = 'tulow'; else if (s.swiat.widac(o, { x: w.x, y: w.y + w.h - 0.17, z: w.z })) co = 'glowa';
           if (co && s.chmury && s.chmury.length && s.zaslona(o, { x: w.x, y: w.y + w.h * 0.62, z: w.z })) co = null; // nie widzi przez proszek z gaśnicy
         }

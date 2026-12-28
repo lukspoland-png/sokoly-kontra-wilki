@@ -127,7 +127,9 @@ body:has(#tabela.on) #komunikat{opacity:0}
 .t-strzelnica #sklepKasa,.t-strzelnica #btnZestaw,.t-strzelnica #btnCofnij,.t-strzelnica .skas small{display:none!important}.t-strzelnica #sklep .dol em{font-size:0}.t-strzelnica #sklep .dol em::before{content:"za darmo";font-size:16px}
 #znaczniki .kurs b{border-color:var(--akc);background:var(--akc);color:#1c1a12;width:26px;height:26px;font-size:14px}
 
-/* sześć map w menu, tło pod małym napisem komunikatu */
-@media(min-width:1100px){#mapy{grid-template-columns:repeat(6,1fr);max-width:1240px;gap:12px}}#menu h2 small{display:none;font-size:14.5px;font-weight:400;color:var(--sz);margin-left:12px}
+/* pięć map w menu, tło pod małym napisem komunikatu */
+@media(min-width:1100px){#mapy{grid-template-columns:repeat(5,1fr);max-width:1240px;gap:12px}}#menu h2 small{display:none;font-size:14.5px;font-weight:400;color:var(--sz);margin-left:12px}
 #nizej{position:fixed;z-index:3;right:clamp(20px,5vw,72px);bottom:16px;padding:8px 18px;border-radius:20px;background:#2b2718;border-color:var(--akc);color:var(--akc);font-size:15px}#nizej[hidden]{display:none}
 #komunikat span:not(:empty){background:rgba(17,20,24,.82);color:#fff;border-radius:8px;padding:4px 14px;display:inline-block;margin-top:6px}#komunikat.dobrze span{color:#b6f0a4}#komunikat.zle span{color:#ffb4a8}
+/* krótki opis wybranej jakości grafiki, pod ustawieniami */
+.opisJ{grid-column:1/-1;margin:0;font-size:14px;line-height:1.4;color:var(--sz);text-align:left;max-width:70ch}.maly .opisJ{text-align:center}

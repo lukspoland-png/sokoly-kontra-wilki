@@ -1,4 +1,4 @@
-// FIZYKA: kolizje z bryłami (prostopadłościany + opcjonalny teren), promienie, ruch postaci.
+// FIZYKA: kolizje z bryłami (prostopadłościany), promienie, ruch postaci.
 (function (G) {
   'use strict';
   const GRA = G.GRA;
@@ -9,7 +9,6 @@
     // mapa.bryly: [{x0,y0,z0,x1,y1,z1, ruch, kule, wzrok}]
     constructor(mapa) {
       this.mapa = mapa;
-      this.teren = mapa.teren || null;
       this.dno = mapa.dno || 0; // najniższy poziom: pod nim nie ma już nic (lochy, dno basenu)
       this.bryly = mapa.bryly;
       this.ruch = mapa.bryly.filter((b) => b.ruch !== false);
@@ -25,7 +24,7 @@
           }
       this._t = []; if (this.zerujZmiany) this.zerujZmiany(); // zniszczenia.js
     }
-    grunt(x, z) { return this.teren ? this.teren(x, z) : this.dno; }
+    grunt() { return this.dno; }
     blisko(x, z, r) {
       const t = this._t; t.length = 0;
       const i0 = Math.floor((x - r) / SIATKA), i1 = Math.floor((x + r) / SIATKA);
@@ -45,7 +44,7 @@
     // Najwyższa podłoga pod stopami, nie wyżej niż y
     podloga(x, y, z) {
       const g = this.grunt(x, z);
-      let n = g; // teren jest zawsze najniższą podłogą
+      let n = g; // najniższa podłoga mapy
       for (const b of this.blisko(x, z, R))
         if (x + R > b.x0 && x - R < b.x1 && z + R > b.z0 && z - R < b.z1 && b.y1 <= y + 1e-3 && b.y1 > n) n = b.y1;
       return n;
@@ -110,31 +109,13 @@
         zn = -Math.sign(os === 0 ? d.x : os === 1 ? d.y : d.z) || 1;
         n = { t: best, nx: os === 0 ? zn : 0, ny: os === 1 ? zn : 0, nz: os === 2 ? zn : 0, b: hit };
       }
-      const te = this._terenPromien(o, d, best);
+      const te = this._dnoPromien(o, d, best);
       return te || n;
     }
-    _terenPromien(o, d, max) {
-      if (!this.teren) {
-        if (d.y >= 0 || o.y < this.dno) return null;
-        const t = (this.dno - o.y) / d.y;
-        return t < max ? { t, nx: 0, ny: 1, nz: 0, b: null } : null;
-      }
-      const T = this.teren, kr = 0.6;
-      let p = 0;
-      for (let t = Math.min(kr, max); ; t = Math.min(t + kr, max)) {
-        const y = o.y + d.y * t;
-        if (y > 14 && d.y > 0) return null;
-        if (y < T(o.x + d.x * t, o.z + d.z * t)) {
-          let a = p, b = t;
-          for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (o.y + d.y * m < T(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; }
-          const x = o.x + d.x * b, z = o.z + d.z * b, e = 0.2;
-          let nx = T(x - e, z) - T(x + e, z), nz = T(x, z - e) - T(x, z + e), ny = 2 * e;
-          const l = Math.hypot(nx, ny, nz);
-          return { t: b, nx: nx / l, ny: ny / l, nz: nz / l, b: null };
-        }
-        p = t;
-        if (t >= max) return null;
-      }
+    _dnoPromien(o, d, max) {
+      if (d.y >= 0 || o.y < this.dno) return null;
+      const t = (this.dno - o.y) / d.y;
+      return t < max ? { t, nx: 0, ny: 1, nz: 0, b: null } : null;
     }
     widac(a, b, rodzaj) {
       const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l = Math.hypot(dx, dy, dz);

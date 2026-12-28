@@ -2,9 +2,9 @@
 // 1) na starcie gra zna tylko ich nazwy i obrazki, 2) wszystkie pliki są na miejscu, 3) każda mapa działa we wszystkich trybach i pogodach, 4) dwa miejsca na bombę, piętra, szyby, wybuchy, skrzynki, 5) zapowiedzi.
 const fs = require('fs'), vm = require('vm'), path = require('path'), K = path.join(__dirname, '..'); let zle = 0;
 const ok = (n, w, o) => { if (!w) zle++; console.log(`  ${w ? 'ok ' : 'ŹLE'} ${n}${o !== undefined ? ' (' + o + ')' : ''}`); }, wez = (f) => vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) wez(f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty']) wez(f);
 const NOWE = ['lotnisko', 'stacja'], html = fs.readFileSync(path.join(K, 'index.html'), 'utf8'), spis = fs.readFileSync(path.join(K, 'js/mapy-dalsze.js'), 'utf8'), pliki = {};
-ok('w menu jest sześć map', GRA.LISTA_MAP.length === 6, GRA.LISTA_MAP.map((m) => m.nazwa).join(', '));
+ok('w menu jest pięć map', GRA.LISTA_MAP.length === 5, GRA.LISTA_MAP.map((m) => m.nazwa).join(', '));
 for (const id of NOWE) {
   pliki[id] = spis.match(new RegExp(`mapaZPliku\\('${id}'.*\\[([^\\]]*)\\]\\)`))[1].match(/[\w-]+/g);
   ok(`${id}: znana, ale jeszcze niepobrana`, GRA.znanaMapa(id) && !GRA.MAPY[id]); ok(`${id}: strona nie pobiera jej na starcie`, pliki[id].every((p) => !html.includes(p + '.js') && fs.existsSync(path.join(K, 'js', p + '.js'))), pliki[id].join(', '));

@@ -1,13 +1,14 @@
 // Równe szanse i zacięcia na większej próbie, na kilku rdzeniach naraz: node testy/szanse.js <mapa> <eliminacja|bomba|flaga|noze|kazdy> [mecze] [poziom] [ziarno] [folder gry] [ile naraz]
 // LIMIT=60 (zmienna środowiska): po tylu sekundach nie zaczyna nowych meczów i podsumowuje rozegrane.
+// POGODA=zlota|noc|deszcz (zmienna środowiska): mecze w tych warunkach, bez niej w dzień.
 // Każdy mecz ma własne ziarno, więc ten sam zestaw da się powtórzyć na starszej wersji gry (folder gry) i porównać: „odcisk” jest taki sam, gdy wszystkie mecze przebiegły identycznie.
 const fs = require('fs'), vm = require('vm'), path = require('path'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
-const PLIKI = ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja'];
+const PLIKI = ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja'];
 if (!isMainThread) {
   const { mapa, tryb, poziom, folder } = workerData; for (const f of PLIKI) vm.runInThisContext(fs.readFileSync(path.join(folder, 'js', f + '.js'), 'utf8'), f);
   parentPort.on('message', (ziarno) => {
     if (ziarno === null) return parentPort.close();
-    const s = new GRA.Symulacja({ mapa, tryb, ziarno, gracze: [0, 1, 2, 3, 4, 5].map((i) => ({ nazwa: 'Bot' + i, druzyna: i < 3 ? 'A' : 'B', bot: true })) }), b = new GRA.Boty(s, poziom), st = {}, w = { ziarno, rundy: { A: 0, B: 0, '': 0 }, rola: { atak: 0, obrona: 0 }, podl: 0, gdzie: {}, n: {}, zac: [], pow: {} }; let pocz = 0, t0 = 0, od = 0;
+    const s = new GRA.Symulacja({ mapa, tryb, ziarno, pogoda: process.env.POGODA, gracze: [0, 1, 2, 3, 4, 5].map((i) => ({ nazwa: 'Bot' + i, druzyna: i < 3 ? 'A' : 'B', bot: true })) }), b = new GRA.Boty(s, poziom), st = {}, w = { ziarno, rundy: { A: 0, B: 0, '': 0 }, rola: { atak: 0, obrona: 0 }, podl: 0, gdzie: {}, n: {}, zac: [], pow: {} }; let pocz = 0, t0 = 0, od = 0;
     while (s.faza !== 'mecz' && s.czas < 4000) {
       b.krok(GRA.KROK); s.krok(); const z = s.zdarzenia; s.zdarzenia = []; b.zdarzenia(z);
       for (const e of z) {

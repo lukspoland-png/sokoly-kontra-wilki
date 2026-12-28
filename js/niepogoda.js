@@ -21,7 +21,7 @@
   // ---------------------------------------------------------------- mapa dachów: dla każdego miejsca wysokość tego, co je przykrywa
   const K = 0.25; let DACH = null;
   function dachy(mapa) {
-    const g = mapa.granice, x0 = g.x0 - 8, z0 = g.z0 - 8, nx = Math.ceil((g.x1 + 8 - x0) / K), nz = Math.ceil((g.z1 + 8 - z0) / K), h = new Float32Array(nx * nz).fill(mapa.dno || 0); if (mapa.teren) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) h[z * nx + x] = mapa.teren(x0 + (x + 0.5) * K, z0 + (z + 0.5) * K);
+    const g = mapa.granice, x0 = g.x0 - 8, z0 = g.z0 - 8, nx = Math.ceil((g.x1 + 8 - x0) / K), nz = Math.ceil((g.z1 + 8 - z0) / K), h = new Float32Array(nx * nz).fill(mapa.dno || 0);
     const kl = (a, b, c, d, y) => { for (let z = Math.max(0, Math.ceil((b - z0) / K - 0.5)); z < Math.min(nz, (d - z0) / K - 0.5); z++) for (let x = Math.max(0, Math.ceil((a - x0) / K - 0.5)); x < Math.min(nx, (c - x0) / K - 0.5); x++) { const i = z * nx + x; if (y > h[i]) h[i] = y; } };
     for (const b of mapa.bryly) if (b.y1 < 30 && b.wzrok !== false && b.mat !== 'liscie' && b.kr === undefined) kl(b.x0, b.z0, b.x1, b.z1, b.y1);
     for (const k of mapa.ksztalty) if (k.typ === 'dach') kl(k.x0, k.z0, k.x1, k.z1, k.y); else if (k.typ === 'plachta') kl(k.x0, Math.min(k.z0, k.z1), k.x1, Math.max(k.z0, k.z1), Math.min(k.y0, k.y1) - 0.05); else if (k.typ === 'stozek4') kl(k.x - k.w / 2, k.z - (k.d || k.w) / 2, k.x + k.w / 2, k.z + (k.d || k.w) / 2, k.y);
@@ -57,6 +57,6 @@
   };
   GRA.gwiazdy = (mapa, kop) => { if (mapa.pogoda === 'noc') kop.add(gwiazdy()); };
   GRA.pogodaSceny = (mapa, sc, jakosc) => {
-    const p = mapa.pogoda || 'dzien', d = p === 'deszcz', n = p === 'noc'; GRA.wariantSwiatla(p === 'dzien' ? '' : d ? 'D' : 'N'); DACH = null; U.lamS.value = mapa.lampyMoc || 1.15; U.odbS.value = n ? 0.12 : d ? 0.7 : 1; sc.userData.pogoda = p; if (d && jakosc) { dachy(mapa); deszcz(sc); }
+    const p = mapa.pogoda || 'dzien', d = p === 'deszcz', n = p === 'noc'; GRA.wariantSwiatla(p === 'dzien' ? '' : p === 'zlota' ? 'Z' : d ? 'D' : 'N'); DACH = null; U.lamS.value = mapa.lampyMoc || 1.15; U.odbS.value = n ? 0.12 : d ? 0.7 : 1; sc.userData.pogoda = p; if (d && jakosc) { dachy(mapa); deszcz(sc); }
   };
 })(window);

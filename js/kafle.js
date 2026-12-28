@@ -34,13 +34,20 @@
       const kaf = []; for (let i = 0; i < this.n; i++) if (ile[i + 1] > ile[i]) kaf.push(i, ile[i] * 3, (ile[i + 1] - ile[i]) * 3);
       return { nowy, kaf, gdzie };
     }
-    // podpina pociętą siatkę: przed narysowaniem wybiera widoczne kafle
-    dodaj(s, kaf) {
+    // liście: osiem kopii kolejności trójkątów, po jednej na każdą stronę świata. Z wybranej strony bliższe liście rysują się pierwsze, a zasłonięte za nimi już nic nie kosztują
+    zeStron(p, ix, kaf) {
+      const N = ix.length, w = new (ix.constructor)(N * 8); for (let s = 0; s < 8; s++) { const a = (s * Math.PI) / 4, c = Math.cos(a), d = Math.sin(a); for (let i = 0; i < kaf.length; i += 3) { const od = kaf[i + 1], T = kaf[i + 2] / 3, g = new Float32Array(T), l = new Uint32Array(T); for (let t = 0; t < T; t++) { let m = 0; for (let q = 0; q < 3; q++) { const j = ix[od + t * 3 + q] * 3; m += p[j] * c + p[j + 2] * d; } g[t] = m; l[t] = t; } l.sort((x, y) => g[x] - g[y]); for (let t = 0; t < T; t++) for (let q = 0; q < 3; q++) w[s * N + od + t * 3 + q] = ix[od + l[t] * 3 + q]; } } return w;
+    }
+    // podpina pociętą siatkę: przed narysowaniem wybiera widoczne kafle; stron: długość jednej kopii z zeStron
+    dodaj(s, kaf, stron) {
       const od = new Int32Array(this.n).fill(-1), ile = new Int32Array(this.n); for (let i = 0; i < kaf.length; i += 3) { od[kaf[i]] = kaf[i + 1]; ile[kaf[i]] = kaf[i + 2]; } const m = kaf.length / 3, z = { n: 0, s: new Int32Array(m), c: new Int32Array(m), o: new Int32Array(m) }; s.frustumCulled = false; let kl = -1;
-      s.onBeforeRender = () => { if (kl !== this.klatka) { kl = this.klatka; let n = 0; for (const k of this.lista) { if (od[k] < 0) continue; if (n && z.s[n - 1] + z.c[n - 1] === od[k]) z.c[n - 1] += ile[k]; else { z.s[n] = od[k]; z.c[n++] = ile[k]; } } z.n = n; } zak = z; };
+      s.onBeforeRender = () => { if (kl !== this.klatka) { kl = this.klatka; let n = 0; for (const k of this.lista) { if (od[k] < 0) continue; const o = od[k] + (stron ? this.strona(k) * stron : 0); if (n && z.s[n - 1] + z.c[n - 1] === o) z.c[n - 1] += ile[k]; else { z.s[n] = o; z.c[n++] = ile[k]; } } z.n = n; } zak = z; };
       s.onAfterRender = () => { zak = null; };
     }
+    // z której strony widać kafel: kierunek od kamery do jego środka, a dla kafla, w którym stoi gracz, kierunek patrzenia
+    strona(k) { const q = k * 6, b = this.box; let x = (b[q] + b[q + 3]) / 2 - P.x, z = (b[q + 2] + b[q + 5]) / 2 - P.z; if (!k || x * x + z * z < 64) { x = this.kx; z = this.kz; } return (Math.round(Math.atan2(z, x) / (Math.PI / 4)) + 8) % 8; }
     widok(k) {
+      { const e = k.matrixWorld.elements; this.kx = -e[8]; this.kz = -e[10]; }
       this.klatka = (this.klatka || 0) + 1; F.setFromProjectionMatrix(M.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse), k.coordinateSystem, k.reversedDepth); P.setFromMatrixPosition(k.matrixWorld); const L = this.lista, b = this.box, od = this.od; L.length = 0;
       for (let i = 0; i < this.n; i++) { const q = i * 6; if (b[q] > b[q + 3]) continue; B.min.set(b[q], b[q + 1], b[q + 2]); B.max.set(b[q + 3], b[q + 4], b[q + 5]); if (i && !F.intersectsBox(B)) continue; od[i] = i ? B.distanceToPoint(P) : 14; L.push(i); }
       L.sort((x, y) => od[x] - od[y]);

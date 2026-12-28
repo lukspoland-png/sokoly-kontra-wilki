@@ -107,7 +107,7 @@
   }
   GRA.SZYLDY = [['Piekarnia', '#5a2f1c', '#f0d9a8'], ['Apteka', '#1f4d3a', '#e8f0dc'], ['Kawiarnia', '#33261e', '#e6c88c'], ['Księgarnia', '#20344f', '#ecdcb4'], ['Zegarmistrz', '#2a2a2c', '#d8b45c'], ['Kwiaty', '#e6dcc4', '#3f6a3c'], ['Fryzjer', '#7a2430', '#f2e6d4'], ['Antyki', '#4a3a20', '#e8cf90'], ['Bar Mleczny', '#dfe6e6', '#2f5a86'], ['Krawiec', '#2f2838', '#d8c4e0'], ['Optyk', '#16424c', '#d8f0ee'], ['Hotel pod Sową', '#40201c', '#f0c878'], ['Sklep Kolonialny', '#3a4a24', '#ecdfae'], ['Winiarnia', '#4c1626', '#ecc8a8'], ['Szewc', '#58401f', '#f4e2b8'], ['Muzyka i Nuty', '#22283a', '#e8c070']];
   // ile metrów przypada na jeden kafel
-  GRA.SKALA_TEX = { kontener: 2.6, blacha: 2, stal: 2.4, rdza: 2.4, kamien: 3, bruk: 3.4, chodnik: 3, cegla: 2.2, tynk: 4, beton: 3, asfalt: 6, deski: 2, bale: 1.7, dachowka: 2.6, gont: 2.4, trawa: 5, liscie: 1.8, igly: 2, siano: 1.6, kora: 1.6, skala: 3, metal: 2, lakier: 3, karoseria: 3, guma: 1, tkanina: 1.5, szyba: 3, woda: 5, krata: 1, slomka: 1 };
+  GRA.SKALA_TEX = { kontener: 2.6, blacha: 2, stal: 2.4, rdza: 2.4, kamien: 3, bruk: 3.4, chodnik: 3, cegla: 2.2, tynk: 4, beton: 3, asfalt: 6, deski: 2, bale: 1.7, dachowka: 2.6, gont: 2.4, trawa: 5, liscie: 1.8, igly: 2, siano: 1.6, kora: 1.6, metal: 2, lakier: 3, karoseria: 3, guma: 1, tkanina: 1.5, szyba: 3, woda: 5, krata: 1, slomka: 1 };
   const pam = {};
   GRA.tekstura = (n) => {
     if (pam[n]) return pam[n];

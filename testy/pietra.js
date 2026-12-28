@@ -1,10 +1,9 @@
 // Jak często boty bywają na piętrach, dachach, w podziemiach i w ładowni: node testy/pietra.js [mapa] [mecze] [poziom] [katalog innej wersji gry]
 const fs = require('fs'), vm = require('vm'), path = require('path'), K = process.argv[5] || path.join(__dirname, '..');
-for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-las', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja']) if (fs.existsSync(path.join(K, 'js', f + '.js'))) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
+for (const f of ['rdzen', 'fizyka', 'nawigacja', 'mapy', 'mapa-zamek', 'mapa-miasto', 'mapa-port', 'pogoda', 'mapy-dalsze', 'symulacja', 'boty', 'zniszczenia', 'wyposazenie', 'pojazdy', 'wybuchowe', 'ekonomia', 'noz', 'bomba', 'rozkazy', 'zadania', 'tryby', 'tryby-boty', 'modele-wspolne', 'modele-lotnisko', 'mapa-lotnisko', 'modele-stacja', 'mapa-stacja']) if (fs.existsSync(path.join(K, 'js', f + '.js'))) vm.runInThisContext(fs.readFileSync(path.join(K, 'js', f + '.js'), 'utf8'), f);
 const nazwa = process.argv[2] || 'zamek', ile = +(process.argv[3] || 4), poziom = process.argv[4] || 'latwy';
 const MIEJSCA = {
   zamek: { 'mury, dachy, taras': (g) => g.y >= 3.5 && g.y < 7, 'szczyt baszty': (g) => g.y >= 7, lochy: (g) => g.y < -2.5 },
-  las: { ambony: (g, m) => g.y - m.teren(g.x, g.z) > 2, jar: (g) => g.y < -1 && Math.abs(g.x) > 9 },
   miasto: { piętra: (g) => g.y >= 3 && g.y < 6, dach: (g) => g.y >= 6, 'przejście podziemne': (g) => g.y < -2.5 },
   port: { 'kontenery, antresola, dach biura': (g) => g.y >= 2.3 && g.z > -16, 'pokład i nadbudówki statku': (g) => g.y >= 1.4 && g.z < -17, ładownia: (g) => g.y < -1 && g.y > -1.7 && g.z < -18.3 && Math.abs(g.x) < 14 },
   lotnisko: { 'poczekalnia i dachy': (g) => g.y >= 3.4 && g.z < -10, 'samolot, skrzydła, rękaw': (g) => g.y >= 2 && g.z >= -10 && Math.abs(g.x) < 18, 'piętra hangarów': (g) => g.y >= 2.3 && g.z >= -10 && Math.abs(g.x) >= 18 },
