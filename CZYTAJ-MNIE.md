@@ -407,7 +407,7 @@ W hali Lotniska po dodaniu wystroju klatka rysuje się o ok. 1,2 ms dłużej (ok
 - W nocy i w deszczu światło lamp jest policzone na stałe: nie miga i nie rzuca cieni postaci. Kałuże odbijają niebo i jasność lamp, ale nie budynki ani żołnierzy.
 - Szumu deszczu nikt jeszcze nie słuchał i nie ocenił.
 - Przy szybkim biegu stopy nadal lekko się ślizgają.
-- Przy przeładowaniu lewa dłoń trzyma magazynek trochę sztywno. Szkło celownika słabo widać.
+- Przez lunetę snajperki nie widać broni ani rąk, więc nie widać też ognia z lufy. W chwili puszczania broni palce potrafią na moment zahaczyć o nią o kilka milimetrów. Szkło celownika słabo widać.
 - Z biodra bok broni widać pod ostrym kątem, więc rysy i napisy najlepiej wychodzą przy przeładowaniu. Z prawej strony (widać ją tylko u innych żołnierzy) broń ma przetarte krawędzie, ale nie ma rys ani napisów. Nowego wyglądu nie sprawdzono na prawdziwym telefonie.
 - Woda odbija niebo, ale nie odbija statku ani brzegu.
 - Lotnisko i Stację sprawdzały dotąd tylko boty i zrzuty ekranu, nie prawdziwi gracze. Na telefonie sprawdzono je tylko w emulacji. Pojazdami nie da się jeździć, a pociąg i samolot stoją.
@@ -427,7 +427,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `js/zasoby.js` — wczytuje tekstury i modele z `dane/` (skrypty z danymi, żeby działał dwuklik z dysku) i wysyła tekstury na kartę po jednej.
 - `js/kafle.js` — tylko komputer: mapa pocięta na kwadraty 12×12 m, rysują się tylko widoczne. `js/plynnosc.js` — tylko komputer: pilnuje płynności i ostrości.
 - `js/lampy.js` — dokąd dociera światło lamp: podłogi, stropy, kładki, ściany i dachy je zatrzymują (działa w Node).
-- `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza.
+- `js/swiatlo.js` — cienie postaci, ciemniejsze zakamarki, zacieki i mech, mgła, woda, poświata; `js/zolnierz.js` — żołnierze i ich ruch; `js/postacie.js` — broń i ręce gracza. Dłonie to jedna siatka w kilku chwytach (`dane/m_dlonie.js`): `kar_`, `pis_`, `noz_`, `tur_` to trzymanie broni i magazynka, `zam_p` rączka zamka snajperki, `luz` otwarta dłoń w drodze między chwytami.
 - `js/zlota.js` — złota godzina: chmury, niebo, cienie chmur i snopy światła; `js/rozblyski.js` — rozbłyski słońca; `js/obraz.js` — tylko komputer: bufor obrazu i wygładzanie krawędzi, które można zmieniać w trakcie gry.
 - `js/pogoda.js` — odmiany map: światło, zgaszone lampy, zasięg wzroku i słuchu botów (działa w Node); `js/niepogoda.js` — nocne i deszczowe niebo, krople, rozbryzgi, mapa dachów; `js/glowy.js` — twarze, miny i wygląd sześciu żołnierzy.
 - `js/tryby.js` — zasady nowych trybów (działa w Node); `js/tryby-boty.js` — co robią w nich boty; `js/widok-trybow.js` — flagi, koła baz i poświata ochrony.
@@ -445,6 +445,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
 - `testy/headshot.js` — strzał gracza w głowę zabija z każdej broni i odległości, boty trafiają jak dawniej, a napis HEADSHOT! i jego dźwięk pojawiają się tylko wtedy, kiedy mają.
 - `testy/bron.js` — każda broń się buduje, celownik jest pusty i w osi, ogień wychodzi z wylotu, mapa zużycia pasuje do kształtów.
+- `testy/ogien.js [bronie|jakosc|obcy|telefon|wszystko] [folder gry] [bronie po przecinku]` — ogień z lufy widać przy każdym strzale: prawdziwa gra w przeglądarce, 60, 30 i 20 klatek na sekundę, z biodra i przy celowaniu, liczone na pikselach; także strzały innych żołnierzy. Jako jedyny test potrzebuje pakietu `playwright-core` (ścieżki można podać w `PLAYWRIGHT_CORE` i `CHROME`).
 - `testy/tryby.js [mapa]` — zasady trybów Flaga, Walka na noże i Każdy na każdego.
 - `testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [pogoda] [nowicjusz]` — mecze botów w nowych trybach i czas gry.
 - `testy/trening.js` — strzelnica, wszystkie kroki samouczka i to, że zwykłe mecze się nie zmieniły.

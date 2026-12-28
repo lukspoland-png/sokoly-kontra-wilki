@@ -29,11 +29,11 @@
       const t = new THREE.Texture(i); t.flipY = !model; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = n === 'zielen' && !GRA.TEL ? 1 : GRA.TEL || k === 'nor' || n === 'ziemia' ? 2 : 4; if ((k === 'diff' || k === 'img') && n !== 'm_lakier') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return (tex[id] = t);
     },
     geo(n, cz) {
-      const id = n + '/' + cz; if (geo[id]) return geo[id]; const d = dane[n].cz[cz], g = new THREE.BufferGeometry();
+      const id = n + '/' + cz; if (geo[id]) return geo[id]; const d0 = dane[n].cz[cz], d = d0.wz ? Object.assign({}, dane[n].cz[d0.wz], d0) : d0, g = new THREE.BufferGeometry(); // wz: druga poza tej samej siatki, lewa: lustrzana
       const roz = (q, k) => { const s = new Uint16Array(bajty(q.d)), o = new Float32Array(s.length); for (let i = 0; i < s.length; i++) o[i] = q.lo[i % k] + (s[i] / 65535) * (q.hi[i % k] - q.lo[i % k]); return o; };
       g.setAttribute('position', new THREE.BufferAttribute(roz(d.p, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(new Int16Array(bajty(d.n)), (v) => v / 32767), 3)); g.setAttribute('uv', new THREE.BufferAttribute(roz(d.u, 2), 2));
       if (d.s) g.setAttribute('strefa', new THREE.BufferAttribute(Float32Array.from(new Uint8Array(bajty(d.s))), 1));
-      if (d.c) g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(new Uint8Array(bajty(d.c)), (v) => v / 255), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bajty(d.i)), 1)); g.userData.stale = true; return (geo[id] = g);
+      if (d.c) g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(new Uint8Array(bajty(d.c)), (v) => v / 255), 3)); { const t = new Uint16Array(bajty(d.i)); if (d.lewa) for (let i = 0; i < t.length; i += 3) { const a = t[i]; t[i] = t[i + 2]; t[i + 2] = a; } g.setIndex(new THREE.BufferAttribute(t, 1)); } g.userData.stale = true; return (geo[id] = g);
     },
   };
 })(window);

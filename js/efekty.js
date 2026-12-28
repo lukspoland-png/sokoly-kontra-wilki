@@ -40,6 +40,8 @@
   }
 
   let MSAD = null;
+  // krótki błysk musi trafić na ekran także wtedy, gdy klatka trwa dłużej niż on: pierwsza klatka zabiera najwyżej 1/3 życia
+  const pierwsza = (q, dt, z) => { const n = q.nowy; q.nowy = false; return n ? Math.min(dt, (z || q.z) / 3) : dt; };
   GRA.Efekty = class {
     constructor(sc, swiat) {
       this.sc = sc; this.swiat = swiat; this.n = 0; const g = (this.geo = new THREE.BufferGeometry()), O = geoOdl();
@@ -69,9 +71,9 @@
       for (let i = 0; i < SL; i++) this.slady.setMatrixAt(i, ZERO); this.slady.instanceMatrix.needsUpdate = true; this.slady.visible = false; for (let i = 0; i < PL; i++) this.plamy.setMatrixAt(i, ZERO); this.plamy.instanceMatrix.needsUpdate = true; this.plamy.visible = false; this.sl.length = 0; this.pl = []; this.leje.czysc(); this.pozar.czysc();
       this.gruz.czysc(); this.deski.czysc(); this.szklo.czysc(); this.resztki.czysc(); this.kamienie.czysc(); this.bly.length = 0; this.kol.length = 0; this.kl.czysc();
     }
-    cz(x, y, z, vx, vy, vz, r, r2, zycie, kol, alfa, graw, opor) { const i = this.n = (this.n + 1) % MAX, d = this.d[i]; d.t = d.z = zycie; d.vx = vx; d.vy = vy; d.vz = vz; d.r = r; d.r2 = r2; d.a = alfa; d.g = graw; d.o = opor || 0; this.p.set([x, y, z], i * 3); this.k.set([kol[0], kol[1], kol[2], alfa], i * 4); this.r[i] = r; }
+    cz(x, y, z, vx, vy, vz, r, r2, zycie, kol, alfa, graw, opor) { const i = this.n = (this.n + 1) % MAX, d = this.d[i]; d.t = d.z = zycie; d.nowy = true; d.vx = vx; d.vy = vy; d.vz = vz; d.r = r; d.r2 = r2; d.a = alfa; d.g = graw; d.o = opor || 0; this.p.set([x, y, z], i * 3); this.k.set([kol[0], kol[1], kol[2], alfa], i * 4); this.r[i] = r; }
     // błysk światła na ścianach i ludziach: siła gaśnie w czasie t
-    swiec(x, y, z, r, moc, kol, t) { this.bly.push({ x, y, z, r, moc, kol, t, z0: t }); if (this.bly.length > 6) this.bly.shift(); }
+    swiec(x, y, z, r, moc, kol, t) { this.bly.push({ x, y, z, r, moc, kol, t, z0: t, nowy: true }); if (this.bly.length > 6) this.bly.shift(); }
     strzal(od, k, n, mat, krew) {
       const cel = !krew && n ? GRA.celnePunkt(od, k) : undefined; if (cel) { k = cel.k; n = cel.n; } // obłe pojazdy: ślad ląduje na prawdziwej blasze
       const m = this.smugi[(this.nS = (this.nS + 1) % SM)], v = V.set(k.x - od.x, k.y - od.y, k.z - od.z), L = v.length();
@@ -172,7 +174,7 @@
       this.mat.uniforms.h.value = wys; let zy = 0; if (this.kol.length) { const t = performance.now(); do this.kol.shift()(); while (this.kol.length && performance.now() - t < 1.5); }
       for (let i = 0; i < MAX; i++) {
         const d = this.d[i], j = i * 3; if (d.t <= 0) { if (this.r[i]) { this.r[i] = 0; this.k[i * 4 + 3] = 0; } continue; }
-        zy++; d.t -= dt; const o = Math.exp(-d.o * dt); d.vy -= d.g * dt; d.vx *= o; d.vy *= o; d.vz *= o; this.p[j] += d.vx * dt; this.p[j + 1] += d.vy * dt; this.p[j + 2] += d.vz * dt; const u = Math.max(0, d.t / d.z); this.r[i] = d.r2 + (d.r - d.r2) * u; this.k[i * 4 + 3] = d.a * Math.min(1, u * 1.6);
+        zy++; d.t -= pierwsza(d, dt); const o = Math.exp(-d.o * dt); d.vy -= d.g * dt; d.vx *= o; d.vy *= o; d.vz *= o; this.p[j] += d.vx * dt; this.p[j + 1] += d.vy * dt; this.p[j + 2] += d.vz * dt; const u = Math.max(0, d.t / d.z); this.r[i] = d.r2 + (d.r - d.r2) * u; this.k[i * 4 + 3] = d.a * Math.min(1, u * 1.6);
       }
       if (zy || this.zyje) { const a = this.geo.attributes; a.position.needsUpdate = a.kolor.needsUpdate = a.rozmiar.needsUpdate = true; } this.zyje = zy; this.pt.visible = zy > 0;
       for (const m of this.smugi) if (m.visible) { m.userData.t -= dt; m.material.opacity = Math.max(0, m.userData.t / 0.07) * 0.55; if (m.userData.t <= 0) m.visible = false; }
@@ -182,7 +184,7 @@
       for (const n of granaty) { let m = this.granaty.get(n.id); if (!m) { m = GRA.bronModel(n.rodzaj, true); m.scale.setScalar(1.35); this.sc.add(m); this.granaty.set(n.id, m); } byly.delete(n.id); m.position.set(n.x, n.y, n.z); const v = Math.hypot(n.vx, n.vy, n.vz); m.rotation.x += v * dt * (n.rodzaj === 'molotow' ? 0.9 : 1.4); m.rotation.z += v * dt * 0.7; if (n.rodzaj === 'molotow' && dt > 0) { V.set(0.02, 0.13, 0).applyMatrix4(m.matrixWorld); this.kl.daj(0, V.x, V.y, V.z, 0, 0.5, 0, 0.16, 0.34, 0.28, [0.2, 0.18, 0.16], 1, 1); } }
       for (const i of byly) { this.sc.remove(this.granaty.get(i)); this.granaty.delete(i); }
       // światło: dwa najsilniejsze źródła (wybuch, pożar)
-      const zr = []; for (const b of this.bly) { b.t -= dt; if (b.t > 0) { const u = b.t / b.z0; zr.push({ x: b.x, y: b.y, z: b.z, r: b.r, moc: b.moc * u * u, kol: b.kol }); } } this.bly = this.bly.filter((b) => b.t > 0);
+      const zr = []; for (const b of this.bly) { b.t -= pierwsza(b, dt, b.z0); if (b.t > 0) { const u = b.t / b.z0; zr.push({ x: b.x, y: b.y, z: b.z, r: b.r, moc: b.moc * u * u, kol: b.kol }); } } this.bly = this.bly.filter((b) => b.t > 0);
       for (const o of ognie || []) { const s = this.ogien(o, dt), c = o.id * 2.1 + performance.now() * 0.011; zr.push({ x: o.x, y: o.y + 0.9, z: o.z, r: 8.5, moc: s * (1.75 + 0.35 * Math.sin(c) + 0.28 * Math.sin(c * 2.7) + 0.16 * Math.sin(c * 5.3)), kol: [1, 0.48, 0.15] }); }
       if (kam) for (const q of zr) q.w = q.moc / (1 + Math.hypot(q.x - kam.x, q.y - kam.y, q.z - kam.z) * 0.06); zr.sort((a, b) => (b.w || b.moc) - (a.w || a.moc)); const U = GRA.swiatloU; for (let i = 0; i < 2; i++) { const q = zr[i], P = U.ogP.value[i]; if (q) { P.set(q.x, q.y, q.z, q.r); U.ogK.value[i].set(q.kol[0] * q.moc, q.kol[1] * q.moc, q.kol[2] * q.moc); } else P.w = 0; }
       if (kamera) { V.copy(GRA.swiatloU.slK.value).transformDirection(kamera.matrixWorldInverse); if (kam) kam.wBok = V; } this.kl.krok(dt, kam); this.gruz.krok(dt); this.deski.krok(dt); this.szklo.krok(dt);
