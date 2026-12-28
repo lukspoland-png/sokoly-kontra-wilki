@@ -114,6 +114,16 @@ button{font:inherit;color:inherit;cursor:pointer;background:#2a2f36;border:2px s
 @media(min-width:1100px){#tryby{display:grid;grid-template-columns:repeat(5,1fr);max-width:1240px}#tryby button{max-width:none}}
 body:has(#tabela.on) #komunikat{opacity:0}
 
+/* HEADSHOT! nad celownikiem; .dol: miejsce pod celownikiem, gdy na niskim ekranie u góry stoi duży komunikat */
+#headshot{position:absolute;left:50%;bottom:calc(50% + 7.5vmin);transform:translateX(-50%);opacity:0;font-size:clamp(25px,4.7vmin,48px);line-height:1;font-weight:900;font-style:italic;letter-spacing:.03em;white-space:nowrap;color:var(--akc);text-shadow:-2px -2px 0 #17130a,2px -2px 0 #17130a,-2px 2px 0 #17130a,2px 2px 0 #17130a,0 -2px 0 #17130a,0 3px 0 #17130a,-2px 0 0 #17130a,2px 0 0 #17130a,0 4px 10px #000a}
+#headshot::before,#headshot::after{content:"";position:absolute;top:.44em;width:.62em;height:.16em;background:#ff4a3a;box-shadow:0 0 0 2px #17130a;transform:skewX(-14deg)}#headshot::before{right:calc(100% + .28em)}#headshot::after{left:calc(100% + .28em)}
+#headshot.on{animation:hs 1s linear}#headshot.on.znow1{animation-name:hsZnow1}#headshot.on.znow2{animation-name:hsZnow2}body:has(#tabela.on) #headshot{visibility:hidden}
+@keyframes hs{0%{opacity:0;transform:translateX(-50%) scale(.4)}9%{opacity:1;transform:translateX(-50%) scale(1.2)}17%{transform:translateX(-50%) scale(.95)}24%,76%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translate(-50%,-.4em)}}
+@keyframes hsZnow1{0%{opacity:1;transform:translateX(-50%) scale(1.16)}12%{transform:translateX(-50%) scale(.97)}20%,76%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translate(-50%,-.4em)}}
+@keyframes hsZnow2{0%{opacity:1;transform:translateX(-50%) scale(1.16)}12%{transform:translateX(-50%) scale(.97)}20%,76%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translate(-50%,-.4em)}}
+@media(max-height:700px){#headshot.dol{bottom:auto;top:69%}}
+@media(prefers-reduced-motion:reduce){#headshot.on,#headshot.on.znow1,#headshot.on.znow2{animation:none;opacity:1}}
+
 /* trening: strzelnica i samouczek */
 .start{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin:clamp(14px,3vh,28px) 0}#menu .start #btnGraj{margin:0}.start button:not(.glowny){text-align:left;background:#1f242a;padding:7px 18px}.start button b{display:block;font-size:17px;line-height:1.25}.start button span{color:var(--sz);font-size:13px;display:block;line-height:1.25}
 #propozycja{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#2b2718;border:2px solid var(--akc);border-radius:10px;padding:8px 14px;width:max-content;max-width:100%}#propozycja[hidden]{display:none}#propozycja p{margin:0 8px 0 0;color:var(--tx);font-size:15.5px}#propozycja button{padding:6px 16px}#btnPropT{background:var(--akc);border-color:var(--akc);color:#1c1a12;font-weight:700}

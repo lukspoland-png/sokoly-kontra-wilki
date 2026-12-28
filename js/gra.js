@@ -117,7 +117,7 @@
   }
   // okrzyk żołnierza: dźwięk z jego miejsca, u kolegów dodatkowo w słuchawce; usta ruszają się do słów
   function krzyk(id, k, nr) { const g = sym.gracze[id], dl = D.mow(id, k, nr, { x: g.x, y: g.y + 1.6, z: g.z }, { moj: g === ja, radio: g !== ja && g.druzyna === ja.druzyna }); if (dl) post[id].glowa.mow(dl); return dl; }
-  async function graj(co) { cwicz = GRA.TRENING[co] ? co : null; U.propozycja = 1; zapisz(); $('propozycja').hidden = true; D.muzyka(false); D.start(); D.graj('klik'); wej.pusc_mysz(); $('gra').focus(); sklep.zamknij(); sklep.gotow = false; pelny(); if (dot) oStudze(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (dot && document.hidden) { stan = 'pauza'; ekran('pauza'); } else if (await mysz) { stan = 'gra'; if (!cwicz) pokazLekcje(); } else { stan = 'pauza'; ekran('pauza'); } }
+  async function graj(co) { cwicz = GRA.TRENING[co] ? co : null; U.propozycja = 1; zapisz(); $('propozycja').hidden = true; D.muzyka(false); D.start(); D.graj('klik'); D.wczytajHeadshot(); wej.pusc_mysz(); $('gra').focus(); sklep.zamknij(); sklep.gotow = false; pelny(); if (dot) oStudze(); const mysz = AUTO ? Promise.resolve(true) : wej.zlap(); ekran(null); await nowyMecz(); if (dot && document.hidden) { stan = 'pauza'; ekran('pauza'); } else if (await mysz) { stan = 'gra'; if (!cwicz) pokazLekcje(); } else { stan = 'pauza'; ekran('pauza'); } }
   async function wznow() { D.start(); pelny(); $('pauzaInfo').textContent = ''; if (sklep.otwarty) { stan = 'gra'; ekran(null); return; } // wracamy do sklepu: mysz ma zostać wolna
     if (AUTO || (await wej.zlap())) { stan = 'gra'; ekran(null); } else $('pauzaInfo').textContent = 'Przeglądarka jeszcze blokuje mysz — odczekaj sekundę i kliknij ponownie.'; }
   function doMenu() { sklep.zamknij(); wej.pusc_mysz(); D.stopTlo(); D._tlo = null; D.ogien([]); cwicz = null; okrz = null; stan = 'menu'; if (!TEL || !(scena && mapaSc !== U.mapa)) D.muzyka(true); sym = null; boty = null; ekran('menu'); podglad(); }
@@ -167,6 +167,7 @@
   const kolegaCzyJa = (id) => { const g = sym.gracze[id]; return !!g && g.druzyna === ja.druzyna; }, imie = (id) => hud.esc(sym.gracze[id].nazwa);
 
   // ---- zdarzenia symulacji -> obraz i dźwięk
+  const headshot = () => { hud.headshot(); D.headshot(); };
   function zdarzenie(z) {
     const moj = z.id === ja.id;
     switch (z.typ) {
@@ -184,7 +185,7 @@
         if (!moj && ja.zywy) { const e = kam.position, dx = z.k.x - z.o.x, dy = z.k.y - z.o.y, dz = z.k.z - z.o.z, L = dx * dx + dy * dy + dz * dz || 1, t = GRA.clamp(((e.x - z.o.x) * dx + (e.y - z.o.y) * dy + (e.z - z.o.z) * dz) / L, 0, 1), P = { x: z.o.x + dx * t, y: z.o.y + dy * t, z: z.o.z + dz * t }; if (sym.gracze[z.id].druzyna !== ja.druzyna && Math.hypot(P.x - e.x, P.y - e.y, P.z - e.z) < 2 && t > 0.05) D.graj('swist', P); }
         break;
       }
-      case 'trafienie': post[z.id].trafiony(); if (z.kto === ja.id && !moj) { hud.trafienie(z); D.graj(z.glowa ? 'glowa' : 'trafil'); } if (moj) { hud.rana(ja, z.kto >= 0 && z.kto !== ja.id ? sym.gracze[z.kto] : null, z.ile); D.graj('bol'); wstrzas = Math.min(1, wstrzas + 0.25); } break;
+      case 'trafienie': post[z.id].trafiony(); if (z.kto === ja.id && !moj) { hud.trafienie(z); D.graj(z.glowa ? 'glowa' : 'trafil'); if (GRA.czyHeadshot(z, ja, sym.gracze[z.id])) headshot(); } if (moj) { hud.rana(ja, z.kto >= 0 && z.kto !== ja.id ? sym.gracze[z.kto] : null, z.ile); D.graj('bol'); wstrzas = Math.min(1, wstrzas + 0.25); } break;
       case 'smierc': {
         hud.zabojstwo(sym, z, ja.id); D.graj('padl', z); const g = sym.gracze[z.id], a = Math.atan2(-(z.odX - z.x), -(z.odZ - z.z)); post[z.id].kierPad = Math.cos(GRA.katRoznica(a, g.yaw)) > 0 ? 1 : -1;
         if (moj) { zgon = zegar; obs = -1; const k = sym.gracze[z.kto]; hud.komunikat('Poległeś', k && k !== ja ? `${k.nazwa} · ${(GRA.BRONIE[z.czym] || GRA.WYBUCHOWE[z.czym] || { nazwa: '' }).nazwa}` : z.czym === 'bomba' ? 'wybuch bomby' : 'własna nieuwaga', 'zle', 2.6); } else if (z.kto === ja.id) { D.graj('zabil'); hud.komunikat('', `Wyeliminowano: ${g.nazwa}${z.glowa ? ' — w głowę!' : ''}`, 'male', 1.8); } break;
@@ -219,7 +220,7 @@
       case 'dogrywka': hud.komunikat('Dogrywka!', 'Następna doniesiona flaga wygrywa mecz', 'zle', 4); D.graj('start'); break;
       case 'koniecMeczu': { const w = z.kto === ja.druzyna; if (sklep.otwarty) zamknijSklep(); hud.komunikat(!z.kto ? 'Remis' : w ? 'Wygrana!' : sym.tryb === 'kazdy' ? `Wygrywa ${hud.esc(sym.ranking()[0].nazwa)}` : 'Przegrana', { czas: 'koniec czasu', dogrywka: 'flaga w dogrywce', zabojstwa: sym.tryb === 'kazdy' ? 'pierwszy z 20 zabójstwami' : 'równo flag, więc liczą się zabójstwa', flagi: 'komplet 3 flag' }[z.powod] || '', w ? 'dobrze' : z.kto ? 'zle' : '', 3.4); D.graj(w ? 'wygrana' : 'przegrana'); break; }
       case 'mecz': koniec(z.kto); break;
-      case 'tarcza': { const m = z.k && z.k.x !== undefined ? z.k : z, man = !!sym.gracze[z.id].tarcza.rodzaj; for (let i = 0; i < 9; i++) efe.cz(m.x, m.y, m.z, (Math.random() - 0.7) * 5, Math.random() * 3, (Math.random() - 0.5) * 5, 0.045, 0.02, 0.35, man ? [0.7, 0.66, 0.55] : [1, 0.85, 0.4], 1, 9); D.graj(man ? 'ciosTraf' : 'tarcza', Object.assign({ cel: 0 }, z), false); if (z.kto !== ja.id) break; hud.trafienie({ glowa: z.glowa, smierc: true }); if (!sym.kurs && zegar > wynikDo) hud.komunikat('', `+${z.pkt}${z.glowa ? ' w głowę!' : z.tyl ? ' w plecy!' : ''} · ${Math.max(1, Math.round(z.odl))} m`, 'male', 1.1); break; }
+      case 'tarcza': { const m = z.k && z.k.x !== undefined ? z.k : z, man = !!sym.gracze[z.id].tarcza.rodzaj; for (let i = 0; i < 9; i++) efe.cz(m.x, m.y, m.z, (Math.random() - 0.7) * 5, Math.random() * 3, (Math.random() - 0.5) * 5, 0.045, 0.02, 0.35, man ? [0.7, 0.66, 0.55] : [1, 0.85, 0.4], 1, 9); D.graj(man ? 'ciosTraf' : 'tarcza', Object.assign({ cel: 0 }, z), false); if (z.kto !== ja.id) break; hud.trafienie({ glowa: z.glowa, smierc: true }); if (GRA.czyHeadshot(z, ja, sym.gracze[z.id])) headshot(); if (!sym.kurs && zegar > wynikDo) hud.komunikat('', `+${z.pkt}${z.glowa ? ' w głowę!' : z.tyl ? ' w plecy!' : ''} · ${Math.max(1, Math.round(z.odl))} m`, 'male', 1.1); break; }
       case 'probaStart': wynikDo = 0; hud.komunikat('60 sekund!', 'Zbij jak najwięcej tarcz. Dalekie i ruchome są warte więcej', '', 2.2); D.graj('start'); break;
       case 'probaNie': hud.komunikat('', 'Próba przerwana', 'male', 1.6); break;
       case 'probaKoniec': { const nowy = z.pkt > (U.rekord || 0); if (nowy) { U.rekord = z.pkt; zapisz(); } wynikDo = zegar + 5; /* wynik próby ma zostać na ekranie, choć broń strzela dalej */ hud.komunikat(nowy ? 'Nowy rekord!' : 'Koniec próby', `${z.pkt} pkt · celność ${z.celnosc}% · zbite tarcze: ${z.tarcze}${nowy ? '' : ` · rekord: ${U.rekord || 0}`}`, 'dobrze', 6); D.graj(nowy ? 'wygrana' : 'flagaWrocila'); break; }

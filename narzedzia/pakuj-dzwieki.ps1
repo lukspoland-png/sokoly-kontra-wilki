@@ -19,6 +19,9 @@ Write-Host ("Gotowe: {0} okrzykow, {1} KB." -f $linie.Count, [math]::Round($suma
 if ($suma -gt 4MB) { Write-Host 'Uwaga: nagrania sa duze, gra bedzie je dlugo pobierac. Najlepiej zapisz je jako mp3.' -ForegroundColor Yellow }
 $m = Join-Path $g 'muzyka\menu.mp3'
 if (Test-Path -LiteralPath $m) { [IO.File]::WriteAllText((Join-Path $g 'dane\muzyka.js'), "GRA_DANE('muzyka',{od:0.5,dl:76.8,mp3:`"" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($m)) + "`"});`n", $utf) }
+# dźwięk do napisu HEADSHOT!
+$h = Join-Path $g 'dzwieki\headshot.mp3'
+if (Test-Path -LiteralPath $h) { [IO.File]::WriteAllText((Join-Path $g 'dane\headshot.js'), "GRA_DANE('headshot',{mp3:`"" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($h)) + "`"});`n", $utf) }
 # zapowiedzi z megafonu: osobny plik dla każdej mapy, żeby pobierał się tylko tam, gdzie jest potrzebny
 $z = Join-Path $g 'zapowiedzi'
 if (Test-Path -LiteralPath $z) { foreach ($f in Get-ChildItem -LiteralPath $z -Directory) { $w = @(Get-ChildItem -LiteralPath $f.FullName -File | Where-Object { $typy -contains $_.Extension.ToLower() } | Sort-Object Name | ForEach-Object { '"' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)) + '"' }); [IO.File]::WriteAllText((Join-Path $g "dane\zapowiedzi-$($f.Name).js"), "GRA_DANE('zapowiedzi-$($f.Name)',{l:[`n" + ($w -join ",`n") + "]});`n", $utf); Write-Host ("Zapowiedzi {0}: {1}." -f $f.Name, $w.Count) } }

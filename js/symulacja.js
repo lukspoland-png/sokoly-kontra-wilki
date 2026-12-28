@@ -36,6 +36,9 @@
   };
   GRA.CZAS = { przygotowanie: 3, zakupy: 20, runda: 120, koniec: 4.5 };
 
+  // napis „HEADSHOT!”: pocisk gracza ja w głowę wroga (z: zdarzenie „trafienie” albo „tarcza”); nóż, granat, ogień i swoi się nie liczą
+  GRA.czyHeadshot = (z, ja, cel) => { const B = GRA.BRONIE[z.czym]; return !!(z.glowa && B && !B.granat && !B.bialy && z.kto === ja.id && cel !== ja && cel.druzyna !== ja.druzyna); };
+
   class Symulacja {
     // opcje: {mapa, pogoda: 'dzien' | 'noc' | 'deszcz', gracze:[{nazwa, druzyna, bot}], doWygranej, ziarno, tryb: klucz z GRA.TRYBY ('bomba', 'eliminacja', 'flaga', 'noze', 'kazdy')}
     constructor(o) {
@@ -213,7 +216,7 @@
         if (cel) { const r = rany.get(cel) || { ob: 0, gl: 0, k }; r.ob += B.obrazenia * (strefa === 'glowa' ? B.glowa : strefa === 'nogi' ? B.nogi : 1) * Math.max(0.2, 1 - B.spadek * Math.max(0, t - 5)); r.gl += strefa === 'glowa'; rany.set(cel, r); }
       }
       const s0 = slad.find((s) => s.cel >= 0) || slad[0]; g.ostStrzal = this.czas; this.zd('strzal', Object.assign({ id: g.id, bron: g.bron, o, srut: slad }, s0));
-      for (const [w, r] of rany) this.rana(w, r.ob, g, g.bron, r.gl > 2, r.k);
+      for (const [w, r] of rany) this.rana(w, r.ob, g, g.bron, r.gl > (g.bot ? 2 : 0), r.k); // człowiekowi wystarczy jedna śrucina w głowę, botom potrzebne trzy
     }
     _trafPostac(o, d, w, max, pomoc) { // pomoc: o ile metrów powiększyć cel (łatwy poziom)
       // głowa: kula
@@ -230,7 +233,7 @@
     rana(w, ile, kto, czym, glowa, k, tyl) {
       if (!w.zywy || this.faza === 'mecz' || (this.faza === 'przygotowanie') || (this.odrodzenia && this.faza === 'koniec') || w.ochrona > this.czas) return;
       ile = tyl ? w.hp : Math.max(1, Math.round(ile * (w.odpornosc || 1))); // cios w plecy omija wszystko
-      const wrog = kto && kto !== w && kto.druzyna !== w.druzyna;
+      const wrog = kto && kto !== w && kto.druzyna !== w.druzyna; if (glowa && wrog && !kto.bot) ile = w.hp; // strzał człowieka w głowę zawsze zabija; boty zadają zwykłe obrażenia
       // kamizelka przejmuje połowę obrażeń tułowia i wybuchów, aż się zużyje; głowa, ogień i upadek ją omijają
       let pan = 0; if (w.pancerz > 0 && !glowa && !tyl && czym !== 'upadek' && czym !== 'molotow') { pan = Math.min(w.pancerz, Math.round(ile * (w.kamizelka || 0.5) * ((GRA.BRONIE[czym] || {}).przebija || 1))); w.pancerz -= pan; ile = Math.max(1, ile - pan); }
       if (wrog) this._wyplac(kto, Math.min(ile, w.hp), 'trafienie');

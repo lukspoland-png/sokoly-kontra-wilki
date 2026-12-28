@@ -102,3 +102,8 @@ body:not(.dotyk) #robi .tylko-dotyk{display:none}
 body.dotyk #nizej{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 8px);padding:7px 16px;font-size:14px;white-space:nowrap;box-shadow:0 2px 12px #000a}@media(orientation:portrait){body.dotyk #nizej{bottom:calc(var(--sb) + 82px)}}@media(orientation:landscape) and (max-height:480px){body.dotyk #menu h2 small{display:inline}body.dotyk #trybOpis{display:none!important}}
 body.dotyk #nizej .tylko-dotyk{display:inline}
 @media(orientation:landscape) and (max-height:480px){body.dotyk #nizej{bottom:calc(var(--sb) + 2px);padding:3px 14px;font-size:13px}}
+
+/* HEADSHOT! między komunikatem a celownikiem, z dala od przycisków */
+body.dotyk #headshot{bottom:calc(50% + 24*var(--u));font-size:calc(20*var(--u))}body.dotyk #headshot.dol{bottom:auto;top:65%}
+/* Każdy na każdego: lista wpłat stoi bliżej środka, więc na telefonie napis jest nad nią, tuż pod górnym paskiem */
+@media(orientation:landscape) and (max-height:480px){body.dotyk.t-kazdy #headshot,body.dotyk.t-kazdy #headshot.dol{bottom:auto;top:calc(var(--st) + 62*var(--u))}}

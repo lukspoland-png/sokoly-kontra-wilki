@@ -15,6 +15,8 @@ Gdyby dwuklik nie zadziałał: kliknij dwa razy `URUCHOM-GRE.bat` i nie zamykaj 
 
 **Poziom trudności** wybierasz w menu. Na Łatwym (domyślnym) boty wolniej reagują, krócej widzą i częściej pudłują, dostajesz o 45% mniej obrażeń, a gra pomaga celować: celownik robi się czerwony przy wrogu, mysz zwalnia i łatwiej trafić. Za rundę dostajesz o jedną czwartą więcej pieniędzy, boty nie kupują snajperki i nie zabijają nożem znienacka.
 
+**Strzał w głowę** zabija wroga od razu: z każdej broni palnej, z każdej odległości, na każdym poziomie, także w kamizelce. Ze strzelby wystarczy jedna śrucina. Na ekranie wyskakuje wtedy na sekundę napis **HEADSHOT!** i słychać dźwięk (działa też na tarcze na strzelnicy). To przywilej gracza: boty trafiające w głowę zadają tyle obrażeń co dawniej.
+
 **Grafika** (w menu i w pauzie, zmiana działa od razu, także w środku meczu):
 
 - **Niska** — najpłynniejsza, dla słabego laptopa. Prostsze chmury i światła, bez wypukłych tekstur.
@@ -34,7 +36,7 @@ Oba są w menu obok przycisku **Graj**.
 
 **Samouczek** trwa około 3 minut i ma 11 kroków: chodzenie, rozglądanie, strzelanie, celowanie, przeładowanie, kucanie, granat, nóż od tyłu, sklep, rozkazy i bomba. Krok zalicza się, gdy go zrobisz. Klawisz **N** (na telefonie „Pomiń”) pomija krok, a pauza pozwala wyjść. Kto uruchamia grę pierwszy raz, dostaje jedną propozycję samouczka i może odmówić.
 
-**Strzelnica** nie ma limitu czasu ani wrogów. Tarcze stoją od 8 do 60 metrów, trzy jeżdżą po szynach, obok są tarcze za murkiem na granaty i dwa manekiny na nóż. Klawisz **B** (albo „Sklep”) daje każdą broń i wszystkie granaty za darmo. Dalekie i ruchome tarcze są warte więcej punktów, głowa podwójnie.
+**Strzelnica** nie ma limitu czasu ani wrogów. Tarcze stoją od 8 do 60 metrów, trzy jeżdżą po szynach, obok są tarcze za murkiem na granaty i dwa manekiny na nóż. Klawisz **B** (albo „Sklep”) daje każdą broń i wszystkie granaty za darmo. Dalekie i ruchome tarcze są warte więcej punktów, głowa podwójnie (ze strzelby wystarczy jedna śrucina w głowę).
 
 Klawisz **E** (na telefonie „Próba”) zaczyna próbę na 60 sekund. Najlepszy wynik zapamiętuje przeglądarka.
 
@@ -52,7 +54,7 @@ W menu i w pauzie są osobno: **Głośność gry**, **Muzyka w menu** (suwak do 
 4. Kliknij dwa razy **`PODMIEN-GLOSY.bat`** w folderze gry. Nic nie instaluje.
 5. Otwórz grę od nowa. Żeby zmianę usłyszeli też inni, trzeba jeszcze wysłać ją na stronę.
 
-Ciszę na początku i różną głośność gra wyrównuje sama. Możesz dodać kolejne wersje: `granat-3`, `granat-4`. Możesz też podmienić muzykę: plik `muzyka/menu.mp3`, ale musi mieć pół sekundy zapasu, a po nim pętlę długości 76,8 s.
+Ciszę na początku i różną głośność gra wyrównuje sama. Możesz dodać kolejne wersje: `granat-3`, `granat-4`. Możesz też podmienić dźwięk do napisu HEADSHOT!: plik `dzwieki/headshot.mp3`. Możesz też podmienić muzykę: plik `muzyka/menu.mp3`, ale musi mieć pół sekundy zapasu, a po nim pętlę długości 76,8 s.
 
 | Nazwa pliku | Kiedy |
 |---|---|
@@ -424,6 +426,7 @@ Bez budowania i bez instalacji: zwykłe skrypty, wspólna przestrzeń `GRA`, Thr
 - `testy/trudnosc.js [poziom] [katalog] [ziarno] [tryb] [dzien|zlota|noc|deszcz]` — porównanie poziomów trudności na symulowanym początkującym graczu.
 - `testy/dotyk.js` — rozpoznawanie urządzenia, kilka palców naraz, autostrzał, granat jednym gestem.
 - `testy/trudnosc-dotyk.js [poziom] [tryb] [ziarno]` — trudność dla kogoś, kto celuje kciukiem.
+- `testy/headshot.js` — strzał gracza w głowę zabija z każdej broni i odległości, boty trafiają jak dawniej, a napis HEADSHOT! i jego dźwięk pojawiają się tylko wtedy, kiedy mają.
 - `testy/tryby.js [mapa]` — zasady trybów Flaga, Walka na noże i Każdy na każdego.
 - `testy/tryby-mecze.js <flaga|noze|kazdy> [mapa] [mecze] [poziom] [ziarno] [pogoda] [nowicjusz]` — mecze botów w nowych trybach i czas gry.
 - `testy/trening.js` — strzelnica, wszystkie kroki samouczka i to, że zwykłe mecze się nie zmieniły.

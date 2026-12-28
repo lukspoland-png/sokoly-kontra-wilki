@@ -2,7 +2,7 @@
 // (PODMIEN-GLOSY.bat robi to sam). Nic tu nie wstrzymuje wczytywania: głosy dochodzą po starcie meczu, muzyka po pierwszym kliknięciu w menu.
 (function (G) {
   'use strict';
-  const GRA = G.GRA, D = GRA.dzwiek, P = D.constructor.prototype, SR = 22050, MAKS = 36;
+  const GRA = G.GRA, D = GRA.dzwiek, P = D.constructor.prototype, SR = 22050, MAKS = 36, HS_SILA = 0.7;
   const wczytaj = (n) => new Promise((ok, zle) => { if (GRA.zasoby.dane[n]) return ok(GRA.zasoby.dane[n]); const s = document.createElement('script'); s.src = 'dane/' + n + '.js'; s.onload = () => { s.remove(); ok(GRA.zasoby.dane[n]); }; s.onerror = () => { s.remove(); zle(new Error('brak pliku dane/' + n + '.js')); }; document.head.append(s); });
   const bajty = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
   // rozpakowanie z niższym próbkowaniem: połowa pamięci, a głosy i tak nie mają wyższych tonów
@@ -41,6 +41,13 @@
       try { const q = z.b[i] || (z.b[i] = await (async () => { const b = await rozpakuj(this.c, bajty(z.l[i]), SR); return { b, m: GRA.zmierzGlos(b.getChannelData(0), b.sampleRate) }; })()); if (!q.m || z !== this.zap || this._tlo !== z.mapa) return 0; const c = this.c, t = c.currentTime + 0.05, w = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), su = c.createGain(), po = c.createGain(); a.type = 'highpass'; a.frequency.value = 420; b.type = 'lowpass'; b.frequency.value = 3400; su.gain.value = 0.34; po.gain.value = 0.62; w.connect(a); a.connect(b); b.connect(su); b.connect(po); su.connect(this.gluchy); po.connect(this.pog);
         (z.mapa === 'stacja' ? [587, 740, 880] : [784, 622]).forEach((f, j) => { const o = c.createOscillator(), g = c.createGain(), s = t + j * 0.36; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.42, s + 0.012); g.gain.exponentialRampToValueAtTime(0.002, s + 1.1); o.connect(g); g.connect(w); o.start(s); o.stop(s + 1.15); });
         const s = c.createBufferSource(), g = c.createGain(), dl = Math.min(12, q.b.duration - q.m.od); s.buffer = q.b; g.gain.value = q.m.g * 1.25; s.connect(g); g.connect(w); s.start(t + 1.35, q.m.od, dl); return dl + 1.4; } catch (e) { z.l.splice(i, 1); z.b = []; if (!z.l.length) this.zap = null; return 0; }
+    },
+    // ---- dźwięk do napisu HEADSHOT! (dzwieki/headshot.mp3): rozpakowany już przy wczytywaniu meczu, więc gra bez opóźnienia. Bez pliku albo z uszkodzonym plikiem gra działa dalej, tylko po cichu
+    async wczytajHeadshot() { if (this.hsB || this._hsW || !this.c) return; this._hsW = true; try { const d = await wczytaj('headshot'); this.hsB = await rozpakuj(this.c, bajty(d.mp3)); } catch (e) { this.hsB = null; } finally { this._hsW = false; } },
+    // nowy zastępuje poprzedni, a dwa trafienia jednym strzałem to jeden dźwięk
+    headshot() {
+      if (!this.hsB || !this.c || (this.c.state !== 'running' && !this.test)) return; try { const c = this.c, t = c.currentTime, p = this.hsG; if (p && t - p.t < 0.03) return; if (p) { p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + 0.015); p.s.stop(t + 0.02); }
+        const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.hsB; g.gain.value = HS_SILA * Math.min(1, 0.7 / (this.glos || 0.7)); /* przy głośności gry powyżej zwykłej już nie rośnie, bo razem z hukiem snajperki przesterowałby głośniki */ s.connect(g); g.connect(this.gluchy); s.start(); const q = (this.hsG = { s, g, t }); s.onended = () => { g.disconnect(); if (this.hsG === q) this.hsG = null; }; } catch (e) { /* napis i gra działają dalej */ }
     },
     // ---- muzyka w menu
     async muzyka(gra) { // gra = ma być słychać
